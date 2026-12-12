@@ -18,7 +18,7 @@
 /* Questionnaire */
 .mw-form { border: 1px solid var(--ink); background: var(--paper-2); padding: 16px; margin: 18px 0 14px; }
 .mw-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.mw-fields label { display: flex; flex-direction: column; gap: 6px; font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
+.mw-fields label { display: flex; flex-direction: column; gap: 6px; font: 600 .85rem var(--sans); color: var(--ink-mute); }
 .mw-fields select { font: 600 16px var(--body, inherit); text-transform: none; letter-spacing: 0; padding: 10px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); width: 100%; }
 .mw-fields select:disabled { opacity: .45; }
 .mw-result .mw-go { font-size: 14px; font-weight: 700; }
@@ -28,7 +28,7 @@
 .mw-table-wrap { overflow-x: auto; border: 1px solid var(--ink); margin-top: 18px; }
 .mw-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
 .mw-table th, .mw-table td { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); text-align: center; }
-.mw-table thead th { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); background: var(--paper-2); }
+.mw-table thead th { font: 600 .85rem var(--sans); color: var(--ink-mute); background: var(--paper-2); }
 .mw-table th[scope=row], .mw-table thead th:first-child { text-align: left; font-weight: 700; }
 .mw-table td { font: 800 16px var(--head); }
 .mw-h-hi { background: color-mix(in srgb, var(--pj-good, #2f8f5b) 34%, transparent); }
@@ -75,12 +75,12 @@
 .mw-tiers { list-style: none; padding: 0; margin: 0; border: 1px solid var(--ink); }
 .mw-tiers li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 10px 14px; background: var(--paper-2); }
 .mw-tiers li + li { border-top: 1px solid var(--line-soft); }
-.mw-tiers b { font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+.mw-tiers b { font: 700 .85rem var(--sans); }
 
 /* Fiches */
 .mw-metrics { margin: 0; display: grid; gap: 6px; }
 .mw-metrics div { padding: 7px 9px; background: var(--paper-3); }
-.mw-metrics dt { font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-mute); }
+.mw-metrics dt { font: 600 .85rem var(--sans); color: var(--ink-mute); }
 .mw-metrics dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; line-height: 1.4; }
 .mw-metrics dd.is-na { color: var(--ink-mute); font-weight: 500; }
 .mw-card .pj-price { font: 700 13px var(--mono); text-align: right; max-width: 48%; }

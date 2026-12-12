@@ -4,29 +4,36 @@ Guide·Achat est un site de conseil avant achat pour le grand public. L’accuei
 
 ## Direction commune
 
-Tout le site reprend le style de la page Smartphones (« La Une », détaillée plus bas) : papier gris clair, encre, jaune manchette, rouge d’édition, marine, filets de 1 et 3 px, coins de 2 px, aucune ombre décalée. Les variables sont dans `assets/css/design-system.css` (`:root` et `.dark-theme`) ; chaque catégorie peut redéfinir `--accent` dans sa propre feuille pour se distinguer, sans toucher au reste.
+Tout le site reprend le style de la page Smartphones (« La Une », détaillée plus bas) : papier gris clair, encre, jaune manchette, rouge d’édition, marine, filets de 1 et 3 px, coins de 2 px, aucune ombre portée ni décalée. Les variables sont dans `assets/css/design-system.css` (`:root` et `.dark-theme`) ; chaque catégorie peut redéfinir `--accent` dans sa propre feuille pour se distinguer, sans toucher au reste.
 
 - Typographie : Bricolage Grotesque pour les titres, libellés et boutons ; Source Serif 4 pour la lecture. Les deux sont hébergées dans `assets/fonts/` et préchargées par le gabarit. Dans un titre, `<em>` passe en romain, couleur `--dot` (rouge).
 - Boutons : encre pleine ou contour de 2 px, jamais de dégradé.
 - En-tête, recherche, pied de page et balises `<head>` (SEO, partage, icônes) viennent de `tools/site/gabarit.py` : modifier ce fichier puis lancer `python3 tools/site/gabarit.py`.
 
-### Illustrations
+### Boutons et liens
 
-Les illustrations sont des SVG au trait dans `assets/illustrations/` (un fichier par catégorie et par profil PC) : trait encre de 3 px, aplats papier, une seule touche de jaune ou de rouge. Elles ne représentent aucun modèle réel. La seule photo conservée est celle des projecteurs (`assets/editorial/projecteurs-category-cinema.webp`).
+- Bouton principal : fond encre, texte papier, survol jaune (`.btn`, `.pg-btn`, boutons de l’accueil, bouton « Ma recommandation » de l’en-tête). Un seul style sur tout le site.
+- Bouton secondaire : contour encre de 2 px, fond transparent (`.pg-btn.alt`).
+- Lien d’action secondaire : texte en casse normale, soulignement jaune de 2 px (`.pg-skip`, `.intro-second`).
+- Pas d’étiquette en capitales espacées au-dessus d’un titre, pas de numéros de section (« 01 », « Profil 02 »), pas de badges d’auto-promotion (« Sans jargon », « 0 note inventée »).
 
-### Emplacements photo
+### Photos
 
-Les cadres suivants sont prévus pour recevoir des photos plus tard ; il suffit de remplacer le `src` de l’`<img>` (format 4:3, WebP, largeur 1600 px conseillée) et d’ajuster `alt` :
+Les photos sont dans `assets/photos/` : photos réelles libres de droits (CC0, domaine public ou CC BY-SA), recadrées en 4:3, 1600 × 1200, WebP. Provenance dans `assets/photos/SOURCES.md`, crédits publics dans `a-propos.html#credits-visuels`. Elles montrent des familles de produits et des usages, jamais un modèle du catalogue. On préfère des scènes claires et naturelles (bois, papier, lumière du jour) qui s’accordent au papier gris clair.
 
-| Cadre | Où |
-|---|---|
-| `.guide-photo` | cartes de catégorie de l’accueil (`index.html`) |
-| `.intro-photo` | héros de l’accueil |
-| `.pg-shot` | héros de la page PC portables |
-| `.pl-profile-photo` | les quatre profils de la page PC portables |
-| `.be-stage` | héros de la page Batteries externes |
+| Cadre | Où | Photo |
+|---|---|---|
+| `.intro-photo` | héros de l’accueil | `accueil.webp` |
+| `.guide-photo` | cartes de catégorie de l’accueil (3:2, `cover`) | une par catégorie |
+| `.pg-shot` | héros de la page PC portables | `pc-portables.webp` |
+| `.pl-profile-photo` | les quatre profils de la page PC portables (4:3) | `pc-etudiant`, `pc-bureau`, `pc-creation`, `pc-jeu` |
+| `.be-stage` | héros de la page Batteries externes | `batteries-externes.webp` |
 
-L’image est recadrée par `object-fit` ; pour une photo à la place d’une illustration détourée, passer `contain` à `cover` si besoin (accueil : règle `.photo-guide:is(…)` de `home.css`).
+Les accroches des pages Montres, Écouteurs et Projecteurs et toute la page Smartphones gardent leurs schémas animés : ils expliquent une mesure, une photo ne le ferait pas.
+
+### Pied de page
+
+Clair : fond blanc (`--paper-2`), filet d’encre de 3 px en haut, titres de colonne en grotesque. Aucun aplat sombre sur le site en thème clair.
 
 ## Guide Smartphones : « La Une »
 

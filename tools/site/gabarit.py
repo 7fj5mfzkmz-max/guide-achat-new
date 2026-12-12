@@ -24,6 +24,7 @@ PAGES = {
 }
 
 CATEGORIES = [
+    ('smartphones.html', 'Smartphones'),
     ('pc-portables.html', 'PC portables'),
     ('batteries-externes.html', 'Batteries externes'),
     ('ecouteurs.html', 'Écouteurs Bluetooth'),

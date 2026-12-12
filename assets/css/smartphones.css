@@ -854,8 +854,6 @@
   .sg-anim *, .sg-anim-ecran b::after, .sg-ana .model-analyzer-spinner { animation: none !important; }
   .sg-chip-t, .sg .sg-pf, .sg .sg-restart, .sg-step-btn, .sg-opt, .sg-tabs [role="tab"] { transition: none !important; }
 }
-.smartphones-page .header-cta { background: var(--jaune); color: #11151c; border-color: #11151c; border-radius: 2px; }
-.smartphones-page .header-cta:hover { background: #11151c; color: var(--jaune); }
 .sg-sim { font: 500 .84rem/1.3 var(--sans); color: var(--ink-soft); }
 .sg-ana .eyebrow { display: none; }
 .sg-ana .decision-profile-block > div:first-child { display: grid; gap: 2px; }

@@ -40,14 +40,14 @@ SECTIONS = [('choisir', 'Sur mesure'), ('mesures', 'Mesures'), ('marathon', 'GPS
 
 
 def sections_nav():
-    lis = ''.join(f'<li><a href="#{i}"><small>{n:02d}</small>{l}</a></li>' for n, (i, l) in enumerate(SECTIONS, 1))
+    lis = ''.join(f'<li><a href="#{i}">{l}</a></li>' for i, l in SECTIONS)
     return ('<nav class="pl-sections" id="pl-sections" aria-label="Sections de la page">\n<div class="pl-sections-in">\n'
             f'<button type="button" class="pl-sections-btn" id="pl-sections-btn" aria-expanded="false" aria-controls="pl-sections-list"><span>Sections</span><b id="pl-sections-cur">{SECTIONS[0][1]}</b><i aria-hidden="true">▾</i></button>\n'
             f'<ul id="pl-sections-list">{lis}</ul>\n</div>\n</nav>\n')
 
 
 def heading(n, key, eyebrow, title):
-    return f'<h2 class="section-heading"><span class="eyebrow">{n:02d} · {eyebrow}</span>{title}</h2>'
+    return f'<h2 class="section-heading">{title}</h2>'
 
 
 def idealo(nom):
@@ -188,11 +188,10 @@ def build():
 <h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>
 <p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide vient d’un test comparé à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre ce qui tient la route.</p>
 <div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a></div>
-<ul class="pl-checks" aria-label="Nos engagements"><li>Références médicales</li><li>Prix des sources</li><li>Aucune note inventée</li></ul>
 </div>
 <div class="pj-stage mw-stage">{hero_art}</div>
 </header>
-<div class="pg-strip"><div><b>{n_mod}</b><span>modèles cités</span></div><div><b>8</b><span>montres sur un marathon</span></div><div><b>{n_src}</b><span>tests vidéo</span></div><div><b>0</b><span>note inventée</span></div></div>
+<div class="pg-strip"><div><b>{n_mod}</b><span>modèles cités</span></div><div><b>8</b><span>montres sur un marathon</span></div><div><b>{n_src}</b><span>tests vidéo</span></div></div>
 </div>
 
 <div class="container-wide">

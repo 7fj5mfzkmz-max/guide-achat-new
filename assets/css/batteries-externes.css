@@ -1,4 +1,4 @@
-.be-stage img {width:100%;height:auto;display:block}
+.be-stage img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .be-panel, .be-product {padding:clamp(18px,3vw,32px);border:1px solid var(--ink);background:var(--paper-2)}
 .be-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .be-fields label {display:grid;align-content:start;gap:10px;font-weight:600}

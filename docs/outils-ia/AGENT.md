@@ -4,7 +4,7 @@ Document lu par les agents. Guide humain : [README.md](README.md).
 
 ## Règles générales
 
-- Travailler et pousser sur `dev`. Ne jamais pousser sur `main` sans demande explicite.
+- Travailler sur une branche de travail (`dev` est obsolète). Ne jamais pousser sur `main` sans demande explicite.
 - Ne pas committer `graphify-out/` (ignoré par Git).
 - Ne pas lancer `impeccable hooks`, `impeccable doctor` ni `impeccable pin` sans demande : ils modifient la configuration.
 - Ne pas modifier les données, le contenu éditorial, les recommandations ou les calculs lors d'un changement visuel.

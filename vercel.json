@@ -63,7 +63,7 @@
       ]
     },
     {
-      "source": "/assets/(illustrations|brand|editorial)/(.*)",
+      "source": "/assets/(photos|brand)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

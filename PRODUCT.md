@@ -35,7 +35,7 @@ Nom : Guide·Achat. Voix : française, directe, sans jargon. Contraintes visuell
 
 ## Evidence on Hand
 - 62 modèles, 16 tests publiés avec protocole, source et date (`data/smartphones-tests.json`).
-- Images éditoriales dans `assets/editorial/` (dont `criteres-smartphones/*.webp`). Pas de photos de produits par modèle : ne pas en inventer.
+- Photos libres de droits dans `assets/photos/` (provenance : `assets/photos/SOURCES.md`) : familles de produits et usages, jamais un modèle du catalogue. Pas de photos de produits par modèle : ne pas en inventer.
 - Aucun témoignage ni avis client : ne pas en fabriquer.
 
 ## Product Principles
