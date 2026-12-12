@@ -25,4 +25,4 @@ FIRST VIEWPORT: Bandeau de date et d'édition au-dessus d'un double filet. À ga
 
 FORM: Une de quotidien (IMPECCABLE'S PICK, position 1 de ma liste), seed:6ec5f1739be8933b.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and every shipping raster carrying its provenance

@@ -3,7 +3,7 @@
 Ordre de chargement = ordre dans chaque page HTML (la cascade compte).
 
 ## Socle visuel
-La [direction graphique](../../DESIGN.md) est commune aux pages.
+La direction graphique est commune aux pages : elle est décrite par les variables de `design-system.css` et par la page Smartphones.
 `design-system.css` définit les couleurs, la typographie, le thème sombre et les composants de navigation.
 Le balisage de l’en-tête et du pied de page vient de `tools/site/gabarit.py`.
 `home.css` définit l’accueil, sa grille de catégories et sa démonstration interactive.
