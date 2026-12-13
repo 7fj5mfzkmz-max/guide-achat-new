@@ -31,7 +31,7 @@ Guide indépendant : il n'est pas payé pour classer un modèle, ne vend rien, e
 - Réécriture éditoriale autorisée : titres et introductions seulement. Les explications de composants, valeurs, rangs et liens de sources ne changent pas.
 
 ## Brand Commitments
-Nom : Guide·Achat. Voix : française, directe, sans jargon. Contraintes visuelles exprimées par l'utilisateur pour cette refonte : couleurs plus claires et différentes (pas de fond sombre), polices différentes de celles utilisées jusqu'ici (Archivo, Public Sans, Instrument Serif), sections de tailles variées (grandes, petites, stylisées), refonte complète de la disposition, du style et de l'éditorial. Références citées : visuvate.com et newsroom.gy.
+Nom : Guide·Achat. Voix : française, directe, sans jargon. Direction graphique actuelle (décembre 2026) : « Chantier éditorial », inspirée de sites de constructeurs (MES, Flintco, mattandallen.com, visionconstruction.com) — photo réelle pleine largeur en ouverture, titres en capitales condensées (Barlow Condensed), lecture en serif (Source Serif 4), rouge signal pour filets et étiquettes, indigo profond pour les bandes de chiffres, jaune chantier pour les sélections, pied de page nuit avec grand mot-symbole. L’utilisateur la trouvait auparavant « trop technique, pas éditoriale ».
 
 ## Evidence on Hand
 - 62 modèles, 16 tests publiés avec protocole, source et date (`data/smartphones-tests.json`).

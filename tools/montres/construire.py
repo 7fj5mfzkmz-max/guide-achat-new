@@ -181,8 +181,8 @@ def build():
     main = f'''<main id="main">
 {sections_nav()}<div class="hx hx-page pg pj mw" data-cat="montres" data-tone="blue" data-motion="on">
 <div class="container-wide">
-<header class="pg-hero" id="debut">
-<div>
+<header class="pg-hero pg-cover" id="debut">
+<div><img class="pg-cover-img" src="assets/photos/couv-montres.webp" alt="" width="2400" height="1200" fetchpriority="high" decoding="async">
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Montres</nav>
 <span class="pg-kick">{n_mod} modèles · {n_src} tests vidéo · mesures contre références médicales</span>
 <h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>

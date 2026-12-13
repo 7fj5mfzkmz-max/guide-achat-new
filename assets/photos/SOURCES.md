@@ -1,12 +1,12 @@
 # Provenance des photos
 
-Photos libres de droits trouvées sur Wikimedia Commons (licence vérifiée sur la page de chaque fichier). Recadrées en 4:3, 1600 × 1200, WebP qualité 80 (ffmpeg). Crédits publics : `a-propos.html#credits-visuels`. Les fichiers CC BY-SA restent sous CC BY-SA.
+Photos libres de droits trouvées sur Wikimedia Commons (licence vérifiée sur la page de chaque fichier). Recadrées en 4:3, 1600 × 1200, WebP qualité 80 (ffmpeg). Les fichiers `couv-*.webp` sont des recadrages panoramiques 2:1 (jusqu’à 2400 × 1200, qualité 72) des mêmes photos, pour les ouvertures pleine largeur : même source, même licence que le fichier du même nom. Crédits publics : `a-propos.html#credits-visuels`. Les fichiers CC BY-SA restent sous CC BY-SA.
 
 Elles illustrent des familles de produits et des usages, jamais un modèle du catalogue. Pour en ajouter une : même format, même source (CC0, domaine public ou CC BY / BY-SA), une ligne ici et une dans les crédits.
 
 | Fichier | Source | Auteur | Licence |
 |---|---|---|---|
-| `accueil.webp` | [Morning routine (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Morning_routine_(Unsplash).jpg) | Chris Adamus adamus | CC0 |
+| `couv-accueil.webp` | [Morning routine (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Morning_routine_(Unsplash).jpg) | Chris Adamus adamus | CC0 |
 | `smartphones.webp` | [The world need more staircase (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:The_world_need_more_staircase_(Unsplash).jpg) | Mingwei Li 1eemingwell | CC0 |
 | `pc-portables.webp` | [Laptop and books (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Laptop_and_books_(Unsplash).jpg) | Kari Shea karishea | CC0 |
 | `batteries-externes.webp` | [Portable power bank.jpg](https://commons.wikimedia.org/wiki/File:Portable_power_bank.jpg) | Santeri Viinamäki | CC BY-SA 4.0 |

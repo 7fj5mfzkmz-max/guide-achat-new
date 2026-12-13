@@ -79,14 +79,4 @@
 .sp-card { border-color: var(--line); border-radius: 2px; }
 .sp-card > h3 { text-transform: none; }
 .model-analyzer-card { border-radius: 2px; border-color: var(--line); }
-.analyseur-page .page-simple-hero {
-  max-width: none;
-  margin-top: 20px;
-  padding: clamp(22px, 4vw, 52px);
-  background: var(--night);
-  color: var(--night-ink);
-}
-.analyseur-page .page-simple-hero :is(.breadcrumb, .breadcrumb a, .pg-lead) { color: var(--night-mute); }
-.analyseur-page .page-simple-hero h1 mark { background: none; color: #ff7b66; font-style: normal; }
-.analyseur-page .page-simple-hero :focus-visible { outline-color: var(--accent); }
 .analyseur-page .analyzer-switch a[aria-current] { border-color: var(--accent); }

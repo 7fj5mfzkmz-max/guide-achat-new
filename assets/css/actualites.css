@@ -9,7 +9,7 @@
 .news-meta {grid-area:meta;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font:600 14px/1 var(--sans)}
 .news-cat {padding:6px 12px;border-radius:50px;background:var(--h-ink);color:var(--h-bg);font-weight:700;letter-spacing:.02em}
 .news-item time {color:var(--h-soft);font-weight:600;font-size:14px}
-.hx-home .news-item h3 {grid-area:title;font-size:clamp(22px,2vw,28px);letter-spacing:-.04em;line-height:1.1}
+.hx-home .news-item h3 {grid-area:title;font-size:clamp(22px,2vw,28px);letter-spacing: 0;line-height:1.1}
 .news-item p {grid-area:text;margin:0;font-size:16px;line-height:1.45;color:var(--h-soft);max-width:78ch}
 .news-go {grid-area:go;font:700 15px var(--sans);color:var(--ink);transition:transform .2s}
 .news-item a:hover, .news-item a:focus-visible {background:var(--h-ink);color:var(--h-bg)}
@@ -56,4 +56,21 @@
 @media(prefers-reduced-motion:reduce) {
   .news-item.is-new .news-meta::after {animation:none}
   .news-item a, .news-go, .news-btn {transition:none}
+}
+/* Direction « Chantier éditorial » : étiquettes carrées, titres condensés, filet rouge. */
+.news-list {border-top:3px solid var(--rouge)}
+.news-cat {border-radius:0;background:var(--ink);color:var(--paper-2);font:700 .78rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.hx-home .news-item h3 {font:800 clamp(24px,2.3vw,32px)/1.02 var(--head);letter-spacing:0;text-transform:uppercase}
+.news-item p {font-family:var(--serif)}
+.news-go {font:700 .85rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--rouge)}
+.news-item a:hover, .news-item a:focus-visible {background:var(--night);color:#fff}
+.news-item a:hover .news-cat, .news-item a:focus-visible .news-cat {background:var(--rouge);color:#fff}
+.news-item.is-new .news-meta::after {border-radius:0;background:var(--rouge);color:#fff}
+.news-btn {border-radius:0;background:var(--ink);color:var(--paper-2);border:0;font:700 .95rem var(--sans);letter-spacing:.06em;text-transform:uppercase}
+.news-btn:hover, .news-btn:focus-visible {background:var(--rouge);color:#fff}
+.news-filters button {border-radius:0;font:700 .85rem var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.news-filters button[aria-pressed=true] {background:var(--rouge);border-color:var(--rouge);color:#fff}
+.last-update-dot {border-radius:0;background:var(--rouge)}
+@media(max-width:720px) {
+  .news-item a, .news-item a:hover {border-radius:0;border-top:3px solid var(--rouge)}
 }

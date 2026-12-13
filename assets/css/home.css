@@ -7,7 +7,7 @@
 }
 .hx-home { font: 400 1.0625rem/1.55 var(--sans); }
 .hx-home :is(h1, h2, h3, h4) { margin: 0; line-height: 1.05; }
-.hx-home h2 { font: 800 clamp(2.25rem, 4.6vw, 4.25rem)/1 var(--display); letter-spacing: -.035em; }
+.hx-home h2 { font: 800 clamp(2.25rem, 4.6vw, 4.25rem)/1 var(--display); letter-spacing: 0; }
 .hx-home a { color: inherit; }
 .hx-home .arrow-icon { width: 21px; height: 21px; flex-shrink: 0; }
 .intro, .playground, .start-section, .guide-section, .home-signoff, .hx-home .news-section {
@@ -26,7 +26,7 @@
 }
 .intro h1 {
   font: 800 clamp(2.8rem, 5.5vw, 5.55rem)/.94 var(--display);
-  letter-spacing: -.04em;
+  letter-spacing: 0;
   text-wrap: initial;
 }
 .intro h1 em { display: block; margin-top: .09em; font-weight: inherit; font-style: normal; color: var(--dot); }
@@ -212,4 +212,89 @@
   .footer-toggle[aria-expanded="true"]::after { content: '−'; }
   .home .footer-col ul { padding-bottom: 10px; }
   .home .footer-col a { display: flex; align-items: center; min-height: 44px; }
+}
+
+/* ======================================================================
+   Direction « Chantier éditorial » — accueil
+   ====================================================================== */
+.hx-home { font-family: var(--serif); }
+.hx-home h2 { font: 800 clamp(2.4rem, 5vw, 4.6rem)/.92 var(--display); letter-spacing: .005em; text-transform: uppercase; }
+.section-heading-home { align-items: end; border-bottom: 1px solid var(--line-soft); padding-bottom: 14px; margin-bottom: 24px; }
+.section-heading-home h2::before { content: ''; display: block; width: 56px; height: 4px; margin-bottom: .45em; background: var(--rouge); }
+.section-heading-home p { font-family: var(--serif); font-size: 1.05rem; max-width: 42ch; }
+
+/* Ouverture : photo pleine largeur, titre en capitales posé en bas à gauche. */
+.intro {
+  position: relative; isolation: isolate;
+  width: auto; margin: 0;
+  border: 0;
+  display: flex; align-items: flex-end;
+  min-height: min(88vh, 820px);
+  color: #fff;
+}
+.intro-photo { position: absolute; inset: 0; z-index: -1; min-height: 0; border: 0; background: var(--night); }
+.intro-photo::after { content: ''; position: absolute; inset: 0; background: var(--cover-shade); }
+.intro-copy { width: min(1320px, 100% - 32px); margin-inline: auto; padding: clamp(120px, 18vw, 220px) 0 clamp(44px, 6vw, 92px); align-self: flex-end; }
+.intro h1 { font: 800 clamp(3rem, 7.2vw, 6.6rem)/.88 var(--display); letter-spacing: .005em; text-transform: uppercase; max-width: 15ch; color: #fff; }
+.intro h1 em { color: var(--accent); margin-top: .06em; }
+.intro .intro-lead { color: rgb(255 255 255 / .88); max-width: 40ch; }
+.hx-home .jump-link { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+.hx-home .jump-link:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.hx-home :is(.jump-link, .action-button, .news-btn) { font: 700 .95rem/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; border-radius: 0; padding: 12px 20px; min-height: 52px; }
+.intro-second { color: #fff; font: 700 .95rem/1.2 var(--sans); letter-spacing: .05em; text-transform: uppercase; text-decoration-color: var(--rouge); }
+.intro-second:hover { color: var(--accent); }
+.intro :focus-visible { outline-color: var(--accent); }
+.guide-section { padding-top: clamp(56px, 8vw, 110px); }
+
+/* Catégories : photo, puis légende en capitales et flèche rouge. */
+.photo-guides { gap: clamp(12px, 1.6vw, 22px); }
+.photo-guide { border: 0; background: transparent; }
+.photo-guide:hover { background: transparent; }
+.guide-photo { aspect-ratio: 4 / 3; }
+.guide-card-copy { padding: 14px 4px 6px 0; border-top: 3px solid var(--ink); margin-top: 0; transition: border-color .2s; }
+.hx-home .guide-card-copy h3 { font: 800 clamp(1.35rem, 2.4vw, 2rem)/1 var(--head); text-transform: uppercase; letter-spacing: .01em; }
+.category-arrow { color: var(--rouge); border-top: 3px solid var(--ink); align-self: stretch; transition: border-color .2s; }
+.photo-guide:hover :is(.guide-card-copy, .category-arrow) { border-top-color: var(--rouge); }
+.photo-guide:hover h3 { color: var(--rouge); }
+
+/* Démonstration : bande indigo pleine largeur (MES). */
+.playground {
+  width: auto; margin: clamp(56px, 8vw, 110px) 0 0;
+  border: 0;
+  padding: clamp(48px, 7vw, 96px) max(16px, calc(50vw - 660px));
+  background: var(--pine); color: #fff;
+}
+.play-head > p { color: rgb(255 255 255 / .78); font-family: var(--serif); }
+.playground button { background: transparent; border-color: rgb(255 255 255 / .45); color: #fff; font: 700 .85rem/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; border-radius: 0; }
+.playground button:hover { background: rgb(255 255 255 / .1); border-color: #fff; }
+.playground button[aria-pressed="true"] { background: var(--accent); color: #15161c; border-color: var(--accent); }
+.playground :focus-visible { outline-color: var(--accent); }
+.product-stage { background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .22); }
+.stage-label, .stage-caption, .demo-note, .result-eyebrow { color: rgb(255 255 255 / .7); }
+.usage-panel h3 { font: 700 1.3rem var(--sans); }
+.usage-result h4 { font: 800 clamp(2.2rem, 3.6vw, 3.2rem)/.95 var(--display); text-transform: uppercase; }
+.usage-result > p:not(.result-eyebrow) { color: rgb(255 255 255 / .82); }
+.priority-pills span { border-color: rgb(255 255 255 / .4); font-family: var(--sans); }
+.floating-tag { border-color: #15161c; }
+.hx-home .playground .action-button { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+.hx-home .playground .action-button:hover { background: #fff; border-color: #fff; color: var(--ink); }
+
+/* Parcours : cartes blanches, filet d’encre qui passe au rouge. */
+.route-card { border: 1px solid var(--line-soft); border-top: 4px solid var(--ink); background: var(--paper-2); }
+.route-card:hover { background: var(--paper-2); border-top-color: var(--rouge); }
+.hx-home .route-card h3 { font: 800 clamp(2rem, 3.6vw, 3.2rem)/.95 var(--display); text-transform: uppercase; }
+.route-index { font: 700 .82rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--rouge); }
+.route-go { font: 700 .9rem/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.route-card:hover .route-go { color: var(--rouge); }
+
+/* Mot de la fin : très grand, comme une palissade. */
+.home-signoff { border-top: 0; padding-block: clamp(48px, 7vw, 96px) 0; }
+.home-signoff p { font: 800 clamp(2.6rem, 6.4vw, 6rem)/.9 var(--display); text-transform: uppercase; }
+.home-signoff p span { color: var(--rouge); }
+.home-signoff a { font: 700 .95rem var(--sans); letter-spacing: .06em; text-transform: uppercase; text-decoration-color: var(--rouge); }
+@media (max-width: 720px) {
+  .intro { min-height: 78vh; }
+  .intro-photo { aspect-ratio: auto; }
+  .intro-copy { padding-top: 140px; }
+  .playground { padding-inline: 16px; }
 }

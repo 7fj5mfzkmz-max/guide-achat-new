@@ -10,7 +10,7 @@
 /* ---------- hero ---------- */
 .pg-hero {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(24px,4vw,48px) 0 clamp(28px,4vw,48px)}
 .pg-hero .breadcrumb {margin:0 0 22px}
-.pg-hero h1 {font:800 clamp(2.35rem,5.9vw,4.9rem)/.97 var(--display);letter-spacing:-.035em;margin:.3em 0 .35em}
+.pg-hero h1 {font:800 clamp(2.35rem,5.9vw,4.9rem)/.97 var(--display);letter-spacing: 0;margin:.3em 0 .35em}
 .pg-lead {font:400 clamp(17px,1.6vw,20px)/1.55 var(--serif);color:var(--ink-soft);max-width:54ch;margin:0}
 .pg-cta { display: flex; flex-wrap: wrap; margin-top: 24px; }
 .pg-shot {margin:0;border:1px solid var(--line);background:var(--paper-2);padding:clamp(10px,2vw,22px)}
@@ -100,7 +100,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 18px;
   padding: 18px clamp(14px, 3vw, 24px);
   font: 800 clamp(15px, 1.5vw, 18px)/1.25 var(--head);
-  letter-spacing: -.01em;
+  letter-spacing: 0;
   list-style: none;
   transition: background .2s, color .2s;
 }
@@ -233,3 +233,116 @@
 /* Page 404 */
 .nf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; }
 .nf-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 26px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line-soft); list-style: none; font: 700 1rem/1.4 var(--sans); }
+
+/* ======================================================================
+   Direction « Chantier éditorial » : ouverture photo pleine largeur
+   ====================================================================== */
+.pg-kick, .pg-hero .pg-kick {
+  display: inline-flex; width: fit-content; margin: 0 0 clamp(16px, 2.4vw, 24px); padding: 6px 10px 5px;
+  border: 0; box-shadow: none; background: var(--rouge); color: #fff;
+  font: 700 .8rem/1.2 var(--sans); letter-spacing: .1em; text-transform: uppercase;
+}
+.pg-btn { border: 0; border-radius: 0; background: var(--ink); color: var(--paper-2); font: 700 .95rem/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.pg-btn:hover { background: var(--rouge); color: #fff; }
+.pg-btn.alt { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+.pg-btn-main { min-height: 54px; padding: 14px 24px; }
+.pg-skip { font: 700 .95rem/1.4 var(--sans); letter-spacing: .05em; text-transform: uppercase; text-decoration-color: var(--rouge); }
+.pg-skip:hover { background: none; color: var(--rouge); text-decoration-color: var(--rouge); }
+
+.pg-cover { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; align-items: stretch; }
+.pg-cover > div:first-child {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(110px, 16vw, 220px) calc(50vw - 50%) clamp(40px, 6vw, 84px);
+  min-height: min(82vh, 760px);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  isolation: isolate;
+  background: var(--night);
+  color: #fff;
+}
+.pg-cover-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none !important; object-fit: cover; }
+.pg-cover > div:first-child::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--cover-shade); }
+.pg-cover > div:first-child > * { max-width: 760px; }
+.pg-cover .breadcrumb, .pg-cover .breadcrumb a { color: rgb(255 255 255 / .82); font-family: var(--sans); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .82rem; }
+.pg-cover .breadcrumb a { text-decoration-color: var(--rouge); }
+.pg-cover h1 { color: #fff; font-size: clamp(46px, 7.4vw, 104px); margin: 0 0 .3em; }
+.pg-cover h1 mark { color: var(--accent); }
+.pg-cover .pg-lead { color: rgb(255 255 255 / .88); max-width: 54ch; }
+.pg-cover .last-update { color: rgb(255 255 255 / .74); }
+.pg-cover .last-update a { color: #fff; }
+.pg-cover .pg-btn-main { background: var(--rouge); color: #fff; }
+.pg-cover .pg-btn-main:hover { background: #fff; color: var(--ink); }
+.pg-cover .pg-skip { color: #fff; }
+.pg-cover .pg-skip:hover { color: var(--accent); }
+.pg-cover :focus-visible { outline-color: var(--accent); }
+/* Le schéma explicatif chevauche le bas de la photo, comme une fiche posée dessus. */
+.pg-cover > :not(:first-child) {
+  position: relative; z-index: 2;
+  width: min(540px, 100%);
+  justify-self: end;
+  margin-top: clamp(-150px, -10vw, -70px);
+  min-height: 0;
+  aspect-ratio: 5 / 4;
+  border: 0;
+  box-shadow: var(--shadow-lg);
+}
+@media (max-width: 900px) {
+  .pg-cover > div:first-child { min-height: 0; padding-top: clamp(150px, 42vw, 260px); }
+  .pg-cover > :not(:first-child) { justify-self: stretch; width: 100%; margin-top: 16px; aspect-ratio: auto; }
+}
+
+/* Chiffres clés : bande indigo, gros chiffres condensés (MES, Vision). */
+.pg-strip { grid-auto-flow: column; border: 0; background: var(--pine); color: #fff; margin: clamp(28px, 4vw, 48px) 0 8px; }
+.pg-strip div { padding: clamp(20px, 3vw, 34px) clamp(16px, 2.4vw, 30px); border-right: 1px solid rgb(255 255 255 / .18); }
+.pg-strip b { font: 800 clamp(44px, 6vw, 76px)/.9 var(--head); color: #fff; }
+.pg-strip span { margin-top: 10px; font: 700 .82rem/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: rgb(255 255 255 / .78); }
+@media (max-width: 900px) {
+  .pg-strip { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+  .pg-strip div { border-bottom: 0 !important; }
+}
+
+/* Barre de sections : capitales, soulignement rouge. */
+.pl-sections { border-bottom: 1px solid var(--line-soft); background: var(--paper-2); }
+#pl-sections-list a { font: 700 .82rem/1 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+#pl-sections-list a:hover { background: none; color: var(--rouge); }
+#pl-sections-list a[aria-current="true"] { border-bottom-color: var(--rouge); color: var(--ink); }
+
+/* Pages simples (À propos, Analyseur, 404) : bandeau indigo en ouverture, sans photo. */
+.page-simple-hero { position: relative; }
+.page-simple .pg-hero > div:first-child, .pg-hero.page-simple-hero > div:first-child {
+  margin-inline: calc(50% - 50vw);
+  padding: clamp(56px, 9vw, 120px) calc(50vw - 50%) clamp(36px, 5vw, 64px);
+  background: var(--pine);
+  color: #fff;
+}
+.page-simple-hero h1 { color: #fff; }
+.page-simple-hero h1 mark, .page-simple-hero h1 em { color: var(--accent); }
+.page-simple-hero .pg-lead, .page-simple-hero .breadcrumb, .page-simple-hero .breadcrumb a { color: rgb(255 255 255 / .86); }
+
+/* Cartes et blocs : coins vifs, filet rouge en tête au survol. */
+.pl-rules, .pl-faq { border-color: var(--line-soft); }
+.pl-num { background: var(--rouge); color: #fff; border: 0; font: 800 26px/1 var(--head); }
+.pl-rule h3 em { color: var(--rouge); }
+.pl-profile { border: 1px solid var(--line-soft); border-top: 4px solid var(--ink); transition: border-color .2s; }
+.pl-profile:hover { background: var(--paper-2); border-top-color: var(--rouge); }
+.pl-profile h3 { font: 800 clamp(26px, 2.6vw, 34px)/1 var(--head); text-transform: uppercase; }
+.pl-q summary { font: 700 clamp(17px, 1.6vw, 20px)/1.25 var(--sans); }
+.pl-q summary:hover { background: none; color: var(--rouge); }
+.pl-q[open] summary::after { background: var(--rouge); color: #fff; border-color: var(--rouge); }
+.pl-end { background: var(--rouge); color: #fff; border: 0; }
+.pl-end h2, .pl-end p, .pl-end .eyebrow { color: #fff; }
+.pl-end .eyebrow { border-color: #fff; }
+.pl-btn { background: var(--ink); color: #fff; border-color: var(--ink); text-transform: uppercase; letter-spacing: .06em; }
+.pl-btn.alt { color: #fff; border-color: #fff; }
+.pl-end :focus-visible { outline-color: #fff; }
+.page-simple .pg-hero { max-width: none; }
+.page-simple .pg-hero > div:first-child > * { max-width: 820px; }
+.pg-hero.page-simple-hero { padding-top: 0; }
+.page-simple-hero .nf-links { border-top-color: rgb(255 255 255 / .25); }
+.page-simple-hero .nf-links a { color: #fff; text-decoration-color: var(--accent); }
+.page-simple-hero .btn { background: var(--rouge); color: #fff; }
+.page-simple-hero .btn:hover { background: #fff; color: var(--ink); }
+.page-simple-hero .btn.btn-secondary { background: transparent; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+.page-simple-hero .btn.btn-secondary:hover { background: #fff; color: var(--ink); }
+.page-simple-hero :focus-visible { outline-color: var(--accent); }
+.pl-btn.alt:hover, .pl-btn.alt:focus-visible { color: var(--ink); }

@@ -74,7 +74,7 @@
   .pg-li.is-open .pg-row-ico { background: #11151c; color: var(--accent); transform: rotate(-6deg) scale(1.06); }
   .pg-row-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .pg-row-t { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .pg-row-t b { font: 800 16px/1.15 var(--head); letter-spacing: -.005em; }
+  .pg-row-t b { font: 800 16px/1.15 var(--head); letter-spacing: 0; }
   .pg-row-t small { font: 400 13px/1.35 var(--sans); color: var(--ink-mute); }
   .pg-li.is-open .pg-row-no, .pg-li.is-open .pg-row-t small { color: #11151c; }
   .pg-row-chev { font: 700 18px var(--mono); transition: transform .3s var(--ease); }

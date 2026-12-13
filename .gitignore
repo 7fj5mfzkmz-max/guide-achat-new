@@ -12,3 +12,7 @@ __pycache__/
 
 # Graphe de code local (reconstruit par `graphify update .`)
 graphify-out/
+
+# Configuration locale de l’agent et hooks Impeccable non activés pour l’équipe
+.claude/settings.local.json
+.codex/

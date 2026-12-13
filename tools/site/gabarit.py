@@ -52,7 +52,7 @@ ICO = {
 }
 
 # Polices hébergées dans assets/fonts/ (déclarées dans design-system.css) : on précharge les deux fichiers du premier écran.
-FONTS = ('<link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin/>\n'
+FONTS = ('<link rel="preload" href="assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin/>\n'
          '<link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin/>')
 
 EARLY = ('<script id="ga-early">(function(){var r=document.documentElement,t=null;r.classList.add("dual");try{t=localStorage.getItem("guide-achat-theme")}catch(e){}\n'
@@ -98,7 +98,9 @@ def footer(page):
             '<p class="footer-slogan">Bien pour tout le monde ? On préfère bien pour vous.</p>'
             '<p class="footer-note">Guide indépendant : nous expliquons, comparons et renvoyons vers les sources utiles. Nous ne vendons rien et ne sommes pas rémunérés pour classer un modèle. Les fiches indiquent leur date de dernière vérification.</p></div>\n'
             f'<nav class="footer-nav" aria-label="Plan du site">{cols}</nav>\n'
-            '</div>\n</footer>')
+            '</div>\n'
+            f'<p class="footer-mark" aria-hidden="true" translate="no">{WORDMARK}</p>\n'
+            '</footer>')
 
 
 def attr(text):
@@ -108,8 +110,8 @@ def attr(text):
 def head_tags(page, title, description):
     url = SITE + ('' if page == 'index.html' else page)
     tags = ('<meta name="color-scheme" content="light dark"/>\n'
-            '<meta name="theme-color" content="#f1f3f3" media="(prefers-color-scheme: light)"/>\n'
-            '<meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)"/>\n'
+            '<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)"/>\n'
+            '<meta name="theme-color" content="#121220" media="(prefers-color-scheme: dark)"/>\n'
             '<link rel="icon" href="favicon.svg" type="image/svg+xml"/>\n'
             '<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"/>\n'
             '<link rel="manifest" href="site.webmanifest"/>\n')
@@ -147,7 +149,7 @@ def apply(page, text):
     desc = re.search(r'<meta name="description" content="([^"]*)"', head)
     head = one(r'(?<=</title>)', '\n' + head_tags(page, title, desc.group(1) if desc else ''), head, page, '<title>')
     head = re.sub(r'<link[^>]*href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>\n?', '', head)
-    head = one(r'<link href="https://fonts\.googleapis\.com/css2[^>]*>|<link rel="preload" href="assets/fonts/bricolage[^>]*>\n<link rel="preload" href="assets/fonts/source-serif[^>]*>', FONTS, head, page, 'police')
+    head = one(r'<link href="https://fonts\.googleapis\.com/css2[^>]*>|<link rel="preload" href="assets/fonts/(?:bricolage|barlow)[^>]*>\n<link rel="preload" href="assets/fonts/source-serif[^>]*>', FONTS, head, page, 'police')
     head = one(r'<script id="ga-early">.*?</script>', EARLY, head, page, 'script de thème')
     body = one(r'<header class="site-header">.*?</header>', header(page), body, page, 'en-tête')
     body = one(r'<section aria-label="Recherche" class="search-panel".*?</section>', SEARCH, body, page, 'recherche')
