@@ -51,7 +51,7 @@
   color: var(--paper);
   border: 1px solid var(--ink);
 }
-.hx-home :is(.jump-link, .action-button, .news-btn):hover { background: var(--accent); color: #11151c; border-color: #11151c; }
+.hx-home :is(.jump-link, .action-button, .news-btn):hover { background: var(--accent); color: var(--on-accent); border-color: var(--on-accent); }
 .hx-home :is(.jump-link, .intro-second, .action-button, .news-btn):active { transform: scale(.98); }
 .intro-second { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--accent); }
 .intro-second:hover { text-decoration-color: currentColor; }
@@ -97,7 +97,7 @@
   font: 600 .875rem/1.2 var(--sans);
 }
 .playground button:hover { border-color: var(--ink); background: var(--accent-soft); }
-.playground button[aria-pressed="true"] { background: var(--accent); color: #11151c; border-color: #11151c; }
+.playground button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--on-accent); }
 .play-body { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(18px, 3.5vw, 46px); }
 .product-stage {
   min-height: 312px;
@@ -115,10 +115,10 @@
 .device { width: min(56%, 250px); transform: rotate(-7deg); }
 .device-screen {
   height: clamp(85px, 11vw, 150px);
-  border: 7px solid #11151c;
+  border: 7px solid var(--on-accent);
     border-radius: 2px;
   background: var(--accent);
-  color: #11151c;
+  color: var(--on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -126,11 +126,11 @@
 }
 .device-glyph { font: italic 800 clamp(42px, 6vw, 82px)/1 var(--display); }
 .device-screen-label { font: 650 12px/1 var(--sans); }
-.device-base { height: 8px; background: #11151c; width: 116%; margin-left: -8%; border-radius: 0 0 8px 8px; }
+.device-base { height: 8px; background: var(--on-accent); width: 116%; margin-left: -8%; border-radius: 0 0 8px 8px; }
 .device-phone { width: 96px; transform: rotate(8deg); }
 .device-phone .device-screen { height: 166px; border-radius: 2px; flex-direction: column; }
 .device-watch { width: 115px; transform: rotate(8deg); }
-.device-watch .device-screen { height: 120px; border-radius: 27px; flex-direction: column; box-shadow: 0 -40px 0 -23px #12306b, 0 40px 0 -23px #12306b; }
+.device-watch .device-screen { height: 120px; border-radius: 27px; flex-direction: column; box-shadow: 0 -40px 0 -23px var(--pine), 0 40px 0 -23px var(--pine); }
 :is(.device-phone, .device-watch) .device-base { display: none; }
 .floating-tag {
   position: absolute;
@@ -144,7 +144,6 @@
 .tag-one { top: 44px; right: 12px; }
 .tag-two { bottom: 42px; left: 12px; }
 .usage-panel { display: flex; flex-direction: column; align-items: flex-start; }
-.usage-panel h3 { margin-bottom: 10px; font-size: 1.25rem; }
 .usage-result { margin-block: 16px; }
 .result-eyebrow { margin: 0 0 4px; color: var(--ink-mute); font-size: .85rem; }
 .usage-result h4 { font: 800 clamp(1.85rem, 3vw, 2.65rem)/1.05 var(--display); }
@@ -253,9 +252,9 @@
 .guide-photo { aspect-ratio: 4 / 3; }
 .guide-card-copy { padding: 14px 4px 6px 0; border-top: 3px solid var(--ink); margin-top: 0; transition: border-color .2s; }
 .hx-home .guide-card-copy h3 { font: 800 clamp(1.35rem, 2.4vw, 2rem)/1 var(--head); text-transform: uppercase; letter-spacing: .01em; }
-.category-arrow { color: var(--rouge); border-top: 3px solid var(--ink); align-self: stretch; transition: border-color .2s; }
+.category-arrow { color: var(--rouge-t); border-top: 3px solid var(--ink); align-self: stretch; transition: border-color .2s; }
 .photo-guide:hover :is(.guide-card-copy, .category-arrow) { border-top-color: var(--rouge); }
-.photo-guide:hover h3 { color: var(--rouge); }
+.photo-guide:hover h3 { color: var(--rouge-t); }
 
 /* Démonstration : bande indigo pleine largeur (MES). */
 .playground {
@@ -267,15 +266,15 @@
 .play-head > p { color: rgb(255 255 255 / .78); font-family: var(--serif); }
 .playground button { background: transparent; border-color: rgb(255 255 255 / .45); color: #fff; font: 700 .85rem/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; border-radius: 0; }
 .playground button:hover { background: rgb(255 255 255 / .1); border-color: #fff; }
-.playground button[aria-pressed="true"] { background: var(--accent); color: #15161c; border-color: var(--accent); }
+.playground button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .playground :focus-visible { outline-color: var(--accent); }
 .product-stage { background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .22); }
 .stage-label, .stage-caption, .demo-note, .result-eyebrow { color: rgb(255 255 255 / .7); }
-.usage-panel h3 { font: 700 1.3rem var(--sans); }
+.usage-panel h3 { font: 700 1.5rem/1.15 var(--sans); }
 .usage-result h4 { font: 800 clamp(2.2rem, 3.6vw, 3.2rem)/.95 var(--display); text-transform: uppercase; }
 .usage-result > p:not(.result-eyebrow) { color: rgb(255 255 255 / .82); }
 .priority-pills span { border-color: rgb(255 255 255 / .4); font-family: var(--sans); }
-.floating-tag { border-color: #15161c; }
+.floating-tag { border-color: var(--on-accent); }
 .hx-home .playground .action-button { background: var(--rouge); border-color: var(--rouge); color: #fff; }
 .hx-home .playground .action-button:hover { background: #fff; border-color: #fff; color: var(--ink); }
 
@@ -283,14 +282,14 @@
 .route-card { border: 1px solid var(--line-soft); border-top: 4px solid var(--ink); background: var(--paper-2); }
 .route-card:hover { background: var(--paper-2); border-top-color: var(--rouge); }
 .hx-home .route-card h3 { font: 800 clamp(2rem, 3.6vw, 3.2rem)/.95 var(--display); text-transform: uppercase; }
-.route-index { font: 700 .82rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--rouge); }
+.route-index { font: 700 .82rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--rouge-t); }
 .route-go { font: 700 .9rem/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; }
-.route-card:hover .route-go { color: var(--rouge); }
+.route-card:hover .route-go { color: var(--rouge-t); }
 
 /* Mot de la fin : très grand, comme une palissade. */
 .home-signoff { border-top: 0; padding-block: clamp(48px, 7vw, 96px) 0; }
 .home-signoff p { font: 800 clamp(2.6rem, 6.4vw, 6rem)/.9 var(--display); text-transform: uppercase; }
-.home-signoff p span { color: var(--rouge); }
+.home-signoff p span { color: var(--rouge-t); }
 .home-signoff a { font: 700 .95rem var(--sans); letter-spacing: .06em; text-transform: uppercase; text-decoration-color: var(--rouge); }
 @media (max-width: 720px) {
   .intro { min-height: 78vh; }

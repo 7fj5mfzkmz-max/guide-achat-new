@@ -54,8 +54,8 @@
   var close = menu.querySelector("#category-menu-close");
   var backdrop = menu.querySelector(".category-menu-backdrop");
   var previousFocus = null;
-  function openMenu() { previousFocus = document.activeElement; menu.hidden = false; toggle.setAttribute("aria-expanded", "true"); document.body.classList.add("menu-open"); if (close) close.focus(); }
-  function closeMenu() { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); document.body.classList.remove("menu-open"); if (previousFocus && previousFocus.focus) previousFocus.focus(); }
+  function openMenu() { previousFocus = document.activeElement; menu.hidden = false; toggle.setAttribute("aria-expanded", "true"); document.body.classList.add("menu-open"); if (window.GuideModal) window.GuideModal.open(menu.querySelector(".category-menu-panel")); if (close) close.focus(); }
+  function closeMenu() { if (window.GuideModal) window.GuideModal.close(); menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); document.body.classList.remove("menu-open"); if (previousFocus && previousFocus.focus) previousFocus.focus(); }
   toggle.addEventListener("click", function (e) { e.preventDefault(); menu.hidden ? openMenu() : closeMenu(); });
   if (close) close.addEventListener("click", closeMenu);
   if (backdrop) backdrop.addEventListener("click", closeMenu);

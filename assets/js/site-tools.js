@@ -98,6 +98,31 @@
     return { base: base, expanded: expanded };
   }
 
+  /* Dialogue modal (recherche, catégories) : le reste de la page devient inerte et Tab boucle dans le tiroir. */
+  var modalBox = null;
+  function modalFocusables(box) {
+    return Array.prototype.filter.call(box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'),
+      function (e) { return e.getClientRects().length > 0; });
+  }
+  function setBackgroundInert(on) {
+    Array.prototype.forEach.call(document.querySelectorAll(".site-header, main, .site-footer"), function (n) {
+      if (on) n.setAttribute("inert", ""); else n.removeAttribute("inert");
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Tab" || !modalBox) return;
+    var f = modalFocusables(modalBox);
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1], at = document.activeElement;
+    if (!modalBox.contains(at)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  });
+  window.GuideModal = {
+    open: function (box) { modalBox = box; setBackgroundInert(true); },
+    close: function () { modalBox = null; setBackgroundInert(false); }
+  };
+
   function initGuideTools() {
     var root = document.documentElement;
     var header = document.querySelector(".site-header");
@@ -115,8 +140,6 @@
       if (!themeButton) return;
       themeButton.setAttribute("aria-pressed", dark ? "true" : "false");
       themeButton.setAttribute("aria-label", dark ? "Activer le thème clair" : "Activer le thème sombre");
-      var icon = themeButton.querySelector(".theme-icon");
-      if (icon) icon.textContent = dark ? "☀" : "☾";
     }
 
     var savedTheme = null;
@@ -143,8 +166,9 @@
       if (!searchPanel) return;
       if (open === !searchPanel.hidden) return;
       if (open) { lastFocus = document.activeElement; loadIndex(); }
-      else if (lastFocus && lastFocus.focus) lastFocus.focus();
+      else { window.GuideModal.close(); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
       searchPanel.hidden = !open;
+      if (open) window.GuideModal.open(searchPanel.querySelector(".search-panel-sheet"));
       searchPanel.setAttribute("aria-hidden", open ? "false" : "true");
       document.body.classList.toggle("search-open", open);
       if (searchButton) searchButton.setAttribute("aria-expanded", open ? "true" : "false");

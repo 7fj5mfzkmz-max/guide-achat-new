@@ -64,7 +64,7 @@ EARLY = ('<script id="ga-early">(function(){var r=document.documentElement,t=nul
 
 
 def header(page):
-    return ('<header class="site-header">\n<div class="header-inner">\n'
+    return ('<a class="skip-link" href="#main">Aller au contenu</a>\n<header class="site-header">\n<div class="header-inner">\n'
             f'<a class="brand-logo" href="index.html" aria-label="Guide·Achat, accueil" translate="no">{WORDMARK}</a>\n'
             '<button class="brand-menu-toggle" id="category-menu-toggle" type="button" aria-expanded="false" aria-controls="category-menu" aria-label="Ouvrir les catégories">'
             f'{ICO["grid"]}<span class="brand-menu-label">Catégories</span></button>\n'
@@ -157,7 +157,7 @@ def apply(page, text):
     head = re.sub(r'<link[^>]*href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>\n?', '', head)
     head = one(r'<link href="https://fonts\.googleapis\.com/css2[^>]*>|<link rel="preload" href="assets/fonts/(?:bricolage|barlow)[^>]*>\n<link rel="preload" href="assets/fonts/source-serif[^>]*>', FONTS, head, page, 'police')
     head = one(r'<script id="ga-early">.*?</script>', EARLY, head, page, 'script de thème')
-    body = one(r'<header class="site-header">.*?</header>', header(page), body, page, 'en-tête')
+    body = one(r'(?:<a class="skip-link"[^>]*>[^<]*</a>\n)?<header class="site-header">.*?</header>', header(page), body, page, 'en-tête')
     body = one(r'<section aria-label="Recherche" class="search-panel".*?</section>', SEARCH, body, page, 'recherche')
     body = one(r'<footer class="site-footer">.*?</footer>', footer(page), body, page, 'pied de page')
     return head + body

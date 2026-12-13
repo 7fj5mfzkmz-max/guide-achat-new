@@ -44,20 +44,20 @@
 .model-analyzer-profiles strong { font: 700 13px var(--mono); }
 .analysis-index, .decision-confidence { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line-soft); background: var(--paper-2); font-size: 14px; }
 .analysis-index strong { font: 800 18px var(--head); }
-.analysis-index small { font: 700 .85rem var(--sans); padding: 2px 7px; background: var(--accent); color: #11151c; }
+.analysis-index small { font: 700 .85rem var(--sans); padding: 2px 7px; background: var(--accent); color: var(--on-accent); }
 .analysis-index em, .decision-confidence small { flex-basis: 100%; font-style: normal; font-size: 13px; color: var(--ink-mute); }
 .decision-profile-block { display: grid; gap: 10px; }
 .decision-profile-block > div:first-child { display: grid; }
 .decision-profile-block small { color: var(--ink-mute); font-size: 13px; }
 .decision-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.decision-profile-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid var(--ink); background: var(--paper-2); color: var(--ink); text-decoration: none; font: 700 .85rem var(--sans); transition: background .15s; }
-.decision-profile-chip:hover { background: var(--accent); color: #11151c; }
+.decision-profile-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--ink); background: var(--paper-2); color: var(--ink); text-decoration: none; font: 700 .85rem var(--sans); transition: background .15s; }
+.decision-profile-chip:hover { background: var(--accent); color: var(--on-accent); }
 .model-analyzer-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 6px; padding: 14px 16px; border: 1px solid var(--ink); background: var(--paper-2); }
 .model-analyzer-next > div:first-child { display: grid; gap: 2px; flex: 1 1 260px; }
 .model-analyzer-next span { font-size: 14px; color: var(--ink-soft); }
 .model-analyzer-next-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn.btn-secondary { background: var(--paper-2); color: var(--ink); border-color: var(--ink); }
-.btn.btn-secondary:hover { background: var(--accent); color: #11151c; }
+.btn.btn-secondary:hover { background: var(--accent); color: var(--on-accent); }
 @media (max-width: 560px) {
   .model-analyzer-profiles li { grid-template-columns: 1fr auto; }
   .model-analyzer-bar { grid-column: 1 / -1; grid-row: 2; }

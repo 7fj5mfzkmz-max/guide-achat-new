@@ -75,7 +75,7 @@ def card(p):
             f'<div>{tags}</div>{quote}<dl class="mw-metrics">{mes}</dl>'
             f'<ul class="pj-pro">{li(p["forces"])}</ul>' + (f'<ul class="pj-con">{li(p["limites"])}</ul>' if p['limites'] else '') +
             f'<footer><span class="mw-src">Source : {src}</span>'
-            f'<a href="{idealo(p["nom"])}" target="_blank" rel="noopener noreferrer">Chercher en France ↗</a>'
+            f'<a class="hx-link" href="{idealo(p["nom"])}" target="_blank" rel="noopener noreferrer">Chercher en France ↗</a>'
             '</footer></article>')
 
 
@@ -182,7 +182,7 @@ def build():
 {sections_nav()}<div class="hx hx-page pg pj mw" data-cat="montres" data-tone="blue" data-motion="on">
 <div class="container-wide">
 <header class="pg-hero pg-cover" id="debut">
-<div><img class="pg-cover-img" src="assets/photos/couv-montres.webp" alt="" width="2400" height="1200" fetchpriority="high" decoding="async">
+<div><img class="pg-cover-img" src="assets/photos/couv-montres-1200.webp" srcset="assets/photos/couv-montres-1200.webp 1200w, assets/photos/couv-montres.webp 2400w" sizes="100vw" alt="" width="2400" height="1200" fetchpriority="high" decoding="async">
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Montres</nav>
 <h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>
 <p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide vient d’un test comparé à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre ce qui tient la route.</p>
