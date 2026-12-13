@@ -172,8 +172,9 @@ check('pages : dépendances locales présentes, catégories ouvertes, un seul h1
     assert.ok(/application\/ld\+json/.test(html));
   });
   const cats = fs.readFileSync(path.join(root, 'assets/js/categories.js'), 'utf8');
-  assert.ok(/id: "projecteurs"[^}]*live: true, href: "projecteurs.html"/.test(cats));
-  assert.ok(/id: "ecouteurs"[^}]*live: true, href: "ecouteurs.html"/.test(cats));
+  assert.ok(/label: "Projecteurs", href: "projecteurs.html"/.test(cats));
+  assert.ok(/label: "Écouteurs Bluetooth", href: "ecouteurs.html"/.test(cats));
+  [...cats.matchAll(/photo: "([^"]+)"/g)].forEach(m => assert.ok(fs.existsSync(path.join(root, 'assets/photos/vignette-' + m[1] + '.webp')), 'vignette ' + m[1]));
   ['assets/photos/projecteurs.webp', 'assets/photos/ecouteurs.webp'].forEach(f => assert.ok(fs.existsSync(path.join(root, f)), f));
 });
 check('aucun analyseur sur ces deux pages (réservé aux smartphones et PC portables)', () => {

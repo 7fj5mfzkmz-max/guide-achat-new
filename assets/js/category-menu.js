@@ -24,14 +24,12 @@
   var current = location.pathname.split("/").pop() || "index.html";
   function items() {
     var C = window.GuideCategories;
-    if (!C) return '<a class="category-menu-item is-live" href="pc-portables.html"><span class="cm-txt"><strong>PC portables</strong><small>Guide disponible</small></span></a>';
+    if (!C) return '<a class="category-menu-item" href="pc-portables.html"><span class="cm-txt"><strong>PC portables</strong></span></a>';
     return C.list.map(function (c) {
-      var inside = '<span class="cm-ico" aria-hidden="true">' + C.icon(c) + '</span>' +
-        '<span class="cm-txt"><strong>' + esc(c.label) + '</strong><small>' + (c.live ? "Guide disponible" : "Bientôt disponible") + '</small></span>' +
-        (c.live ? '<i class="cm-go" aria-hidden="true">→</i>' : "");
-      return c.live
-        ? '<a class="category-menu-item is-live" data-tone="' + c.tone + '" href="' + c.href + '"' + (c.href === current ? ' aria-current="page"' : '') + '>' + inside + '</a>'
-        : '<div class="category-menu-item is-soon" data-tone="' + c.tone + '" aria-disabled="true">' + inside + '</div>';
+      var inside = '<img class="cm-img" src="assets/photos/vignette-' + esc(c.photo) + '.webp" alt="" width="360" height="270" loading="lazy" decoding="async">' +
+        '<span class="cm-txt"><strong>' + esc(c.label) + '</strong><small>' + esc(c.blurb) + '</small></span>' +
+        '<svg class="cm-go" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+      return '<a class="category-menu-item" href="' + c.href + '"' + (c.href === current ? ' aria-current="page"' : '') + '>' + inside + '</a>';
     }).join("");
   }
 
@@ -48,9 +46,9 @@
     '<button class="category-menu-backdrop" type="button" aria-label="Fermer le menu"></button>' +
     '<div class="category-menu-panel" role="dialog" aria-modal="true" aria-labelledby="category-menu-title">' +
       '<div class="category-menu-head"><h2 id="category-menu-title">Catégories</h2>' +
-      '<button class="drawer-close" id="category-menu-close" type="button" aria-label="Fermer">×</button></div>' +
+      '<button class="drawer-close" id="category-menu-close" type="button" aria-label="Fermer"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<nav class="category-menu-list" aria-label="Toutes les catégories">' + items() + '</nav>' +
-      '<a class="category-menu-home" href="index.html">← Retour à l’accueil</a>' +
+      '<a class="category-menu-home" href="index.html">Retour à l’accueil</a>' +
     '</div>';
 
   var close = menu.querySelector("#category-menu-close");

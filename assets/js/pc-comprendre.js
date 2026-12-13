@@ -92,7 +92,6 @@ function lerp3(arr, t) { /* t de 0 à 100, trois repères */
   return arr[i] + (arr[i + 1] - arr[i]) * f;
 }
 var profileIdx = 0, listeners = [];
-function onProfile(fn) { listeners.push(fn); fn(profileIdx); }
 
 /* Palette des segments : suffisamment distincte en clair comme en sombre. */
 var COL = [

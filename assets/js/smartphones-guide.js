@@ -167,7 +167,7 @@
       return '<li><button type="button" class="sg-opt sg-pf sg-pf-' + id + (on ? ' is-on' : '') + '" data-profil="' + id + '" aria-pressed="' + on + '">' +
         '<span class="sg-vis" aria-hidden="true"><svg viewBox="0 0 24 24">' + p.ico + '</svg></span>' +
         '<span class="sg-opt-top"><span class="sg-opt-label">' + esc(p.nom) + '<span class="sg-opt-detail">' + esc(p.detail) + '</span></span>' +
-        (on ? '<span class="sg-chosen">Choisi</span>' : '') + '</span></button></li>';
+        '</span></button></li>';
     }).join('');
     var li = document.getElementById('sg-step-profil');
     li.classList.toggle('is-done', profils.length > 0);
@@ -226,7 +226,7 @@
         var canChange = adjustments !== null && adjustments.length > 0;
         var blocked = !a.available && !sel && !canChange;
         var whyId = 'sg-why-' + s.id + '-' + opt.id;
-        var tail = sel ? '<span class="sg-chosen">Choisi</span>' : (a.available && !s.ranking) ? '<span class="sg-count">' + a.ok + ' modèle' + (a.ok > 1 ? 's' : '') + '</span>' : '';
+        var tail = sel ? '' : (a.available && !s.ranking) ? '<span class="sg-count">' + a.ok + ' modèle' + (a.ok > 1 ? 's' : '') + '</span>' : '';
         var trade = opt.adv ? '<span class="sg-trade"><span class="sg-adv"><b>Avantage</b> ' + esc(opt.adv) + '</span><span class="sg-comp"><b>Compromis</b> ' + esc(opt.comp) + '</span></span>' : '';
         return '<li><button type="button" class="sg-opt' + (sel ? ' is-on' : '') + (sel && !a.available ? ' is-broken' : '') + '" data-step="' + s.id + '" data-opt="' + opt.id + '" aria-pressed="' + sel + '"' +
           (blocked ? ' disabled' : '') + (!a.available ? ' aria-describedby="' + whyId + '"' : '') + '>' +
@@ -421,8 +421,15 @@
     new IntersectionObserver(function (es) { compatCardVisible = es[0].isIntersecting && es[0].intersectionRatio > 0.25; updateCompat(lastReco); }, { threshold: [0, 0.25, 0.5] }).observe(box);
   }
 
+  function renderProgress() {
+    var steps = document.querySelectorAll('#sg-steps > .sg-step:not([hidden])');
+    var done = document.querySelectorAll('#sg-steps > .sg-step.is-done:not([hidden])').length;
+    document.getElementById('sg-progress').innerHTML = done
+      ? '<b>' + done + '</b> réponse' + (done > 1 ? 's' : '') + ' sur ' + steps.length + ' critères'
+      : steps.length + ' critères, tous facultatifs';
+  }
   function render() {
-    renderProfil(); renderSteps(); renderResult();
+    renderProfil(); renderSteps(); renderResult(); renderProgress();
     document.getElementById('sg-reset').hidden = !touched();
   }
   function stepOrder() {
@@ -874,69 +881,58 @@
      publié l’éclaire, ce qu’il a montré. Les démonstrations ne tournent que quand leur carte est à l’écran. */
   var CI = {
     ecran: '<rect x="5" y="2.5" width="14" height="19" rx="2.4"/><path d="M9 18.5h6"/>',
-    oeil: '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-    soleil: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M5 19l1.8-1.8M17.2 6.8 19 5"/>',
     puce: ICONS.processeur,
     eclair: ICONS.charge,
-    jeu: '<path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 13h-4l-1.8 2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/>',
     ram: '<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v10M11 7v10M15 7v10M5 17v3M19 17v3"/>',
     pile: '<rect x="4" y="4" width="16" height="5" rx="1"/><rect x="4" y="10" width="16" height="5" rx="1"/><rect x="4" y="16" width="16" height="4" rx="1"/>',
-    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
     photo: ICONS.photo,
-    zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"/>',
-    lune: '<path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/>',
     batterie: ICONS.batterie,
-    horloge: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    prise: '<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>',
     goutte: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
-    bouclier: ICONS.protection,
-    maj: ICONS.maj,
-    cadenas: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
-    calendrier: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+    maj: ICONS.maj
   };
   function ci(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (CI[id] || '') + '</svg>'; }
   var COMP = [
-    { id: 'ecran', nom: 'Écran', layer: 'screen', part: '.sg-scan, .sg-app', icons: ['ecran', 'oeil', 'soleil'], tone: 'blanc', size: 'xl', demo: 'fluid', step: 'ecran',
+    { id: 'ecran', nom: 'Écran', layer: 'screen', part: '.sg-scan, .sg-app', icon: 'ecran', tone: 'blanc', size: 'xl', demo: 'fluid', step: 'ecran',
       chiffre: '120 Hz', vise: 'et un écran OLED',
       dit: 'La dalle que vous regardez toute la journée.',
       change: 'Plus de hertz, un défilement plus doux. En OLED, chaque point s’éteint : le noir est vraiment noir.',
       piege: 'La luminosité en plein soleil compte autant, et la fiche en parle peu.' },
-    { id: 'puce', nom: 'Processeur', layer: 'board', part: '.sg-chip-cpu', icons: ['puce', 'eclair', 'jeu'], tone: 'marine', size: 'l', demo: 'gauge', step: 'processeur',
+    { id: 'puce', nom: 'Processeur', layer: 'board', part: '.sg-chip-cpu', icon: 'puce', tone: 'marine', size: 'l', demo: 'gauge', step: 'processeur',
       chiffre: '7/10', vise: 'note du guide pour jouer',
       dit: 'Le moteur : il fait tourner les applis, les jeux et le traitement des photos.',
       change: 'Une bonne puce garde le téléphone rapide pendant des années.',
       piege: 'Le nombre de cœurs ou de gigahertz ne dit pas qui est le plus rapide.' },
-    { id: 'photo', nom: 'Appareil photo', layer: 'board', part: '.sg-lens', icons: ['photo', 'zoom', 'lune'], tone: 'creme', size: 'l', demo: 'photo', step: 'photo',
+    { id: 'photo', nom: 'Appareil photo', layer: 'board', part: '.sg-lens', icon: 'photo', tone: 'creme', size: 'l', demo: 'photo', step: 'photo',
       chiffre: 'OIS', vise: 'et un téléobjectif',
       dit: 'Un capteur, des objectifs et un logiciel qui assemble l’image.',
       change: 'Des photos nettes de nuit, un zoom qui garde le détail, une vidéo stable en marchant.',
       piege: 'Beaucoup de mégapixels sur un petit capteur ne garantissent rien.' },
-    { id: 'batterie', nom: 'Batterie', layer: 'batt', part: '.sg-cell', icons: ['batterie', 'horloge'], tone: 'blanc', size: 'xl', demo: 'battery', step: 'batterie',
+    { id: 'batterie', nom: 'Batterie', layer: 'batt', part: '.sg-cell', icon: 'batterie', tone: 'blanc', size: 'xl', demo: 'battery', step: 'batterie',
       chiffre: null, vise: 'la norme du catalogue',
       dit: 'La réserve d’énergie, en milliampères-heures (mAh).',
       change: 'Plus de capacité, plus de marge en fin de journée.',
       piege: 'À capacité égale, deux téléphones ne tiennent pas pareil : regardez les tests.' },
-    { id: 'charge', nom: 'Charge', layer: 'batt', part: '.sg-bolt, .sg-port', icons: ['eclair', 'prise'], tone: 'rouge', size: 'm', demo: 'charge', step: 'charge',
+    { id: 'charge', nom: 'Charge', layer: 'batt', part: '.sg-bolt, .sg-port', icon: 'eclair', tone: 'rouge', size: 'm', demo: 'charge', step: 'charge',
       chiffre: '45 W', vise: 'pour une charge rapide',
       dit: 'La vitesse de recharge, en watts.',
       change: 'Plus de watts, moins d’attente à la prise.',
       piege: 'Le chargeur n’est pas toujours dans la boîte, et la vitesse baisse en fin de charge.' },
-    { id: 'ram', nom: 'Mémoire vive', layer: 'board', part: '.sg-chip-ram', icons: ['ram'], tone: 'creme', size: 'm', demo: 'ram',
+    { id: 'ram', nom: 'Mémoire vive', layer: 'board', part: '.sg-chip-ram', icon: 'ram', tone: 'creme', size: 'm', demo: 'ram',
       chiffre: '8 Go', vise: 'suffisent au quotidien',
       dit: 'La mémoire de travail : elle garde vos applis ouvertes.',
       change: 'Passer d’une appli à l’autre sans tout recharger. 12 Go pour le jeu et le multitâche.',
       piege: 'Ce n’est pas le stockage, et elle ne rattrape pas une puce lente.' },
-    { id: 'stockage', nom: 'Stockage', layer: 'board', part: '.sg-chip-sto', icons: ['pile', 'image'], tone: 'blanc', size: 'm', demo: 'storage',
+    { id: 'stockage', nom: 'Stockage', layer: 'board', part: '.sg-chip-sto', icon: 'pile', tone: 'blanc', size: 'm', demo: 'storage',
       chiffre: '256 Go', vise: 'si vos photos restent sur le téléphone',
       dit: 'La place pour les photos, les vidéos et les applis.',
       change: 'Trop juste, il faut trier sans cesse. 128 Go suffisent si tout est sauvegardé en ligne.',
       piege: 'Le système en occupe déjà une partie, et peu de modèles acceptent une carte mémoire.' },
-    { id: 'protection', nom: 'Étanchéité', layer: 'frame', part: '.sg-seal, .sg-drops', icons: ['goutte', 'bouclier'], tone: 'marine', size: 'l', demo: 'ip', step: 'protection',
+    { id: 'protection', nom: 'Étanchéité', layer: 'frame', part: '.sg-seal, .sg-drops', icon: 'goutte', tone: 'marine', size: 'l', demo: 'ip', step: 'protection',
       chiffre: 'IP68', vise: 'pour survivre à une chute dans l’eau',
       dit: 'L’indice IP : le premier chiffre pour la poussière, le second pour l’eau.',
       change: 'Pluie, verre renversé, chute dans l’eau douce : moins de casse.',
       piege: 'Tests en laboratoire, en eau douce ; la garantie couvre rarement l’eau.' },
-    { id: 'maj', nom: 'Mises à jour', layer: 'screen', part: '.sg-app', icons: ['maj', 'cadenas', 'calendrier'], tone: 'creme', size: 'l', demo: 'maj', step: 'maj',
+    { id: 'maj', nom: 'Mises à jour', layer: 'screen', part: '.sg-app', icon: 'maj', tone: 'creme', size: 'l', demo: 'maj', step: 'maj',
       chiffre: '5 ans', vise: 'de correctifs, ou plus',
       dit: 'Le temps pendant lequel le fabricant corrige les failles.',
       change: 'Un téléphone suivi reste sûr, et se garde plus longtemps.',
@@ -956,8 +952,7 @@
     var html = COMP.map(function (c, i) {
       var chiffre = c.chiffre || fmt(BAT.med) + ' mAh';
       return '<article class="sg-card sg-card-' + c.size + ' sg-tone-' + c.tone + '" id="sg-c-' + c.id + '" aria-labelledby="sg-c-h-' + c.id + '">' +
-        '<div class="sg-stickers" aria-hidden="true">' + c.icons.map(function (k, j) { return '<span class="sg-sticker sg-st' + ((i + j) % 4) + '">' + ci(k) + '</span>'; }).join('') + '</div>' +
-        '<h3 id="sg-c-h-' + c.id + '">' + esc(c.nom) + '</h3>' +
+        '<h3 id="sg-c-h-' + c.id + '"><span class="sg-card-ico" aria-hidden="true">' + ci(c.icon) + '</span>' + esc(c.nom) + '</h3>' +
         '<p class="sg-card-dit">' + esc(c.dit) + '</p>' +
         '<p class="sg-card-fig"><b>' + esc(chiffre) + '</b><span>' + esc(c.vise) + '</span></p>' +
         '<dl class="sg-card-dl"><div><dt>Ce que ça change</dt><dd>' + esc(c.change) + '</dd></div><div><dt>Le piège</dt><dd>' + esc(c.piege) + '</dd></div></dl>' +

@@ -11,7 +11,6 @@
 .model-analyzer-input-row input { flex: 1 1 280px; min-width: 0; min-height: 52px; padding: 12px 16px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); font: 500 15px var(--sans); border-radius: 2px; }
 .model-analyzer-input-row input::placeholder { color: var(--ink-mute); }
 .model-analyzer-input-row input:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; box-shadow: none; }
-.model-analyzer-help { margin: 14px 0 0; font-size: 14px; }
 .model-analyzer-result { margin-top: 18px; }
 .model-analyzer-result[hidden] { display: none; }
 .model-analyzer-card { display: grid; gap: 12px; padding: clamp(14px, 3vw, 24px); border: 1px solid var(--ink); background: var(--paper); }

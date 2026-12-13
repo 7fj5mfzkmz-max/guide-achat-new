@@ -81,7 +81,9 @@
 /* ---------- panneau d'un critère ---------- */
 .pg-panel {border:1px solid var(--ink);background:var(--paper-2);box-shadow:var(--shadow);padding:clamp(16px,2.6vw,28px)}
 .pg-panel[hidden] {display:none}
-.pg-ph h3 {font:800 clamp(24px,3.4vw,38px)/1.05 var(--head);letter-spacing: 0;margin:6px 0 14px;outline:0}
+.pg-ph {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:14px}
+.pg-ph h3 {flex:0 0 100%;font:800 clamp(2rem,3.6vw,3rem)/1 var(--head);text-transform:uppercase;margin:0;outline:0}
+.pg-ph-n {font:600 1rem/1.3 var(--sans);color:var(--ink-mute)}
 .pg-top {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(14px,2.4vw,28px);align-items:center}
 .pg-art {background:#0a0f14;border:1px solid var(--ink);padding:6px}
 /* Critère GPU : illustration en traitement papier, cohérente avec la page — couleurs du thème, ciblée sur ce seul critère */

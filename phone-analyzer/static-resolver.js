@@ -33,12 +33,6 @@
     return norm(s).split(" ").filter(function (x) { return x.length > 1; });
   }
   function squash(s) { return norm(s).replace(/[^a-z0-9]/g, ""); }
-  function overlap(a, b) {
-    var A = tokens(a), B = tokens(b), set = {};
-    B.forEach(function (x) { set[x] = true; });
-    if (!A.length) return 0;
-    return A.filter(function (x) { return set[x]; }).length / A.length;
-  }
 
   function host(raw) { try { return new URL(raw).hostname.toLowerCase(); } catch (_) { return ""; } }
   function merchant(raw) {

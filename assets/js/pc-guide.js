@@ -110,7 +110,7 @@ function setupCriteria(){
  var panels=COMP.map(function(c,i){
   var prev=COMP[i-1],next=COMP[i+1],d=c.k==='ecran'?scr:(DM[c.k]?demo(c.k):'');
   return '<article class="pg-panel" id="pg-p-'+c.k+'" data-k="'+c.k+'" data-pcrit="'+c.crit+'" aria-labelledby="pg-h-'+c.k+'" hidden>'+
-  '<header class="pg-ph"><span class="pg-kick">Critère '+(i+1)+' / '+COMP.length+'</span><span class="pg-imp-tag">Important pour vous</span><h3 id="pg-h-'+c.k+'" tabindex="-1">'+c.n+'</h3></header>'+
+  '<header class="pg-ph"><h3 id="pg-h-'+c.k+'" tabindex="-1">'+c.n+'</h3><span class="pg-ph-n">Critère '+(i+1)+' sur '+COMP.length+'</span><span class="pg-imp-tag">Important pour vous</span></header>'+
   '<div class="pg-top"><div class="pg-art">'+(ART[c.k]||'')+'</div><div class="pg-copy"><p class="pg-why">'+c.why+'</p><p class="pg-tip"><b>Le bon réglage</b>'+c.tip+'</p></div></div>'+
   '<div class="pg-more pcx">'+d+'</div>'+
   '<nav class="pg-step" aria-label="Critère précédent ou suivant">'+(prev?'<button type="button" class="pg-btn alt" data-comp="'+prev.k+'">← '+prev.n+'</button>':'<span></span>')+(next?'<button type="button" class="pg-btn" data-comp="'+next.k+'">'+next.n+' →</button>':'<a class="pg-btn" href="#audit">Passer au questionnaire →</a>')+'</nav></article>'}).join('');

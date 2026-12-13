@@ -83,7 +83,7 @@ function parsePrices(texts) {
   await check(page, 'Jouer + transportable reste un profil Gamer (l’usage domine)', async () => {
     for (const [fam, val] of [['usage', 'jeu'], ['mobilite', 'ultra'], ['puissance', 'jeu']]) await answer(page, fam, val);
     await page.waitForTimeout(300);
-    const t = await page.locator('#pc-audit-result h3').innerText();
+    const t = await page.locator('#pc-audit-result h3').textContent();
     if (!/Gamer/.test(t)) throw new Error('profil obtenu : ' + t);
   });
 
@@ -92,7 +92,7 @@ function parsePrices(texts) {
       await page.click('#pc-audit-reset');
       await answer(page, 'usage', usage);
       await page.waitForTimeout(250);
-      const t = await page.locator('#pc-audit-result h3').innerText();
+      const t = await page.locator('#pc-audit-result h3').textContent();
       if (!t.includes(attendu)) throw new Error(usage + ' → ' + t + ' (attendu : ' + attendu + ')');
     }
   });
@@ -117,7 +117,7 @@ function parsePrices(texts) {
     await page.waitForTimeout(200);
     await page.click('#pc-audit-reset');
     await page.waitForTimeout(300);
-    const t = await page.locator('#pc-audit-result h3').innerText();
+    const t = await page.locator('#pc-audit-result h3').textContent();
     if (!/Choisissez une première réponse/.test(t)) throw new Error('résultat non réinitialisé : ' + t);
     if (await page.locator('.pc-audit-card.is-open').count() !== 1) throw new Error('première carte non rouverte');
     if (await page.locator('#pc-reco .pc-reco-card').count() !== 0) throw new Error('recommandations non effacées');

@@ -172,14 +172,6 @@
       }
     });
 
-    (function markCurrentNav() {
-      var current = location.pathname.split("/").pop() || "index.html";
-      document.querySelectorAll(".site-nav a").forEach(function (link) {
-        var href = (link.getAttribute("href") || "").split("#")[0];
-        if (href === current) link.setAttribute("aria-current", "page");
-      });
-    })();
-
     var index = [];
     var pages = [
       { url: "index.html", label: "Accueil" },

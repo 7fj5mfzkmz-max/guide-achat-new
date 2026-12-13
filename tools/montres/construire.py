@@ -162,7 +162,7 @@ def build():
 
     cards = ''.join(card(p) for p in produits if p['type'] != 'classique')
     classics = ''.join(card(p) for p in produits if p['type'] == 'classique')
-    learn = ''.join(f'<article class="pj-lcard hx-reveal"><span class="pg-kick">{i:02d}</span><h3>{esc(x["titre"])}</h3><p>{esc(x["texte"])}</p></article>' for i, x in enumerate(D['notions'], 1))
+    learn = ''.join(f'<article class="pj-lcard hx-reveal"><h3>{esc(x["titre"])}</h3><p>{esc(x["texte"])}</p></article>' for i, x in enumerate(D['notions'], 1))
     check = ''.join(f'<li><label><input type="checkbox"><span>{esc(x)}</span></label></li>' for x in D['checklist'])
     srcs = ''.join(f'<li><a href="{s["url"]}" target="_blank" rel="noopener noreferrer">{esc(s["titre"])} ↗</a><span>{esc(s["chaine"])} · {date_fr(s["date"])} · {esc(s["nature"])}</span></li>' for s in D['sources'])
     limites = ''.join(f'<li>{esc(x)}</li>' for x in D['limites'])
@@ -184,14 +184,13 @@ def build():
 <header class="pg-hero pg-cover" id="debut">
 <div><img class="pg-cover-img" src="assets/photos/couv-montres.webp" alt="" width="2400" height="1200" fetchpriority="high" decoding="async">
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Montres</nav>
-<span class="pg-kick">{n_mod} modèles · {n_src} tests vidéo · mesures contre références médicales</span>
 <h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>
 <p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide vient d’un test comparé à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre ce qui tient la route.</p>
 <div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a></div>
 </div>
 <div class="pj-stage mw-stage">{hero_art}</div>
-</header>
 <div class="pg-strip"><div><b>{n_mod}</b><span>modèles cités</span></div><div><b>8</b><span>montres sur un marathon</span></div><div><b>{n_src}</b><span>tests vidéo</span></div></div>
+</header>
 </div>
 
 <div class="container-wide">

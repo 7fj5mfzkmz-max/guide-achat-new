@@ -48,6 +48,7 @@ ICO = {
     'search': '<svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>',
     'moon': '<svg class="ga-ico ga-ico-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg>',
     'sun': '<svg class="ga-ico ga-ico-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>',
+    'close': '<svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     'arrow': '<svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>',
 }
 
@@ -77,9 +78,10 @@ def header(page):
 SEARCH = ('<section aria-label="Recherche" class="search-panel" hidden id="search-panel"><button aria-label="Fermer la recherche" class="search-panel-backdrop" type="button"></button>'
           '<div aria-labelledby="search-panel-title" aria-modal="true" class="search-panel-sheet" role="dialog"><div class="search-panel-head"><div>'
           '<span class="drawer-kicker" translate="no">Guide·Achat</span><p class="drawer-title" id="search-panel-title">Rechercher</p></div>'
-          '<button aria-label="Fermer la recherche" class="drawer-close" id="search-close" type="button">×</button></div>'
+          f'<button aria-label="Fermer la recherche" class="drawer-close" id="search-close" type="button">{ICO["close"]}</button></div>'
           f'<label class="drawer-search-field" for="site-search-input">{ICO["search"]}<input autocomplete="off" id="site-search-input" placeholder="Rechercher dans le guide…" type="search"/></label>'
-          '<div class="site-search-results" id="site-search-results"><p class="search-empty">Recherchez une caractéristique, un usage ou un modèle.</p></div></div></section>')
+          '<div class="site-search-results" id="site-search-results"><p class="search-empty">Recherchez une caractéristique, un usage ou un modèle.</p>'
+          '<p class="search-quick-t">Ou parcourez un guide</p><ul class="search-quick">' + ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in CATEGORIES) + '</ul></div></div></section>')
 
 
 def links(items, page):
@@ -93,7 +95,11 @@ def links(items, page):
 def footer(page):
     cols = ''.join(f'<div class="footer-col"><p class="footer-title">{t}</p>{links(items, page)}</div>'
                    for t, items in (('Catégories', CATEGORIES), ('Outils', OUTILS), ('Le guide', GUIDE)))
-    return ('<footer class="site-footer">\n<div class="footer-inner">\n'
+    return ('<footer class="site-footer">\n'
+            '<div class="footer-cta"><div class="footer-cta-in"><div><p class="footer-cta-t">Un modèle en tête ?</p>'
+            '<p class="footer-cta-s">Collez son lien ou son nom : le guide vous dit, sans jargon, s’il vous convient.</p></div>'
+            f'<a class="footer-cta-btn" href="analyseur.html">Analyser un produit{ICO["arrow"]}</a></div></div>\n'
+            '<div class="footer-inner">\n'
             f'<div class="footer-brand"><a class="footer-logo" href="index.html" aria-label="Guide·Achat, accueil" translate="no">{WORDMARK}</a>'
             '<p class="footer-slogan">Bien pour tout le monde ? On préfère bien pour vous.</p>'
             '<p class="footer-note">Guide indépendant : nous expliquons, comparons et renvoyons vers les sources utiles. Nous ne vendons rien et ne sommes pas rémunérés pour classer un modèle. Les fiches indiquent leur date de dernière vérification.</p></div>\n'
