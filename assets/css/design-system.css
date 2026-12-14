@@ -444,3 +444,5 @@ small { font-size: max(.8125rem, .85em); }
 .skip-link { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 12px 18px; background: var(--ink); color: var(--paper-2); font: 700 .95rem/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
 .skip-link:focus { top: 12px; outline: 3px solid var(--accent); outline-offset: 2px; }
 .footer-title { font-size: max(.8125rem, 12px); }
+/* Taille minimale du libellé de tiroir (12 px) : lisible sur mobile. */
+.drawer-kicker { font-size: 12px; }

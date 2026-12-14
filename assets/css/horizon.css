@@ -10,6 +10,11 @@
   --sans: var(--head);
   --display: var(--head);
   --serif: var(--head);
+  /* Jetons hérités des pages plus anciennes (encore utilisés dans leurs feuilles) : définis ici pour ne plus tomber en repli. */
+  --on-accent: var(--accent-ink);
+  --rouge-t: var(--action);
+  --warn: #9a5b00;
+  --cover-shade: linear-gradient(90deg, rgb(12 14 20 / .86) 0%, rgb(12 14 20 / .66) 55%, rgb(12 14 20 / .3) 100%), linear-gradient(0deg, rgb(12 14 20 / .6), transparent 55%);
   --header-h: 78px;
   --frame: min(1280px, 89vw);
   --action: #154fd6;
@@ -22,6 +27,10 @@
   --lilac: #eef3ff;
   --shadow: 0 5px 22px rgb(18 27 44 / .06);
 }
+@media (max-width: 900px) {
+  :root { --cover-shade: linear-gradient(180deg, rgb(12 14 20 / .6) 0%, rgb(12 14 20 / .45) 30%, transparent 50%), linear-gradient(0deg, rgb(12 14 20 / .92) 0%, rgb(12 14 20 / .76) 55%, rgb(12 14 20 / .55) 100%); }
+}
+html.dark-theme body.site-redesign { --rouge-t: var(--action); }
 html:not(.dark-theme) body.site-redesign {
   --paper: #fff;
   --paper-2: #fff;

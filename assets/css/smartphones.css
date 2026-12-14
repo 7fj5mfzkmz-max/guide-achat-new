@@ -1048,3 +1048,24 @@
 .sg-card h3 { display: flex; align-items: center; gap: 14px; }
 .sg-card-ico { flex: none; width: 40px; height: 40px; display: grid; place-items: center; }
 .sg-card-ico svg { width: 36px; height: 36px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Mobile : même principe que les autres couvertures, photo entière en 3:2 puis texte sur fond nuit. */
+@media (max-width: 760px) {
+  .sg-hero { padding-top: 0; }
+  .sg-hero::before { display: none; }
+  .sg-hero-img {
+    position: relative; inset: auto; z-index: auto;
+    width: 100%; height: auto; aspect-ratio: 3 / 2; max-width: none;
+  }
+}
+
+/* Héros : contraste renforcé sur photo (texte, bouton secondaire, pastille de la recommandation). */
+.sg .sg-hero .sg-lead { color: #fff; text-shadow: 0 1px 12px rgb(13 12 28 / .45); }
+.sg-hero .sg-btn-alt { background: rgb(13 12 28 / .62); border-color: #fff; color: #fff; }
+.sg-hero .sg-btn-alt:hover { background: #fff; color: var(--ink); }
+.sg .sg-mois .sg-mois-k { background: var(--jaune) !important; color: var(--on-accent) !important; }
+/* Rubriques : onglets de section, plus légers (pas de double filet noir sous l'en-tête). */
+.sg-rubriques { border-block: 1px solid var(--line-soft); }
+
+/* Bandeau d'édition du héros : texte clair sur fond sombre (contraste ≥ 4,5:1). */
+.sg .sg-hero .sg-dateline, .sg .sg-hero .sg-dateline span, .sg .sg-hero .sg-dateline b { color: #fff; }

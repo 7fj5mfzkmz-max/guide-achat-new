@@ -74,3 +74,9 @@
 @media(max-width:720px) {
   .news-item a, .news-item a:hover {border-radius:0;border-top:3px solid var(--rouge)}
 }
+
+/* Survol et focus des mises à jour : texte sombre sur fond clair (le survol ne doit jamais rendre le texte illisible). */
+.news-item a:hover, .news-item a:focus-visible { background: #101114; color: #fff; }
+.news-item a:hover p, .news-item a:focus-visible p, .news-item a:hover time, .news-item a:focus-visible time, .news-item a:hover .news-go, .news-item a:focus-visible .news-go { color: #fff; }
+.dark-theme .news-item a:hover, .dark-theme .news-item a:focus-visible { background: #fafafa; color: #101114; }
+.dark-theme .news-item a:hover p, .dark-theme .news-item a:focus-visible p, .dark-theme .news-item a:hover time, .dark-theme .news-item a:focus-visible time, .dark-theme .news-item a:hover .news-go, .dark-theme .news-item a:focus-visible .news-go { color: #101114; }

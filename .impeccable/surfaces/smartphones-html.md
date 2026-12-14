@@ -1,5 +1,5 @@
 ---
-version: 1
+version: 2
 slug: "smartphones-html"
 primary_target: "smartphones.html"
 related_targets: []
@@ -7,20 +7,24 @@ related_targets: []
 
 # Surface brief: smartphones.html
 
-Mode: Read (un guide), avec un parcours interactif de type Operate (« Mes critères »).
-Lecteur : grand public francophone avant un achat, sans jargon. Action : choisir ses critères, comprendre pourquoi un modèle est recommandé, vérifier ses preuves.
-Contenu réel : 62 modèles, 16 tests publiés (data/smartphones-tests.json), notions de composants. Aucune photo de produit : ne pas en inventer.
-Contraintes de l'utilisateur : clair et chaleureux (pas de fond sombre), polices différentes d'Archivo, Public Sans, Instrument Serif, sections de tailles variées, refonte complète de la disposition, du style et de l'éditorial (titres et introductions seulement).
-Non résolu : photos de modèles (absentes), prix France non branchés sur ce parcours.
+Mode: Read (un guide), avec un parcours interactif de type Operate (« Mes critères », quiz, analyseur).
+Lecteur : grand public francophone avant un achat, sans jargon, souvent sur téléphone.
+Action : choisir ses critères, comprendre pourquoi un modèle est recommandé, vérifier les preuves (tests publiés, sources, dates).
+Contenu réel : 62 modèles, 17 tests publiés (data/smartphones-tests.json), notions de composants. Aucune photo de produit par modèle : ne pas en inventer.
+Contraintes : thème clair par défaut (thème sombre disponible), Inter pour toute l'interface et les titres, bleu pour les actions, animations discrètes (réduites si l'utilisateur le demande), photos libres de droits avec crédits.
 
 ## Direction contract
 
-THESIS: Le site se lit comme le magazine d’un constructeur : une photo réelle pleine largeur ouvre chaque page, un titre en capitales condensées s’y pose en bas à gauche, puis la page déroule des sections éditoriales séparées par des filets. Il refuse l’allure de tableau de bord technique.
+THESIS: Un guide lisible et calme, qui ressemble à une fiche de test bien faite : une photo d'usage réelle en tête de page, un titre net, puis des sections qui rendent les chiffres vérifiables.
 
-OWN-WORLD: Papier crème chaud, encre, rouge signal (filets courts au-dessus des titres, étiquettes, boutons sur photo), indigo profond (bandes de chiffres, ouvertures sans photo), jaune chantier réservé aux sélections. Barlow Condensed en capitales pour les titres, Barlow Semi Condensed pour l’interface, Source Serif 4 pour la lecture. Coins vifs ; pied de page nuit avec un très grand mot-symbole rouge.
+OWN-WORLD: fond blanc chaud, encre quasi noire, bleu d'action (#154fd6) pour les boutons et liens, bleu pâle (#cddfff) pour les sélections, bordures fines, coins arrondis (rayon 18 à 22 px), pastilles pour les étiquettes. Pas de fond sombre sur la couverture hors thème sombre.
 
-STORY: Le lecteur voit d’abord une scène d’usage réelle, comprend en une phrase ce que la page lui apporte, puis choisit ses critères ou analyse un modèle. La une Smartphones garde sa recommandation du mois, posée comme une fiche blanche sur la photo.
+STORY: Le lecteur voit une scène d'usage, comprend en une phrase ce que la page lui apporte, puis choisit ses critères ou analyse un modèle. La recommandation du mois est une fiche blanche posée sur la photo.
 
-FIRST VIEWPORT: Photo couv-smartphones.webp voilée, filet de date, manchette « Ce téléphone est-il fait pour vous ? » en capitales (fin en jaune), chapeau en serif, bouton rouge « Analyser un téléphone » et bouton contour « Mon profil » ; à droite, la fiche blanche de la recommandation du mois.
+FIRST VIEWPORT: photo couv-smartphones (3:2 sur mobile, pleine largeur sur bureau, voile renforcé derrière le texte), filet de date lisible, titre « Ce téléphone est-il fait pour vous ? », chapeau clair, bouton bleu « Analyser un téléphone » et bouton secondaire « Mon profil » à fond sombre translucide ; à droite, la fiche « Recommandation du mois ».
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and every shipping raster carrying its provenance (assets/photos/SOURCES.md)
+CONTRASTS: texte du héros ≥ 4,5:1 sur la photo (voile renforcé) ; pastille « Recommandation du mois » en texte sombre sur bleu pâle ; survol des mises à jour : texte et fond toujours contrastés.
+
+MOBILE: aucune photo de couverture recadrée à plus de 1,5 fois sa largeur ; la photo garde son format 3:2 au-dessus du texte.
+
+FINISH: revue visuelle aux tailles 390 px et 1280 px, thème clair et sombre, détecteur sans nouveau signalement non justifié, tests a11y et quiz verts, provenance de chaque photo dans assets/photos/SOURCES.md.

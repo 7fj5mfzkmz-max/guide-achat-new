@@ -326,3 +326,23 @@
   .pg-cover:has(> .pg-strip) { grid-template-columns: minmax(0, 1fr); }
   .pg-cover > .pg-strip { grid-row: auto; flex-direction: row; flex-wrap: wrap; gap: 8px 28px; }
 }
+
+/* Mobile : la couverture ne recouvre plus tout l'écran. La photo garde son format (3:2, sans recadrage serré) et le texte passe dessous sur fond nuit. */
+@media (max-width: 760px) {
+  .pg-cover > div:first-child {
+    min-height: 0;
+    padding: 0 clamp(16px, 4vw, 24px) 40px;
+    gap: 18px;
+  }
+  .pg-cover > div:first-child::before { display: none; }
+  .pg-cover-img {
+    position: relative; inset: auto; z-index: auto;
+    width: calc(100% + 2 * clamp(16px, 4vw, 24px)); margin-inline: calc(-1 * clamp(16px, 4vw, 24px));
+    height: auto; aspect-ratio: 3 / 2; max-width: none !important;
+  }
+  .pg-cover > div:first-child > .breadcrumb { margin-top: 22px; }
+}
+/* Questions fréquentes : retrait intérieur pour que les textes ne touchent pas la bordure. */
+.pl-faq { padding-inline: clamp(16px, 3vw, 28px); }
+.pl-faq > summary { padding-block: 16px; }
+.pl-faq > :not(summary):last-child { padding-bottom: 20px; }
