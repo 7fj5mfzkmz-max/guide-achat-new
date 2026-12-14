@@ -30,7 +30,7 @@ g(8,function(i){var x=140+i*16.5,y=70+i*16.5;return '<rect class="pg-pulse" styl
 '<rect x="132" y="68" width="136" height="124" rx="8" fill="#060b10"/>'+
 '<rect x="146" y="82" width="108" height="96" rx="6" fill="#0a1219" stroke="#f2c230" stroke-width="1.5"/>'+
 g(9,function(i){return '<rect class="pg-core" style="animation-delay:-'+(i*.45)+'s" x="'+(154+(i%3)*32)+'" y="'+(90+Math.floor(i/3)*28)+'" width="28" height="24" rx="4" fill="#f2c230"/>'}).join('')+
-'<text x="200" y="196" text-anchor="middle" fill="#7f93a6" font-family="Barlow Semi Condensed,sans-serif" font-size="11" letter-spacing="2">CPU · 9 CŒURS</text></svg>';
+'<text x="200" y="196" text-anchor="middle" fill="#7f93a6" font-family="Inter,sans-serif" font-size="11" letter-spacing="2">CPU · 9 CŒURS</text></svg>';
 /* Écran : verre, ciel dégradé, étoiles qui scintillent, fenêtres allumées, reflet qui balaie */
 A.ecran=open('Écran : image nocturne, étoiles qui scintillent et reflet qui balaie la dalle')+
 '<ellipse class="pg-pulse" cx="200" cy="120" rx="190" ry="110" fill="url(#pg-glow)"/>'+

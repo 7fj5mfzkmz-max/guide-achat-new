@@ -53,8 +53,7 @@ ICO = {
 }
 
 # Polices hébergées dans assets/fonts/ (déclarées dans design-system.css) : on précharge les deux fichiers du premier écran.
-FONTS = ('<link rel="preload" href="assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin/>\n'
-         '<link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin/>')
+FONTS = '<link rel="preload" href="assets/fonts/inter-400-latin.woff2" as="font" type="font/woff2" crossorigin/>'
 
 EARLY = ('<script id="ga-early">(function(){var r=document.documentElement,t=null;r.classList.add("dual");try{t=localStorage.getItem("guide-achat-theme")}catch(e){}\n'
          'if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";\n'
@@ -155,7 +154,7 @@ def apply(page, text):
     desc = re.search(r'<meta name="description" content="([^"]*)"', head)
     head = one(r'(?<=</title>)', '\n' + head_tags(page, title, desc.group(1) if desc else ''), head, page, '<title>')
     head = re.sub(r'<link[^>]*href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>\n?', '', head)
-    head = one(r'<link href="https://fonts\.googleapis\.com/css2[^>]*>|<link rel="preload" href="assets/fonts/(?:bricolage|barlow)[^>]*>\n<link rel="preload" href="assets/fonts/source-serif[^>]*>', FONTS, head, page, 'police')
+    head = one(r'<link href="https://fonts\.googleapis\.com/css2[^>]*>|<link rel="preload" href="assets/fonts/(?:bricolage|barlow|inter)[^>]*>(?:\n<link rel="preload" href="assets/fonts/source-serif[^>]*>)?', FONTS, head, page, 'police')
     head = one(r'<script id="ga-early">.*?</script>', EARLY, head, page, 'script de thème')
     body = one(r'(?:<a class="skip-link"[^>]*>[^<]*</a>\n)?<header class="site-header">.*?</header>', header(page), body, page, 'en-tête')
     body = one(r'<section aria-label="Recherche" class="search-panel".*?</section>', SEARCH, body, page, 'recherche')

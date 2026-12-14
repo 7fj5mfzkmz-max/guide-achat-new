@@ -20,3 +20,6 @@
   .be-stage {min-height:260px}
   .be-product dl div {font-size:14px}
 }
+
+/* Liens de texte isolés (fiches fabricant, consignes IATA) : zone cliquable d'au moins 24 px. */
+.section a[target="_blank"], .be-panel a { display: inline-flex; align-items: center; min-height: 24px; }
