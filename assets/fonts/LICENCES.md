@@ -1,6 +1,7 @@
 # Licences des polices
 
-- **Barlow Condensed** et **Barlow Semi Condensed** (titres, interface) : © The Barlow Project Authors, SIL Open Font License 1.1 — https://github.com/jpt/barlow. Fichiers WOFF2 statiques (graisses 600/700/800 et 500/600), sous-ensembles latin et latin-ext, tirés de Google Fonts.
-- **Source Serif 4** (lecture) : © Adobe, SIL Open Font License 1.1 — https://github.com/adobe-fonts/source-serif.
+- **Inter** (interface, titres, lecture) : © The Inter Project Authors, SIL Open Font License 1.1 — https://github.com/rsms/inter. Fichier WOFF2 `inter-latin.woff2`, voir `inter-OFL.txt`.
+- **Baskervville** (accent serif) : SIL Open Font License 1.1, voir `baskervville-OFL.txt`.
+- **Bricolage Grotesque** et **Source Serif 4** : SIL Open Font License 1.1.
 
 Texte de la licence : https://openfontlicense.org/open-font-license-official-text/

@@ -144,9 +144,7 @@
 
     var savedTheme = null;
     try { savedTheme = localStorage.getItem("guide-achat-theme"); } catch (e) {}
-    /* Même règle sur toutes les pages : le choix mémorisé, sinon celui du système. */
-    var systemTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-    applyTheme(savedTheme === "light" || savedTheme === "dark" ? savedTheme : systemTheme);
+    applyTheme(savedTheme === "dark" ? "dark" : "light");
 
     if (themeButton) {
       themeButton.addEventListener("click", function (event) {

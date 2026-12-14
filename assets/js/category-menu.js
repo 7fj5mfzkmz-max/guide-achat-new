@@ -51,6 +51,15 @@
       '<a class="category-menu-home" href="index.html">Retour à l’accueil</a>' +
     '</div>';
 
+  // Les raccourcis restent accessibles quand la barre se replie.
+  var shortcuts = document.createElement("nav");
+  shortcuts.className = "menu-shortcuts";
+  shortcuts.setAttribute("aria-label", "Raccourcis");
+  inner.querySelectorAll(".header-cta, .site-link").forEach(function (link) {
+    shortcuts.appendChild(link.cloneNode(true));
+  });
+  menu.querySelector(".category-menu-home").before(shortcuts);
+
   var close = menu.querySelector("#category-menu-close");
   var backdrop = menu.querySelector(".category-menu-backdrop");
   var previousFocus = null;

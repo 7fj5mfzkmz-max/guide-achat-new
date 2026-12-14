@@ -53,21 +53,26 @@ ICO = {
 }
 
 # Polices hébergées dans assets/fonts/ (déclarées dans design-system.css) : on précharge les deux fichiers du premier écran.
-FONTS = ('<link rel="preload" href="assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin/>\n'
-         '<link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin/>')
+FONTS = '<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin/>'
 
 EARLY = ('<script id="ga-early">(function(){var r=document.documentElement,t=null;r.classList.add("dual");try{t=localStorage.getItem("guide-achat-theme")}catch(e){}\n'
-         'if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";\n'
-         'if(t==="dark")r.classList.add("dark-theme");\n'
+         'if(!t)t="light";\n'
+         'if(t==="dark"){r.classList.add("dark-theme");document.querySelector("meta[name=theme-color]").content="#18191d"}\n'
          'var n=navigator,c=n.connection||{};\n'
          'if(c.saveData||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2))r.classList.add("fx-lite");})()</script>')
 
 
 def header(page):
+    nav = []
+    for href, label in (OUTILS[0], OUTILS[1], ('a-propos.html', 'À propos')):
+        current = ' aria-current="page"' if page == href else ''
+        nav.append(f'<a class="site-link" href="{href}"{current}>{label}</a>')
+    navigation = ''.join(nav)
     return ('<a class="skip-link" href="#main">Aller au contenu</a>\n<header class="site-header">\n<div class="header-inner">\n'
             f'<a class="brand-logo" href="index.html" aria-label="Guide·Achat, accueil" translate="no">{WORDMARK}</a>\n'
             '<button class="brand-menu-toggle" id="category-menu-toggle" type="button" aria-expanded="false" aria-controls="category-menu" aria-label="Ouvrir les catégories">'
             f'{ICO["grid"]}<span class="brand-menu-label">Catégories</span></button>\n'
+            f'{navigation}\n'
             f'<a class="header-cta" href="{PAGES[page]}">Ma recommandation</a>\n'
             '<div aria-label="Outils du guide" class="header-tools">'
             f'<button aria-controls="search-panel" aria-expanded="false" aria-label="Ouvrir la recherche" class="header-tool header-tool-search" id="search-toggle" type="button">{ICO["search"]}<span class="header-tool-label">Rechercher</span></button>'
@@ -116,8 +121,7 @@ def attr(text):
 def head_tags(page, title, description):
     url = SITE + ('' if page == 'index.html' else page)
     tags = ('<meta name="color-scheme" content="light dark"/>\n'
-            '<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)"/>\n'
-            '<meta name="theme-color" content="#121220" media="(prefers-color-scheme: dark)"/>\n'
+            '<meta name="theme-color" content="#ffffff"/>\n'
             '<link rel="icon" href="favicon.svg" type="image/svg+xml"/>\n'
             '<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"/>\n'
             '<link rel="manifest" href="site.webmanifest"/>\n')
@@ -155,12 +159,16 @@ def apply(page, text):
     desc = re.search(r'<meta name="description" content="([^"]*)"', head)
     head = one(r'(?<=</title>)', '\n' + head_tags(page, title, desc.group(1) if desc else ''), head, page, '<title>')
     head = re.sub(r'<link[^>]*href="https://fonts\.(?:googleapis|gstatic)\.com"[^>]*>\n?', '', head)
-    head = one(r'<link href="https://fonts\.googleapis\.com/css2[^>]*>|<link rel="preload" href="assets/fonts/(?:bricolage|barlow)[^>]*>\n<link rel="preload" href="assets/fonts/source-serif[^>]*>', FONTS, head, page, 'police')
+    head = re.sub(r'<link[^>]*href="https://fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\n?', '', head)
+    head = re.sub(r'<link rel="preload" href="assets/fonts/[^"]*"[^>]*>\n?', '', head)
+    head = one(r'(?<=</title>)', '\n' + FONTS, head, page, 'police')
     head = one(r'<script id="ga-early">.*?</script>', EARLY, head, page, 'script de thème')
+    style = '<link rel="stylesheet" href="assets/css/horizon.css">\n'
+    head = head.replace(style, '')
     body = one(r'(?:<a class="skip-link"[^>]*>[^<]*</a>\n)?<header class="site-header">.*?</header>', header(page), body, page, 'en-tête')
     body = one(r'<section aria-label="Recherche" class="search-panel".*?</section>', SEARCH, body, page, 'recherche')
     body = one(r'<footer class="site-footer">.*?</footer>', footer(page), body, page, 'pied de page')
-    return head + body
+    return head + style + body
 
 
 def sitemap():

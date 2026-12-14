@@ -4,9 +4,9 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Bien choisir un PC portable, sans jargon : Guide·Achat</title>
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin/>
 <meta name="color-scheme" content="light dark"/>
-<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)"/>
-<meta name="theme-color" content="#121220" media="(prefers-color-scheme: dark)"/>
+<meta name="theme-color" content="#ffffff"/>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"/>
 <link rel="manifest" href="site.webmanifest"/>
@@ -22,8 +22,6 @@
 <meta property="og:image:height" content="630"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="description" content="Quel PC portable choisir ? Un guide visuel et sans jargon : les 7 critères qui comptent expliqués en dessins, quatre questions pour trouver votre profil (étudiant, pro, créateur, joueur) et 71 modèles repérés."/>
-<link rel="preload" href="assets/fonts/barlow-condensed-800-latin.woff2" as="font" type="font/woff2" crossorigin/>
-<link rel="preload" href="assets/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin/>
 <link rel="stylesheet" href="assets/css/design-system.css">
 <link rel="stylesheet" href="assets/css/category-page.css">
 <link rel="stylesheet" href="assets/css/pc-page.css">
@@ -33,8 +31,8 @@
 <script>document.documentElement.classList.add("hx-js")</script>
 <noscript><style>.hx-js .hx-reveal{opacity:1!important;transform:none!important}</style></noscript>
 <script id="ga-early">(function(){var r=document.documentElement,t=null;r.classList.add("dual");try{t=localStorage.getItem("guide-achat-theme")}catch(e){}
-if(!t)t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
-if(t==="dark")r.classList.add("dark-theme");
+if(!t)t="light";
+if(t==="dark"){r.classList.add("dark-theme");document.querySelector("meta[name=theme-color]").content="#18191d"}
 var n=navigator,c=n.connection||{};
 if(c.saveData||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2))r.classList.add("fx-lite");})()</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "8 Go de mémoire, est-ce suffisant ?", "acceptedAnswer": {"@type": "Answer", "text": "Pour écrire, naviguer et regarder des vidéos, oui, mais sans marge : dès que vous ouvrez beaucoup d’onglets et un logiciel en plus, le PC ralentit. 16 Go est le choix serein, surtout si la mémoire est soudée et ne pourra donc jamais être augmentée."}}, {"@type": "Question", "name": "Faut-il une carte graphique dédiée ?", "acceptedAnswer": {"@type": "Answer", "text": "Seulement pour jouer, faire de la 3D ou du montage vidéo exigeant. Pour le reste, la partie graphique intégrée au processeur suffit, et vous gagnez en poids, en autonomie et en prix."}}, {"@type": "Question", "name": "Windows, macOS ou ChromeOS ?", "acceptedAnswer": {"@type": "Answer", "text": "Regardez d’abord vos logiciels et vos autres appareils. Windows offre le plus large choix de machines et de jeux. macOS s’accorde avec l’iPhone et l’iPad. ChromeOS est simple et léger, mais très centré sur le web."}}, {"@type": "Question", "name": "L’autonomie annoncée est-elle réelle ?", "acceptedAnswer": {"@type": "Answer", "text": "Rarement : ces chiffres sont mesurés dans des conditions idéales (écran peu lumineux, tâches légères). La capacité de la batterie, en Wh, donne un repère ; les tests indépendants sont plus fiables que la boîte."}}, {"@type": "Question", "name": "Quel budget prévoir ?", "acceptedAnswer": {"@type": "Answer", "text": "Sous 800 € : bureautique et études légères. De 800 à 1 200 € : un PC polyvalent avec 16 Go et 512 Go. De 1 200 à 1 800 € : un meilleur écran, plus de mémoire ou une carte graphique dédiée. Au-delà : réservé aux besoins exigeants."}}, {"@type": "Question", "name": "Je ne comprends pas la référence d’un PC. Que faire ?", "acceptedAnswer": {"@type": "Answer", "text": "Collez le lien de la fiche dans l’analyseur : il identifie le modèle exact et vous dit s’il convient à votre usage."}}]}</script>
@@ -46,6 +44,7 @@ function d(){var a=navigator.languages||[navigator.language||"fr"];for(var i=0;i
 l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-lang",l);r.lang={fr:"fr",en:"en-US",es:"es-ES"}[l];if(l!=="fr"){r.classList.add("i18n-wait");var k=document.createElement("link");k.rel="preload";k.as="fetch";k.href="assets/i18n/"+l+".json";k.crossOrigin="anonymous";document.head.appendChild(k);setTimeout(function(){r.classList.remove("i18n-wait")},1200)}})()</script>
 <style>html.i18n-wait body{opacity:0}</style>
 <link rel="stylesheet" href="assets/css/i18n.css">
+<link rel="stylesheet" href="assets/css/horizon.css">
 </head>
 <body class="site-redesign">
 <a class="skip-link" href="#main">Aller au contenu</a>
@@ -53,6 +52,7 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <div class="header-inner">
 <a class="brand-logo" href="index.html" aria-label="Guide·Achat, accueil" translate="no"><span class="ga-wordmark">Guide<i class="ga-dot">·</i>Achat</span></a>
 <button class="brand-menu-toggle" id="category-menu-toggle" type="button" aria-expanded="false" aria-controls="category-menu" aria-label="Ouvrir les catégories"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="brand-menu-label">Catégories</span></button>
+<a class="site-link" href="analyseur.html">Analyseur de lien</a><a class="site-link" href="actualites.html">Mises à jour</a><a class="site-link" href="a-propos.html">À propos</a>
 <a class="header-cta" href="#audit">Ma recommandation</a>
 <div aria-label="Outils du guide" class="header-tools"><button aria-controls="search-panel" aria-expanded="false" aria-label="Ouvrir la recherche" class="header-tool header-tool-search" id="search-toggle" type="button"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="header-tool-label">Rechercher</span></button><button aria-label="Activer le thème sombre" aria-pressed="false" class="header-tool header-tool-theme" id="theme-toggle" type="button"><svg class="ga-ico ga-ico-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><svg class="ga-ico ga-ico-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div>
 </div>
