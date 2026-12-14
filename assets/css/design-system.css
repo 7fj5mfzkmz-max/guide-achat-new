@@ -369,11 +369,10 @@ button { cursor: pointer; background: none; border: 0; }
 
 /* ---------- Pied de page commun (gabarit : tools/site/gabarit.py) ---------- */
 .site-footer {
-  --paper-2: var(--night);
-  --ink: var(--night-ink);
-  --ink-mute: var(--night-mute);
-  --dot: var(--accent);
-  border-top: 1px solid var(--line-soft); padding-block: clamp(36px, 5vw, 56px); margin-top: clamp(40px, 6vw, 80px); background: var(--paper-2); color: var(--ink);
+  padding-block: clamp(36px, 5vw, 56px);
+  margin-top: clamp(40px, 6vw, 80px);
+  background: var(--paper-3);
+  color: var(--ink);
 }
 .footer-inner {
   width: min(1320px, 100% - 32px);

@@ -1,6 +1,20 @@
-# Photos de l’accueil
+# Photographies du site
 
-Photos authentiques téléchargées et converties en WebP, utilisées aussi par le registre des catégories :
+## Accueil, guides et profils PC
+
+Photos sous [licence Unsplash](https://unsplash.com/license), redimensionnées et exportées en WebP.
+
+- [bureau.webp](https://images.unsplash.com/photo-1498049794561-7780e7231661)
+- [telephones.webp](https://images.unsplash.com/photo-1556656793-08538906a9f8)
+- [portable.webp](https://images.unsplash.com/photo-1511385348-a52b4a160dc2)
+- [montre.webp](https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d)
+- [projection.webp](https://images.unsplash.com/photo-1535016120720-40c646be5580)
+- [etudes.webp](https://images.unsplash.com/photo-1484788984921-03950022c9ef)
+- [travail.webp](https://images.unsplash.com/photo-1519389950473-47ba0277781c)
+- [creation.webp](https://images.unsplash.com/photo-1516035069371-29a1b244cc32)
+- [jeu.webp](https://images.unsplash.com/photo-1542751371-adc38448a05e)
+
+## Autres ressources du registre et du quiz
 
 - Smartphones : `smartphones-photo.webp`, https://images.unsplash.com/photo-1592750475338-74b7b21085ab.
 - PC portables : `pc-photo.webp`, https://images.unsplash.com/photo-1517336714731-489689fd1ca8.

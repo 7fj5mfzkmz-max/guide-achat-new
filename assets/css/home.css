@@ -14,25 +14,6 @@
   width: min(1320px, 100% - 32px);
   margin-inline: auto;
 }
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr);
-  border: 1px solid var(--line);
-  margin-block: 20px 0;
-}
-.intro-copy {
-  padding: clamp(28px, 5vw, 72px) clamp(22px, 4.6vw, 66px);
-  align-self: center;
-}
-.intro h1 {
-  font: 400 clamp(2.8rem, 5.5vw, 5.55rem)/.94 var(--display);
-  letter-spacing: -.04em;
-  text-wrap: initial;
-}
-.intro h1 em { display: block; margin-top: .09em; font-weight: inherit; color: var(--ink-soft); }
-.intro-lead { margin: 23px 0 16px; color: var(--ink-soft); max-width: 42ch; }
-.intro-photo { margin: 0; position: relative; background: var(--night); min-height: 400px; }
-.intro-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .jump-link, .intro-second, .action-button, .news-btn {
   display: inline-flex;
@@ -59,27 +40,6 @@
 .guide-section, .start-section, .hx-home .news-section { padding-block: clamp(34px, 5vw, 70px) 0; }
 .section-heading-home { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
 .section-heading-home p { margin: 0; color: var(--ink-soft); }
-.photo-guides { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
-.photo-guide {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  text-decoration: none;
-  border: 1px solid var(--line);
-  background: var(--paper-2);
-  transition: background-color 160ms;
-}
-.photo-guide:hover { background: var(--accent-soft); }
-.guide-photo { grid-column: 1 / -1; overflow: hidden; aspect-ratio: 2 / 1; background: var(--paper-3); }
-.guide-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 260ms var(--ease); }
-.photo-guide:hover img { transform: scale(1.035); }
-.photo-guide:is([href="batteries-externes.html"], [href="ecouteurs.html"]) .guide-photo { background: #f5f5f5; }
-.photo-guide:is([href="batteries-externes.html"], [href="ecouteurs.html"]) img { object-fit: contain; }
-.guide-card-copy { align-self: center; padding: 12px 4px 12px 14px; }
-.hx-home .guide-card-copy h3 { font-size: clamp(.94rem, 2vw, 1.55rem); text-wrap: initial; }
-.category-arrow { display: grid; place-items: center; width: 42px; min-height: 44px; align-self: center; }
-.category-arrow svg { transition: transform 180ms var(--ease); }
-.photo-guide:hover .category-arrow svg { transform: translate(2px,-2px); }
-
 .playground {
   color: var(--night-ink);
   background: var(--night);
@@ -113,30 +73,6 @@
   background: #1d382b;
   border: 1px solid #687a6d;
 }
-.stage-label, .stage-caption { position: absolute; inset-inline: 14px; color: var(--night-mute); font: 500 .72rem/1.35 var(--mono); }
-.stage-label { top: 12px; }
-.stage-caption { bottom: 10px; text-align: center; }
-.device { width: min(56%, 250px); transform: rotate(-7deg); }
-.device-screen {
-  height: clamp(85px, 11vw, 150px);
-  border: 7px solid #101c17;
-  outline: 1px solid #829480;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--night);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-.device-glyph { font: italic 400 clamp(42px, 6vw, 82px)/1 var(--display); }
-.device-screen-label { font: 650 12px/1 var(--sans); }
-.device-base { height: 8px; background: #a1b19b; width: 116%; margin-left: -8%; border-radius: 0 0 8px 8px; }
-.device-phone { width: 96px; transform: rotate(8deg); }
-.device-phone .device-screen { height: 166px; border-radius: 18px; flex-direction: column; }
-.device-watch { width: 115px; transform: rotate(8deg); }
-.device-watch .device-screen { height: 120px; border-radius: 27px; flex-direction: column; box-shadow: 0 -40px 0 -23px #748574, 0 40px 0 -23px #748574; }
-:is(.device-phone, .device-watch) .device-base { display: none; }
 .floating-tag {
   position: absolute;
   max-width: 64%;
@@ -193,33 +129,91 @@
 
 .footer-toggle, .menu-prefs { display: none; }
 @media (max-width: 720px) {
-  .intro { grid-template-columns: minmax(0,1fr); }
-  .intro-photo { min-height: 0; aspect-ratio: 1.65; }
-  .intro-copy { padding: 26px 20px 20px; }
-  .intro h1 { font-size: clamp(2.5rem, 9.6vw, 4.1rem); }
-  .intro-lead { margin-top: 12px; }
-  .intro-actions { gap: 3px 14px; }
-  .photo-guides { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
-  .guide-photo { aspect-ratio: 1.55; }
-  .guide-card-copy { padding-inline-start: 8px; }
-  .category-arrow { width: 30px; }
-  .hx-home .category-arrow svg { width: 17px; height: 17px; }
   .play-head { display: block; }
   .play-head p { margin-top: 8px; }
   .play-head br { display: none; }
   .play-body, .route-grid { grid-template-columns: minmax(0,1fr); }
   .product-stage { min-height: 215px; }
-  .stage-caption { display: none; }
   .home .header-tool-theme { display: none; }
   .menu-prefs { display: block; margin-top: 12px; border-top: 1px solid var(--line-soft); }
   .menu-prefs button { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 48px; }
   .home .footer-nav { display: block; }
-  .home .footer-col { border-top: 1px solid #526257; }
+  .home .footer-col { border-top: 1px solid var(--line); }
   .home .footer-title { display: block; margin: 0; }
   .home .footer-title.is-fold::before { display: none; }
   .footer-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 46px; padding: 0; font: 600 .93rem/1.2 var(--sans); text-align: start; }
-  .footer-toggle::after { content: '+'; color: var(--accent); }
+  .footer-toggle::after { content: '+'; color: var(--action); }
   .footer-toggle[aria-expanded="true"]::after { content: '−'; }
   .home .footer-col ul { padding-bottom: 10px; }
   .home .footer-col a { display: flex; align-items: center; min-height: 44px; }
+}
+
+
+/* Accueil */
+.home :is(.guide-section,.playground,.start-section,.news-section,.home-signoff) {width:var(--frame)}
+.home .intro {
+  position:relative; isolation:isolate; display:grid; align-items:center;
+  width:100%; min-height:clamp(440px,36vw,610px); overflow:hidden;
+  background:linear-gradient(170deg,#fafafa 15%,#f2f2f4 65%,#e8e8ec);
+}
+.intro-copy {width:var(--frame);margin:auto;padding:58px 0}
+.home .intro-photo {
+  position:absolute;z-index:-1;right:0;top:0;width:63%;height:100%;object-fit:cover;object-position:44% 55%;
+  mask-image:linear-gradient(to right,transparent,#000 22%);
+}
+.home .intro h1 {font:690 clamp(3.6rem,5.65vw,5.75rem)/1.035 var(--head);letter-spacing:-.048em;max-width:12ch;text-wrap:initial}
+.intro-lead {max-width:min(445px,37vw);margin:23px 0 31px;color:var(--ink-soft);font:410 clamp(1.05rem,1.34vw,1.23rem)/1.52 var(--sans);letter-spacing:-.018em}
+.home .intro-actions {gap:12px}
+.home .intro-actions a,.home .action-button,.home .news-btn {border:1px solid var(--button);border-radius:12px;background:var(--button);color:white;min-height:52px;padding:12px 21px;font:580 .96rem/1.2 var(--head);letter-spacing:-.02em;gap:12px}
+.home .intro-actions .intro-second {color:var(--ink);border-color:var(--line);background:var(--paper);text-decoration:none}
+.home .intro-actions a:hover,.home .action-button:hover,.home .news-btn:hover {background:var(--pine);color:white}
+.home .intro-actions .intro-second:hover {background:var(--accent-soft);color:var(--ink)}
+.home .guide-section {padding-top:clamp(38px,4vw,63px)}
+.home .hx-home h2 {font:660 clamp(1.65rem,2.4vw,2.35rem)/1.14 var(--head);letter-spacing:-.045em}
+.home .section-heading-home {margin-bottom:25px}
+.photo-guides {display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(12px,1.35vw,22px)}
+.photo-guide {text-decoration:none;min-width:0}
+.guide-photo {display:block;aspect-ratio:1.23;background:var(--paper-3);border-radius:15px;overflow:hidden}
+.guide-photo img {width:100%;height:100%;object-fit:cover;transition:transform .35s var(--ease)}
+.photo-guide:hover img {transform:scale(1.055)}
+.home .photo-guide h3 {font:610 clamp(.94rem,1.2vw,1.1rem)/1.3 var(--head);letter-spacing:-.026em;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.photo-guide h3::after {content:"";flex:none;width:15px;aspect-ratio:1;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 16 16 4M5 4h11v11' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center/contain}
+.photo-guide:hover h3 {color:var(--action)}
+.home .playground {--night-mute:var(--ink-soft);background:var(--paper-3);color:var(--ink);border-radius:22px}
+.home .play-head h2 {color:var(--ink)}
+.home .playground button,.home .priority-pills span,.home .floating-tag {border-radius:12px;border-color:var(--line);background:var(--paper-2);color:var(--ink)}
+.home .playground button:hover {background:var(--accent-soft)}
+.home .playground button[aria-pressed=true] {background:var(--button);color:white;border-color:transparent}
+.home .product-stage {border:0;border-radius:16px}
+.home .product-stage .device {position:absolute;inset:0;background:var(--photo) center/cover}
+.home .route-card {border-color:var(--line-soft);border-radius:16px}
+.home .route-card h3 {font:620 clamp(1.55rem,2.1vw,2.2rem)/1.15 var(--head);letter-spacing:-.04em}
+.home .home-signoff p {font:600 clamp(1.65rem,2.6vw,2.4rem)/1.15 var(--head);letter-spacing:-.04em}
+.dark-theme .intro {background:var(--paper-3)}
+.dark-theme .intro-photo {mask-image:linear-gradient(to right,transparent 4%,#000 38%)}
+@media(min-width:1800px){.home .intro-photo {width:calc(50% + 200px)}}
+@media(max-width:1100px){
+  .home .intro-actions a {padding:10px 15px;font-size:.9rem}
+  .home .intro-photo {width:60%;object-position:40% center}
+  .photo-guides {grid-template-columns:repeat(3,1fr);row-gap:24px}
+  .guide-photo {aspect-ratio:1.62}
+}
+@media(max-width:800px){
+  .home .intro {display:flex;flex-direction:column;min-height:auto;background:#f8f8f8}
+  .intro-copy {padding:34px 0 0}
+  .home .intro h1 {font-size:clamp(2.55rem,10.6vw,4.25rem)}
+  .intro-lead {margin:17px 0 22px;max-width:430px;font-size:1.02rem}
+  .home .intro-actions {gap:9px}
+  .home .intro-actions a {min-height:46px;padding:10px 14px;gap:8px}
+  .home .intro-actions svg {width:17px}
+  .home .intro-photo {position:relative;width:100%;height:clamp(200px,56vw,350px);margin-top:5px;object-position:50% 56%;mask-image:linear-gradient(transparent,black 22%)}
+  .dark-theme .home .intro {background:var(--paper-3)}
+  .home .guide-section {padding-top:32px}
+  .home .section-heading-home {margin-bottom:19px}
+}
+@media(max-width:560px){
+  .photo-guides {grid-template-columns:repeat(2,1fr);gap:21px 14px}
+  .guide-photo {aspect-ratio:1.35;border-radius:12px}
+  .home .photo-guide h3 {margin-top:10px;font-size:.92rem}
+  .home .intro-actions a {font-size:clamp(.77rem,3.52vw,.96rem);padding:10px 3.2vw}
 }

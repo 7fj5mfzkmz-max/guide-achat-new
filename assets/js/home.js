@@ -39,6 +39,14 @@
     var watchAnchors = {mobile: 'marathon', play: 'sommeil', create: 'choisir'};
     link.href = product === 'pc' ? 'pc-portables.html#' + pcAnchors[usage] : product === 'phone' ? 'smartphones.html#' + phoneAnchors[usage] : 'montres.html#' + watchAnchors[usage];
     link.firstChild.textContent = product === 'pc' ? 'Trouver mon PC ' : product === 'phone' ? 'Trouver mon smartphone ' : 'Trouver ma montre ';
+    // Le contenu est mis à jour immédiatement, y compris pour les lecteurs d'écran.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('fx-lite')) {
+      [document.querySelector('.usage-result'), document.getElementById('device')].forEach(function (el) {
+        if (!el || !el.animate) return;
+        el.getAnimations().forEach(function (animation) { animation.cancel(); });
+        el.animate([{ opacity: 0.7, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 280, easing: 'ease-out' });
+      });
+    }
   }
   products.forEach(function (b) { b.addEventListener('click', function () { product = b.dataset.product; render(); }); });
   chips.forEach(function (b) { b.addEventListener('click', function () { usage = b.dataset.usage; render(); }); });
