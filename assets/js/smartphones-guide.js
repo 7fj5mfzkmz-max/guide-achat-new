@@ -710,9 +710,15 @@
         '<button type="button" class="sg-toggle" data-k="ois" aria-pressed="true">Stabilisation</button>' +
         '<button type="button" class="sg-toggle" data-k="crop" aria-pressed="false">Recadrer ×3</button>' +
         '<button type="button" class="sg-toggle" data-k="mp" aria-pressed="false">Peu de mégapixels</button></div>' +
-        '<p class="sg-sim">Simulation, pas une mesure</p>';
-      var vf = box.querySelector('.sg-viewfinder'), on = function (k) { return box.querySelector('[data-k="' + k + '"]').getAttribute('aria-pressed') === 'true'; };
-      var sync = function () { vf.classList.toggle('is-shake', !on('ois')); vf.classList.toggle('is-crop', on('crop')); vf.classList.toggle('is-lowmp', on('mp')); };
+        '<p class="sg-gauge-out" aria-live="polite"></p><p class="sg-sim">Simulation, pas une mesure</p>';
+      var vf = box.querySelector('.sg-viewfinder'), out = box.querySelector('.sg-gauge-out'), on = function (k) { return box.querySelector('[data-k="' + k + '"]').getAttribute('aria-pressed') === 'true'; };
+      var sync = function () {
+        vf.classList.toggle('is-shake', !on('ois')); vf.classList.toggle('is-crop', on('crop')); vf.classList.toggle('is-lowmp', on('mp'));
+        var t = [on('ois') ? 'Stabilisé : l’image reste nette malgré le tremblement de la main.' : 'Sans stabilisation : la main qui tremble rend l’image floue.'];
+        if (on('crop')) t.push(on('mp') ? 'Recadrer avec peu de mégapixels : les détails deviennent des carrés.' : 'Recadrer avec beaucoup de mégapixels : il reste du détail.');
+        else if (on('mp')) t.push('Peu de mégapixels : cela se voit surtout quand on recadre.');
+        out.textContent = t.join(' ');
+      };
       Array.prototype.forEach.call(box.querySelectorAll('[data-k]'), function (b) {
         b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); sync(); });
       });
@@ -726,8 +732,13 @@
         seg('Usage', 'u', [['l', 'Léger'], ['i', 'Intensif']], 'l') +
         '<p class="sg-gauge-out" aria-live="polite">À usage égal, plus de capacité tient plus longtemps. Un usage intensif vide toute batterie plus vite.</p>' +
         '<p class="sg-sim">Durée relative, ' + ILLU.toLowerCase() + ' d’autonomie</p>';
-      var fill = box.querySelector('.sg-bat-fill'), cap = 5000, use = 'l';
+      var fill = box.querySelector('.sg-bat-fill'), out = box.querySelector('.sg-gauge-out'), cap = 5000, use = 'l';
+      function say() {
+        var r = cap / 5000, t = r === 1 ? 'la référence de cette simulation' : (r > 1 ? 'environ ' + String(Math.round(r * 10) / 10).replace('.', ',') + ' fois plus longtemps' : 'environ ' + Math.round((1 - r) * 100) + ' % de moins') + ' qu’une batterie de 5 000 mAh';
+        out.textContent = fmt(cap) + ' mAh, usage ' + (use === 'i' ? 'intensif' : 'léger') + ' : ' + t + (use === 'i' ? ', mais un usage intensif la vide à peu près deux fois plus vite.' : ', à usage égal.');
+      }
       function run() {
+        say();
         if (reduceMotion) { fill.style.transform = 'scaleX(' + (cap / 7000 * (use === 'i' ? 0.5 : 1)) + ')'; return; }
         restart(fill, 'sg-drain ' + ((cap / 5000) * (use === 'i' ? 2.4 : 5.4)) + 's linear infinite');
       }
@@ -742,8 +753,10 @@
         seg('Puissance de charge', 'w', [['15', '15 W'], ['30', '30 W'], ['65', '65 W'], ['100', '100 W']], '30') +
         '<p class="sg-gauge-out" aria-live="polite">Plus de watts : la barre se remplit plus vite, puis ralentit vers la fin pour protéger la batterie.</p>' +
         '<p class="sg-sim">Durée relative, ' + ILLU.toLowerCase() + '</p>';
-      var fill = box.querySelector('.sg-chg-fill');
+      var fill = box.querySelector('.sg-chg-fill'), out = box.querySelector('.sg-gauge-out');
       function run(w) {
+        var k = (1 + 48 / 15) / (1 + 48 / Number(w));
+        out.textContent = w + ' W : ' + (Number(w) === 15 ? 'la référence de cette simulation.' : 'la barre se remplit environ ' + String(Math.round(k * 10) / 10).replace('.', ',') + ' fois plus vite qu’à 15 W, puis ralentit vers la fin pour protéger la batterie.');
         if (reduceMotion) { fill.style.transform = 'scaleX(1)'; return; }
         restart(fill, 'sg-charge ' + (1 + 48 / Number(w)) + 's linear infinite');
       }
@@ -844,7 +857,7 @@
       dit: 'L’indice IP : le premier chiffre pour la poussière, le second pour l’eau.',
       change: 'Pluie, verre renversé, chute dans l’eau douce : moins de casse.',
       piege: 'Tests en laboratoire, en eau douce ; la garantie couvre rarement l’eau.' },
-    { id: 'maj', nom: 'Mises à jour', layer: 'screen', part: '.sg-app', icon: 'maj', tone: 'creme', size: 'l', demo: 'maj', step: 'maj',
+    { id: 'maj', nom: 'Mises à jour', layer: 'screen', part: '.sg-app', icon: 'maj', tone: 'creme', size: 'l', demo: 'maj',
       chiffre: '5 ans', vise: 'de correctifs, ou plus',
       dit: 'Le temps pendant lequel le fabricant corrige les failles.',
       change: 'Un téléphone suivi reste sûr, et se garde plus longtemps.',
@@ -1448,7 +1461,7 @@
     var p = preuve(id);
     if (!TD) return '<p class="sg-fine">Chargement des preuves…</p>';
     if (!p) return '<p class="sg-fine">Aucun test publié dans les bases actuelles ne mesure ce point.</p>';
-    return '<div class="sg-proof"><p class="sg-proof-h">Dans les tests ' + p.s.map(st).join(' ') + '</p><p>' + esc(p.t) + '</p>' + (p.u ? '<p class="sg-fine">' + lien(p.u, 'Voir le relevé') + '</p>' : '') + '</div>';
+    return '<details class="sg-proof"><summary class="sg-proof-h">Ce qu’en disent les tests ' + p.s.map(st).join(' ') + '</summary><p>' + esc(p.t) + '</p>' + (p.u ? '<p class="sg-fine">' + lien(p.u, 'Voir le relevé') + '</p>' : '') + '</details>';
   }
 
 
