@@ -1069,3 +1069,15 @@
 
 /* Bandeau d'édition du héros : texte clair sur fond sombre (contraste ≥ 4,5:1). */
 .sg .sg-hero .sg-dateline, .sg .sg-hero .sg-dateline span, .sg .sg-hero .sg-dateline b { color: #fff; }
+
+/* Mobile : texte du héros sur fond clair, sous la photo. */
+@media (max-width: 760px) {
+  .sg .sg-hero { background: var(--paper); color: var(--ink); }
+  .sg .sg-hero h1 { color: var(--ink); }
+  .sg .sg-hero h1 span { color: var(--rouge-t); }
+  .sg .sg-hero .sg-lead { color: var(--ink-soft); text-shadow: none; }
+  .sg .sg-hero .sg-dateline, .sg .sg-hero .sg-dateline span, .sg .sg-hero .sg-dateline b { color: var(--ink); }
+  .sg .sg-hero .sg-dateline { background: var(--paper-3); border-color: var(--line-soft); }
+  .sg .sg-hero .sg-btn-alt { background: transparent; border-color: var(--ink); color: var(--ink); }
+  .sg .sg-hero .sg-btn-alt:hover { background: var(--ink); color: var(--paper); }
+}

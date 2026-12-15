@@ -346,3 +346,13 @@
 .pl-faq { padding-inline: clamp(16px, 3vw, 28px); }
 .pl-faq > summary { padding-block: 16px; }
 .pl-faq > :not(summary):last-child { padding-bottom: 20px; }
+
+/* Mobile : le texte sous la photo reste sur fond clair (pas de bloc sombre). */
+@media (max-width: 760px) {
+  .pg-cover > div:first-child { background: var(--paper); color: var(--ink); }
+  .pg-cover h1 { color: var(--ink); }
+  .pg-cover > div:first-child p { color: var(--ink-soft); }
+  .pg-cover .breadcrumb, .pg-cover .breadcrumb a { color: var(--ink-soft); }
+  .pg-cover .breadcrumb a { text-decoration-color: var(--rouge-t); }
+}
+.pg-cover > div:first-child a:not(.hx-btn):not(.pg-btn) { color: var(--ink); }
