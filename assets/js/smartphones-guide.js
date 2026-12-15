@@ -539,6 +539,13 @@
   /* ---------- Onglets ---------- */
   var tabs = [];
   var onTabShown = {};
+  function onFirstTab(id, build) {
+    onTabShown[id] = function () {
+      delete onTabShown[id];
+      build();
+    };
+    if (document.getElementById(id).getAttribute('aria-selected') === 'true') onTabShown[id]();
+  }
   function showTab(tab, focus, keepHash) {
     tabs.forEach(function (x) {
       var on = x === tab;
@@ -569,7 +576,20 @@
       presentation: 'sg-tab-presentation', comprendre: 'sg-tab-presentation', tests: 'sg-tab-tests' };
     var h = (location.hash || '').slice(1);
     if (h in map) showTab(document.getElementById(map[h]), false, true);
-    else loadAnalyzer();
+    var form = document.getElementById('phone-analyzer-form'), pending = false;
+    form.addEventListener('focusin', loadAnalyzer, { once: true });
+    form.addEventListener('pointerenter', loadAnalyzer, { once: true });
+    form.addEventListener('submit', function (e) {
+      if (analyzerLoaded) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (pending) return;
+      pending = true;
+      loadAnalyzer().then(function () {
+        pending = false;
+        if (analyzerLoaded) form.requestSubmit();
+      });
+    });
   }
   function goTab(id, target, block) {
     var t = document.getElementById(id);
@@ -584,21 +604,24 @@
      à la demande, dans l’ordre des balises <script type="text/plain" data-analyzer-module> de la page, à l’ouverture de l’onglet
      ou à l’envoi du champ de la Une. */
   var ANALYZER_SCRIPTS = Array.prototype.map.call(document.querySelectorAll('script[data-analyzer-module]'), function (el) { return el.getAttribute('src'); });
-  var analyzerReady = null;
+  var analyzerReady = null, analyzerLoaded = false;
   function loadAnalyzer() {
     if (analyzerReady) return analyzerReady;
     var wait = document.getElementById('sg-ana-wait'), form = document.getElementById('phone-analyzer-form');
     if (wait) wait.hidden = false;
-    analyzerReady = ANALYZER_SCRIPTS.reduce(function (chain, src) {
-      return chain.then(function () {
-        return new Promise(function (ok, ko) {
-          var el = document.createElement('script');
-          el.src = src; el.async = false;
-          el.onload = ok; el.onerror = function () { ko(new Error(src)); };
-          document.body.appendChild(el);
-        });
+    // Téléchargements en parallèle, exécution dans l’ordre du document.
+    function script(src) {
+      return new Promise(function (ok, ko) {
+        var el = document.createElement('script');
+        el.src = src; el.async = false;
+        el.onload = ok; el.onerror = function () { ko(new Error(src)); };
+        document.body.appendChild(el);
       });
-    }, Promise.resolve()).then(function () {
+    }
+    analyzerReady = Promise.all(ANALYZER_SCRIPTS.slice(0, -1).map(script)).then(function () {
+      return script(ANALYZER_SCRIPTS[ANALYZER_SCRIPTS.length - 1]);
+    }).then(function () {
+      analyzerLoaded = true;
       if (wait) wait.hidden = true;
     }, function () {
       if (wait) { wait.hidden = false; wait.textContent = 'L’analyseur n’a pas pu se charger. Rechargez la page, ou ouvrez-le dans une page séparée : '; wait.insertAdjacentHTML('beforeend', '<a href="analyseur.html?cat=smartphones">analyseur</a>.'); }
@@ -619,9 +642,9 @@
       });
     });
     if (start) start.addEventListener('click', function () {
-      goTab('sg-tab-criteres', 'sg-zone-criteres');
       openStep = 'profil';
-      if (guide) render();
+      if (guide && !onTabShown['sg-tab-criteres'] && !catalogueError) render();
+      goTab('sg-tab-criteres', 'sg-zone-criteres');
       var b = document.getElementById('sg-btn-profil');
       if (b) b.focus({ preventScroll: true });
     });
@@ -647,7 +670,7 @@
   function renderMois() {
     var name = document.getElementById('sg-mois-name'), sub = document.getElementById('sg-mois-sub'), rows = document.getElementById('sg-mois-rows');
     if (!name || !TD) return;
-    var p = new L.Guide(TD.modeles, TD).recommend(1)[0];
+    var p = guide.recommend(1)[0];
     if (!p) { name.textContent = 'Indisponible'; return; }
     var s = p.specs || {}, n = F.niveau(p), m = guide.measured(p.id), bl = batteryLevel(s.mah), bt = batteryInTests(p);
     name.textContent = nameOf(p);
@@ -727,18 +750,6 @@
         '<div class="sg-swatches"><span class="sg-sw sg-sw-oled"><i></i>OLED : le noir est éteint</span><span class="sg-sw sg-sw-lcd"><i></i>LCD : le noir reste éclairé</span></div>' +
         '<p class="sg-static-alt">À 120 images par seconde, un défilement affiche deux fois plus d’étapes qu’à 60 : le mouvement paraît plus doux.</p>' +
         '<p class="sg-sim">Simulation, écart accentué</p>';
-      if (reduceMotion) return;
-      var dots = box.querySelectorAll('.sg-dot'), raf = 0;
-      var loop = function (t) {
-        if (box.offsetParent !== null) Array.prototype.forEach.call(dots, function (d) {
-          var fps = Number(d.dataset.fps), tt = fps ? Math.floor(t / (1000 / fps)) * (1000 / fps) : t;
-          var ph = (tt % 2400) / 2400, x = ph < 0.5 ? ph * 2 : 2 - ph * 2;
-          d.style.transform = 'translateX(' + (x * (d.parentNode.clientWidth - d.offsetWidth)) + 'px)';
-        });
-        raf = requestAnimationFrame(loop);
-      };
-      raf = requestAnimationFrame(loop);
-      return function () { cancelAnimationFrame(raf); };
     },
 
     /* Processeur : les quatre gammes de la note du guide. */
@@ -785,14 +796,16 @@
       }
       bindSeg(box, 'r', show);
       show('8');
-      if (reduceMotion) return;
-      timer = setInterval(function () {
+      function cycle() {
         Array.prototype.forEach.call(els, function (t) { t.classList.remove('is-cur', 'is-loading'); });
         cur = (cur + 1) % els.length;
         els[cur].classList.add('is-cur');
         if (cur >= ready) els[cur].classList.add('is-loading');
-      }, 1100);
-      return function () { clearInterval(timer); };
+      }
+      box.onMotionChange = function (running) {
+        clearInterval(timer);
+        if (running) timer = setInterval(cycle, 1100);
+      };
     },
 
     /* Stockage : ce qui remplit l’espace, selon l’usage. */
@@ -1013,11 +1026,11 @@
       if (c) c.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
     });
     box.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) goStep(g.dataset.goto); });
-    /* Démonstrations : toutes rendues dès le chargement. Leur animation tourne en continu ; elles ne se vident jamais
-       (un cadre vide ressemblait à une erreur). */
+    box.querySelectorAll('.sg-feats, .sg-anat-stage').forEach(watchMotion);
     box.querySelectorAll('[data-demo]').forEach(function (el) {
       var k = el.dataset.demo;
       if (DEMOS[k]) DEMOS[k](el);
+      watchMotion(el);
     });
   }
   function refreshProofs() {
@@ -1566,8 +1579,51 @@
   }
 
 
+  // Un observateur pour le décor, la recommandation et les simulations.
+  var watchMotion = function () {};
+  function setupMotion() {
+    var button = document.querySelector('.sg-motion');
+    if (!window.IntersectionObserver || document.documentElement.classList.contains('fx-lite')) return;
+    var media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var visible = new Set(), paused = false;
+    try { paused = localStorage.getItem('sg-paused') === '1'; } catch (_) {}
+    function sync(el) {
+      var run = visible.has(el) && !document.hidden && !media.matches && !paused;
+      if (el.classList.contains('is-running') === run) return;
+      el.classList.toggle('is-running', run);
+      if (el.onMotionChange) el.onMotionChange(run);
+    }
+    function refresh() {
+      reduceMotion = media.matches;
+      button.hidden = reduceMotion;
+      button.title = paused ? 'Reprendre les animations' : 'Mettre les animations en pause';
+      button.setAttribute('aria-label', button.title);
+      button.classList.toggle('is-paused', paused);
+      visible.forEach(sync);
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+        sync(entry.target);
+      });
+    });
+    watchMotion = function (el) { observer.observe(el); };
+    document.querySelectorAll('.sg-lava, .sg-mois').forEach(watchMotion);
+    document.addEventListener('visibilitychange', refresh);
+    if (media.addEventListener) media.addEventListener('change', refresh);
+    else media.addListener(refresh);
+    button.addEventListener('click', function () {
+      paused = !paused;
+      try { localStorage.setItem('sg-paused', paused ? '1' : '0'); } catch (_) {}
+      refresh();
+    });
+    refresh();
+  }
+
   /* ---------- Démarrage ---------- */
   function init() {
+    setupMotion();
     setupTabs();
     setupHero();
     setupCompat();
@@ -1596,7 +1652,7 @@
       var edit = e.target.closest('[data-edit]');
       if (edit) goStep(edit.dataset.edit);
     });
-    setupComprendre();
+    onFirstTab('sg-tab-presentation', function () { setupComprendre(); refreshProofs(); });
     var getJson = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     Promise.all([getJson('data/smartphones-tests.json'), getJson('data/smartphones-autonomie.json').catch(function () { return null; })])
       .then(function (res) {
@@ -1608,10 +1664,12 @@
         d.tests.forEach(function (t) { TIDX.test[t.id] = t; });
         setBatteryScale(d.modeles);
         guide = new L.Guide(d.modeles, d);
-        buildSteps(); render(); renderMois();
+        renderMois();
+        onFirstTab('sg-tab-criteres', function () { buildSteps(); render(); });
+        onFirstTab('sg-tab-tests', function () { setupRankings(); setupFiche(); });
         document.querySelectorAll('[data-count]').forEach(function (el) { el.textContent = String(d.modeles.length); });
         document.querySelectorAll('[data-tests]').forEach(function (el) { el.textContent = String(d.tests.length); });
-        setupRankings(); setupFiche(); setupUne(); refreshProofs();
+        setupUne(); refreshProofs();
         var fig = document.querySelector('#sg-c-batterie .sg-card-fig b');
         if (fig) fig.textContent = fmt(BAT.med) + ' mAh';
       })

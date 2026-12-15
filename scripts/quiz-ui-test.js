@@ -16,6 +16,18 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
    const ctx=await browser.newContext({locale:'fr-FR',viewport:{width,height:900},reducedMotion}),page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:'+server.address().port+'/smartphones.html');
+   await page.waitForSelector('.sg-mois-go');
+   const motionButton=page.locator('.sg-motion');
+   if(reducedMotion==='reduce'){
+    assert.equal(await motionButton.isVisible(),false);
+    assert.equal(await page.locator('.sg-lava.is-running').count(),0);
+   }else{
+    await page.waitForSelector('.sg-hero .sg-lava.is-running');
+    await motionButton.click();
+    assert.equal(await page.locator('.sg-lava.is-running').count(),0);
+    await motionButton.click();
+    await page.waitForSelector('.sg-hero .sg-lava.is-running');
+   }
    await page.click('#sg-tab-criteres');
    const zone=page.locator('#sg-zone-criteres');
    assert.ok(await zone.locator('.sg-panel:visible').count()===1,label+' : une question doit être ouverte');
