@@ -127,7 +127,27 @@
   }
   function viewManual(note) {
     show('<div class="model-analyzer-card"><h3>Quel modèle recherchez-vous ?</h3><p>' + esc(note || "Le lien ne permet pas d’identifier le modèle avec certitude.") + '</p><p>Saisissez la référence exacte du modèle.</p>' +
-      '<form class="model-analyzer-input-row" data-manual><input type="text" data-autofocus required placeholder="' + (state.category === "pc-portables" ? "Ex. Asus Vivobook 15" : "Ex. Nokia G10") + '" aria-label="Marque et modèle" autocomplete="off"><button class="btn" type="submit">Utiliser ce modèle</button></form>' + retryButton() + "</div>");
+      '<form class="model-analyzer-input-row" data-manual><input type="text" data-autofocus required placeholder="' + (state.category === "pc-portables" ? "Ex. Asus Vivobook 15" : "Ex. Nokia G10") + '" aria-label="Marque et modèle" autocomplete="off"><button class="btn" type="submit">Utiliser ce modèle</button></form>' +
+      '<details class="ma-paste"><summary>Lire le texte de la fiche</summary>' +
+      '<p>Collez le titre avec la marque et le modèle. Le texte reste sur votre appareil.</p>' +
+      '<form data-paste><textarea rows="3" maxlength="4000" required aria-label="Texte de la fiche produit"></textarea>' +
+      '<button class="btn" type="submit">Chercher dans le catalogue</button><p role="status"></p></form></details>' + retryButton() + "</div>");
+    var paste = stage.querySelector("[data-paste]");
+    paste.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var status = paste.querySelector("[role=status]");
+      status.textContent = "Recherche dans le catalogue…";
+      var item = await window.PhoneAnalyzerStaticResolver.fromText(paste.querySelector("textarea").value, state.category);
+      if (!stage.contains(paste)) return;
+      if (!item) {
+        status.textContent = "Aucun modèle unique reconnu. Gardez seulement la marque et la référence complète, ou saisissez-les ci-dessus.";
+        return;
+      }
+      viewConfirm(displayName(item), function () {
+        state.page = null; state.identity = null; state.year = null;
+        showAnalysis(item, { product: { source: "Catalogue Guide·Achat" }, warning: "Modèle reconnu dans le texte collé. Données du catalogue, prix et variante du marchand non vérifiés." });
+      }, function () { viewManual(note); });
+    });
     stage.querySelector("[data-manual]").addEventListener("submit", function (e) {
       e.preventDefault();
       var text = e.target.querySelector("input").value.trim();
@@ -355,7 +375,28 @@
     try { new URL(raw); } catch (_) { return viewManual("Ce lien n’est pas valide."); }
     state.page = null; state.identity = null; state.queue = []; state.pageOffered = false;
     loading("Analyse du lien en cours…");
-    window.PhoneAnalyzerFetcher.resolveProduct(raw, { category: state.category }).catch(function () { return localFallback(raw); }).then(function (data) {
+    // Une lecture lente ne doit pas bloquer la saisie manuelle.
+    var controller = window.AbortController ? new AbortController() : null;
+    var cancelled = false;
+    var alternative = setTimeout(function () {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-secondary";
+      button.textContent = "Utiliser le texte de la fiche";
+      button.addEventListener("click", function () {
+        cancelled = true;
+        if (controller) controller.abort();
+        viewManual("Lecture du lien interrompue. Vous pouvez coller le titre de la fiche.");
+        stage.querySelector(".ma-paste").open = true;
+        stage.querySelector("[data-paste] textarea").focus();
+      });
+      stage.appendChild(button);
+    }, 2500);
+    window.PhoneAnalyzerFetcher.resolveProduct(raw, { category: state.category, controller: controller }).catch(function () {
+      return cancelled ? null : localFallback(raw);
+    }).then(function (data) {
+      clearTimeout(alternative);
+      if (cancelled) return;
       /* Le serveur peut re-router vers pc-portables (lien court sans indice de catégorie dans l’adresse) :
          la réponse porte la catégorie effective (data.category) et l’interface s’y aligne AVANT tout
          traitement — profils, libellés, fusion des specs et scoring en dépendent. */

@@ -56,7 +56,6 @@ async function main() {
   const SITE = 'http://127.0.0.1:' + site.address().port;
   const backend = await startBackend();
   const browser = await chromium.launch({ headless: true, channel: process.env.PW_CHANNEL || undefined });
-  /* Analyseur smartphones mis de côté (page smartphones retirée) : il reste testé via analyseur.html?cat=smartphones. */
   const A = '/analyseur.html?cat=smartphones', PC = '/analyseur.html?cat=pc-portables';
 
   /* mode : "real" (vrai backend, autre origine) | "stub" (réponse simulée, même origine) | "down" (réseau coupé) */
@@ -167,6 +166,56 @@ async function main() {
       await close(page);
     });
   }
+
+  await run('Smartphones : envoi immédiat puis lecture locale de la fiche après blocage', async () => {
+    const page = await open('/smartphones.html', 'stub', () =>
+      ({ status: 502, body: { ok: false, kind: 'product', needsCapture: true, reason: 'challenge' } }));
+    await page.waitForSelector('.sg-mois-go');
+    assert(await page.evaluate(() => !window.PhoneAnalyzerFetcher && !document.querySelector('.sg-card-demo, .sg-step')), 'chargement différé attendu');
+    await page.route('**/phone-analyzer/ui.js', async route => {
+      await new Promise(resolve => setTimeout(resolve, 200));
+      await route.continue();
+    });
+    await page.evaluate(() => {
+      document.querySelector('#phone-product-url').value = 'https://amzn.eu/d/061QHJUr';
+      const form = document.querySelector('#phone-analyzer-form');
+      form.requestSubmit(); form.requestSubmit();
+    });
+    await page.click('.ma-paste summary', { timeout: 6000 });
+    await page.fill('[data-paste] textarea', 'Coque Samsung Galaxy A56');
+    await page.click('[data-paste] button');
+    await waitText(page, /Aucun modèle unique/);
+    await page.fill('[data-paste] textarea', 'Smartphone Samsung Galaxy A56 5G 128 Go Graphite');
+    await page.click('[data-paste] button');
+    await page.click('[data-act=yes]', { timeout: 5000 });
+    await waitAnalysis(page);
+    assert(/texte collé/.test(await stageText(page)), 'provenance à indiquer');
+    assert(page.calls.length === 1 && !page.calls[0].model, 'un seul envoi du lien, aucun du texte');
+    assert(!await page.evaluate(() => performance.getEntriesByType('resource').some(e => e.name.endsWith('pc-portables.json'))), 'catalogue PC inutile');
+    assert(!page.errors.length, page.errors.join(' | '));
+    await close(page);
+  });
+
+  await run('Lecture lente : passage au texte en local, sans attendre la réponse PC', async () => {
+    const page = await open(PC, 'down');
+    let release;
+    const slow = new Promise(resolve => { release = resolve; });
+    await page.route('**/api/resolve', async route => {
+      await slow;
+      await route.abort().catch(() => {});
+    });
+    await submitMain(page, 'https://amzn.eu/d/061QHJUr');
+    await page.getByRole('button', { name: 'Utiliser le texte de la fiche' }).click({ timeout: 6000 });
+    release();
+    await page.fill('[data-paste] textarea', 'Apple MacBook Air 13 (M5) 16 Go');
+    await page.click('[data-paste] button');
+    await page.click('[data-act=yes]', { timeout: 5000 });
+    await waitText(page, /texte collé/);
+    assert(/MacBook Air 13/.test(await stageText(page)), 'référence PC attendue');
+    assert(!await page.evaluate(() => performance.getEntriesByType('resource').some(e => e.name.endsWith('smartphones.json'))), 'catalogue smartphones inutile');
+    assert(!page.errors.length, page.errors.join(' | '));
+    await close(page);
+  });
 
   await run('Service injoignable : le catalogue local prend le relais, un modèle inconnu est refusé', async () => {
     let page = await open(A, 'down');

@@ -12,7 +12,10 @@ function enabled() { return true; }
 function queriesFor(clues) {
   const out = [];
   if (clues.ean) out.push(String(clues.ean));
-  if (clues.asin) out.push(String(clues.asin));
+  if (clues.asin) {
+    if (clues.amazonHost) out.push('site:' + clues.amazonHost + ' "' + clues.asin + '"');
+    out.push(String(clues.asin));
+  }
   if (clues.mpn) out.push(String(clues.mpn));
   /* Fiche Fnac courte : l'identifiant produit est recherché par deux formulations
      (restriction de site, puis indice d'URL). Le moteur indexe l'adresse complète
@@ -31,14 +34,26 @@ function decode(s) {
 }
 function strip(s) { return decode(String(s || '').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()); }
 
+// Les liens indexés sont des indices. Aucune requête vers la cible du moteur.
+function resultUrl(raw) {
+  try {
+    const u = new URL(decode(raw), 'https://duckduckgo.com');
+    if (/(^|\.)duckduckgo\.com$/.test(u.hostname) && u.pathname === '/l/') {
+      const dest = new URL(u.searchParams.get('uddg'));
+      return /^https?:$/.test(dest.protocol) ? dest.href : '';
+    }
+    return u.href;
+  } catch (_) { return ''; }
+}
+
 function parseResults(html, engine) {
   const out = [];
   if (engine === 'bing') {
     const re = /<li[^>]*class=["'][^"']*b_algo[^"']*["'][^>]*>[\s\S]*?<h2[^>]*>\s*<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>[\s\S]*?<\/li>/gi;
-    let m; while ((m = re.exec(html || '')) && out.length < 10) out.push({ title: strip(m[2]), url: decode(m[1]) });
+    let m; while ((m = re.exec(html || '')) && out.length < 10) out.push({ title: strip(m[2]), url: resultUrl(m[1]) });
   } else {
     const re = /<a[^>]+class=["'][^"']*(?:result__a|result-link)[^"']*["'][^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-    let m; while ((m = re.exec(html || '')) && out.length < 10) out.push({ title: strip(m[2]), url: decode(m[1]) });
+    let m; while ((m = re.exec(html || '')) && out.length < 10) out.push({ title: strip(m[2]), url: resultUrl(m[1]) });
   }
   return out.filter(x => x.title && usableName(x.title));
 }
@@ -73,11 +88,14 @@ function rankResults(results, hintText) {
 async function lookup(clues, timeout, profile) {
   const PHONE_WORD = (profile || kit.get()).productWord;
   const titles = [], results = [];
+  const deadline = Date.now() + (timeout || 5000);
   for (const q of queriesFor(clues)) {
-    const found = await rawTitles(q, Math.min(timeout || 5000, 5000));
+    const remaining = deadline - Date.now();
+    if (remaining < 250) break;
+    const found = await rawTitles(q, Math.min(5000, Math.floor(remaining / 2)));
     found.forEach(item => {
       const n = cleanName(item.title || '');
-      if (usableName(n) && PHONE_WORD.test(n) && !titles.includes(n)) { titles.push(n); results.push({ title:n, url:item.url || null, query:q }); }
+      if (usableName(n) && PHONE_WORD.test(n) && !results.some(r => r.url === item.url && r.title === n)) { titles.push(n); results.push({ title:n, url:item.url || null, query:q }); }
     });
     if (titles.length >= 5) break;
   }

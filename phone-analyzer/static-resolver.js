@@ -12,8 +12,7 @@
    * 4. identification générique du slug, sans inventer de caractéristiques
    */
 
-  var catalogPromise = null;
-  var catalogCache = null;
+  var catalogs = Object.create(null);
   var identity = root.PhoneAnalyzerIdentity;
   var kit = root.GuideCategoryKit && root.GuideCategoryKit.get ? root.GuideCategoryKit.get() : null;
 
@@ -51,7 +50,7 @@
     if (/amazon\./i.test(h)) {
       var am = path.match(/\/([^/]+?)\/dp\/[A-Z0-9]{10}/i) || path.match(/\/([^/]+?)\/gp\/(?:product|aw\/d)\/[A-Z0-9]{10}/i);
       if (am) title = am[1];
-      if (!title) title = u.searchParams.get("k") || u.searchParams.get("q") || "";
+
     }
 
     if (/cdiscount\./i.test(h)) {
@@ -69,6 +68,9 @@
     try { shared = root.PhoneAnalyzerIdentify && root.PhoneAnalyzerIdentify.identifyFromUrl ? root.PhoneAnalyzerIdentify.identifyFromUrl(raw).titleHint : ""; } catch (_) {}
     function words(t) { return String(t || "").split(/[-_+\s]+/).filter(function (w) { return /[a-z]/i.test(w); }).length; }
     if (shared && (!title || words(shared) > words(title))) title = shared;
+    if (/^(?:www\.)?(?:amzn\.eu|amzn\.to|a\.co)$/i.test(h) || (asin && !title)) {
+      return { merchant: "amazon", asin: asin || null, hints: [], display: null };
+    }
     if (!title) {
       var generic = path.split("/").filter(Boolean).pop() || "";
       title = generic.replace(/\.html?$/i, "");
@@ -97,26 +99,40 @@
     return { merchant: merchant(raw), asin: asin ? asin.toUpperCase() : null, hints: hints, display: title || null };
   }
 
-  function loadCatalog() {
-    if (catalogCache) return Promise.resolve(catalogCache);
-    if (catalogPromise) return catalogPromise;
-    /* Deux catalogues séparés (smartphones, pc portables) : chaque analyseur ne consulte que le sien. */
-    function readJson(url) {
-      return fetch(url, { cache: "no-store" }).then(function (r) {
+  // Chaque analyseur ne demande que sa catégorie. Réessayer après une panne réseau.
+  function loadCatalog(category) {
+    if (!catalogs[category]) {
+      catalogs[category] = fetch("data/" + category + ".json").then(function (r) {
         if (!r.ok) throw new Error("Catalogue HTTP " + r.status);
         return r.json();
       }).then(function (data) {
         return Array.isArray(data) ? data : (data && Array.isArray(data.produits) ? data.produits : []);
-      }).catch(function () { return []; });
+      }).catch(function () { delete catalogs[category]; return []; });
     }
-    catalogPromise = Promise.all([
-      readJson("data/smartphones.json"),
-      readJson("data/pc-portables.json")
-    ]).then(function (lists) {
-      catalogCache = { "smartphones": lists[0], "pc-portables": lists[1] };
-      return catalogCache;
+    return catalogs[category];
+  }
+
+  // Lecture locale uniquement : un nom complet et unique, jamais le prix ni les
+  // caractéristiques d'un texte libre. Les suffixes (+, Pro, Ultra…) sont significatifs.
+  async function fromText(text, category) {
+    category = category === "pc-portables" ? "pc-portables" : "smartphones";
+    var source = String(text || "").slice(0, 4000);
+    function words(value) { return " " + norm(value.replace(/([0-9])\+/g, "$1 plus ")) + " "; }
+    var haystack = words(source);
+    if (/\b(coque|housse|etui|verre trempe|compatible avec|protection ecran|film de protection|case for)\b/.test(haystack)) return null;
+    var products = await loadCatalog(category);
+    var profile = root.GuideCategoryKit && root.GuideCategoryKit.get(category);
+    var matches = products.filter(function (item) {
+      var name = fullName(item);
+      if (!name || !/\d/.test(name)) return false;
+      var key = words(name);
+      var at = haystack.indexOf(key);
+      if (at < 0) return false;
+      var suffix = haystack.slice(at + key.length);
+      if (/^(plus|ultra|pro|max|mini|lite|edge|neo|turbo|power|air|ace|fold|flip|fe|se|xl|ti)\b/.test(suffix)) return false;
+      return identity && identity.compare(name, source, profile).verdict === "same";
     });
-    return catalogPromise;
+    return matches.length === 1 ? matches[0] : null;
   }
 
   /* Nom complet : beaucoup de fiches ont un nom sans marque (« 13 » pour l’iQOO 13). */
@@ -262,7 +278,8 @@
     if (root.GuideCategoryKit && root.GuideCategoryKit.get) kit = root.GuideCategoryKit.get(category) || kit;
     var info;
     try { info = urlHints(raw); } catch (_) { return { ok: false, error: "URL invalide." }; }
-    var products = (await loadCatalog())[category] || [];
+    if (!info.hints.length) return { ok: false, kind: "unknown", reason: "model-not-found", needsCapture: true, clues: { asin: info.asin } };
+    var products = await loadCatalog(category);
     var local = fromCatalog(raw, info.hints, products);
     if (local) return local;
 
@@ -270,7 +287,7 @@
     return fromGeneric(raw, info.hints, info.display) || { ok: false, kind: "unknown", reason: "model-not-found", needsCapture: true, clues: { urlHint: info.hints[0] || null, asin: info.asin || null } };
   }
 
-  var api = { resolve: resolve, urlHints: urlHints, extractSpecs: extractSpecs };
+  var api = { resolve: resolve, fromText: fromText, urlHints: urlHints, extractSpecs: extractSpecs };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PhoneAnalyzerStaticResolver = api;
 })(typeof window !== "undefined" ? window : globalThis);

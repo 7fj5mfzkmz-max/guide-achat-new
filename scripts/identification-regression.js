@@ -157,6 +157,10 @@ const cmp = (a, b) => identity.compare(a, b, kit).verdict;
     const page = serverResolve.readerPage('# FNAC DARTY - Maintenance\nTitle: FNAC DARTY - Maintenance');
     assert.equal(page.title, '', 'obtenu : ' + page.title);
   });
+  await check('lecteur : ni métadonnées ni liens de navigation pris pour un modèle', () => {
+    const page = serverResolve.readerPage('Title: Amazon.fr\nURL Source: https://www.amazon.fr/dp/B0TEST1234\nMarkdown Content:\n[Panier](https://www.amazon.fr/cart)');
+    assert.equal(page.title, '');
+  });
   await check('lecteur : vrai titre conservé', () => {
     const page = serverResolve.readerPage('# Smartphone Samsung Galaxy A56 5G\nCaractéristiques…');
     assert.match(page.title, /Galaxy A56/, 'obtenu : ' + page.title);
@@ -175,6 +179,68 @@ const cmp = (a, b) => identity.compare(a, b, kit).verdict;
     const r = await fnacBlocked('https://www.fnac.com/a21318597/w-4');
     assert.equal(r.ok, false, 'une recherche non concordante ne doit pas aboutir à un produit');
     assert.equal(r.needsCapture, true);
+  });
+  const short = 'https://amzn.eu/d/061QHJUr';
+  // ASIN et données de tests fictifs, sans association avec le produit du lien réel.
+  const asin = 'B0TEST1234';
+  const base = 'https://www.amazon.fr/dp/' + asin;
+  const blockedAmazon = url => ({ status: 403, finalUrl: url, html: '<title>Robot Check</title>validateCaptcha', headers: {} });
+  await check('Amazon : lien court et ASIN ne sont pas un nom, même avec des paramètres', async () => {
+    for (const url of [short, base + '?k=Samsung+Galaxy+A56', base + '/ref=abc?q=Galaxy+A56']) {
+      assert.equal(identify.identifyFromUrl(url).titleHint, '');
+      assert.equal((await resolver.resolve(url)).ok, false);
+    }
+    assert.equal(identify.identifyFromUrl('https://example.com/?next=' + base).asin, null);
+  });
+  await check('Amazon : lien indexé enveloppé par le moteur', () => {
+    const html = '<a class="result__a" href="//duckduckgo.com/l/?uddg=' + encodeURIComponent(base) + '&amp;rut=xyz">Samsung Galaxy A56</a>';
+    assert.equal(serverSearch.parseResults(html, 'ddg')[0].url, base);
+  });
+  await check('Amazon : redirection puis fiche bloquée, ASIN exact et titre recoupé', async () => {
+    serverNet.fetchHtml = async () => blockedAmazon(base);
+    serverSearch.lookup = async clues => {
+      assert.equal(clues.asin, asin);
+      return { titles: ['Samsung Galaxy A56'], results: [{ title: 'Amazon.fr : Samsung Galaxy A56', url: base }] };
+    };
+    const r = await serverResolve.resolve(short);
+    assert.equal(r.product && r.product.name, 'Galaxy A56', JSON.stringify(r.trace));
+    assert.match(r.strategy, /^merchant-id\+search/);
+    assert.match(r.warning, /catalogue local/);
+    assert.ok(!r.product.price);
+  });
+  await check('Amazon : identifiant divergent, faux domaine et accessoire écartés', async () => {
+    serverSearch.lookup = async () => ({ titles: ['Samsung Galaxy A56'], best: 'Samsung Galaxy A56', results: [
+      { title: 'Samsung Galaxy A56', url: base.replace(asin, 'B0TEST0000') },
+      { title: 'Samsung Galaxy A56', url: base.replace('.fr/', '.fr.example.org/') },
+      { title: 'Coque Samsung Galaxy A56', url: base }
+    ] });
+    assert.equal((await serverResolve.resolve(short)).ok, false);
+    assert.equal((await serverResolve.resolve(base.replace(asin, 'B0TEST0000'))).reason, 'identity-conflict');
+  });
+  await check('Amazon : nom retrouvé dans l’adresse de destination sans recherche web', async () => {
+    serverNet.fetchHtml = async () => blockedAmazon(base.replace('/dp/', '/Samsung-Galaxy-A56/dp/'));
+    serverSearch.lookup = async () => assert.fail('recherche superflue');
+    const r = await serverResolve.resolve(short);
+    assert.match(r.strategy, /^url-hint/);
+    assert.equal(r.product.name, 'Galaxy A56');
+  });
+  await check('Texte local : suffixes, accessoires et comparaisons', async () => {
+    assert.equal((await resolver.fromText('Apple iPhone 17 Pro Max 256 Go')).nom, 'iPhone 17 Pro Max');
+    for (const text of ['Coque Samsung Galaxy A56', 'Samsung Galaxy A56+', 'Samsung Galaxy A56 Ultra', 'Samsung Galaxy A56 et Apple iPhone 17']) {
+      assert.equal(await resolver.fromText(text), null, text);
+    }
+  });
+  await check('Données intégrées : ignorer la vente croisée, refuser une liste ambiguë', () => {
+    const ex = require('../server/extract');
+    const a = { name: 'Samsung Galaxy A56', sku: 'A56' }, b = { name: 'Samsung Galaxy A36', sku: 'A36' };
+    const html = obj => '<script type="application/json">' + JSON.stringify(obj) + '</script>';
+    assert.equal(ex.embeddedProductName(html({ recommendations: [b], product: a })), a.name);
+    assert.equal(ex.embeddedProductName(html([a, b])), null);
+    assert.equal(ex.embeddedProductName(html([a, b]), b.name), b.name);
+    const ld = { '@type': 'WebPage', mainEntity: { ...a, '@type': 'Product', additionalProperty: { name: 'RAM', value: '8 Go' } } };
+    const item = ex.candidates('<script type="application/ld+json">' + JSON.stringify(ld) + '</script>').product;
+    assert.equal(item.sku, a.sku);
+    assert.equal(item.additionalProperty[0].value, '8 Go');
   });
   serverNet.fetchHtml = realFetchHtml;
   serverNet.assertPublicHost = realAssert;

@@ -218,6 +218,7 @@ function buildClues(urls, product, bestName, extra) {
   const locals = urls.map(u => { try { return identify.identifyFromUrl(u); } catch (_) { return {}; } });
   const pick = key => (locals.find(l => l[key]) || {})[key] || null;
   const urlHint = pick('titleHint');
+  const amazon = locals.find(l => l.asin);
   const name = (product && product.name) || bestName || (extra && extra.searchBest) || urlHint || null;
   return {
     title: bestName || null,
@@ -226,6 +227,7 @@ function buildClues(urls, product, bestName, extra) {
     ean: (product && product.gtin) || pick('ean'),
     mpn: (product && (product.mpn || product.sku)) || null,
     asin: pick('asin'),
+    amazonHost: amazon ? amazon.host.replace(/^.*?(amazon\.)/, '$1') : undefined,
     fnacId: pick('fnacId'),
     urlHint,
     searchTitles: (extra && extra.searchTitles) || undefined,
@@ -272,7 +274,9 @@ function inspectHtml(fetched, context) {
   if (product && context.urlHint && different(product.name,context.urlHint)) { product = null; identityConflict = true; }
   const pageGtin = identity.cleanGtin(product && product.gtin || merchant.gtin);
   if (context.urlGtin && pageGtin && context.urlGtin !== pageGtin) { product = null; identityConflict = true; }
-  if (context.urlAsin && product && product.asin && String(product.asin).toUpperCase() !== String(context.urlAsin).toUpperCase()) { product = null; identityConflict = true; }
+  if (context.urlAsin && [product && product.asin, merchant.asin].some(id => id && String(id).toUpperCase() !== context.urlAsin.toUpperCase())) {
+    product = null; identityConflict = true;
+  }
   if (product && merchant.title && different(product.name,merchant.title)) { product = null; identityConflict = true; }
   if (context.urlHint && merchant.title && different(merchant.title,context.urlHint)) identityConflict = true;
   if (!product && merchant.title && !identityConflict) {
@@ -310,7 +314,7 @@ function readerPage(text) {
   if (!title || !ex.usableName(title)) {
     /* Les lignes candidates sont nettoyées AVANT le filtre : une ligne préfixée (« # … »,
        « Title: … ») ne doit pas échapper au rejet des titres génériques. */
-    const candidate = lines.map(x => ex.cleanName(String(x).replace(/^Title\s*:\s*/i, '').replace(/^#{1,2}\s+/, '')))
+    const candidate = lines.filter(x => !/^(?:url source:|published time:|markdown content:|warning:|!\[|\[.*\]\(https?:)/i.test(x)).map(x => ex.cleanName(String(x).replace(/^Title\s*:\s*/i, '').replace(/^#{1,2}\s+/, '')))
       .find(c => c && ex.usableName(c) && !GENERIC.test(c) && !/^https?:\/\//i.test(c) && c.length < 220);
     title = candidate || '';
   }
@@ -706,9 +710,27 @@ async function resolveUrl(target, options) {
   for (const variant of variantsOf(parsed, urlLocal.asin)) {
     if (left() < 3000) { trace.push({ step: 'fetch', url: variant, outcome: 'budget' }); break; }
     let fetched;
-    try { fetched = await netlib.fetchHtml(variant, { timeout: Math.min(FETCH_TIMEOUT, left() - 1500) }); }
+    const fetchBudget = Math.min(urlLocal.shortLink ? 6500 : FETCH_TIMEOUT, left() - 1500);
+    try {
+      fetched = await withDeadline(netlib.fetchHtml(variant, { timeout: fetchBudget }), fetchBudget,
+        () => null);
+      if (!fetched) { trace.push({ step: 'fetch', url: variant, outcome: 'timeout' }); break; }
+    }
     catch (error) { trace.push({ step: 'fetch', url: variant, outcome: error.name === 'AbortError' ? 'timeout' : 'erreur', detail: error.message }); break; }
-    const page = inspectHtml(fetched, { url:variant, urlHint:urlLocal.titleHint, urlGtin, urlAsin:urlLocal.asin, profile });
+    // Le lien de partage ne porte souvent ni nom ni identifiant. fetchHtml valide chaque redirection.
+    const dest = identify.identifyFromUrl(fetched.finalUrl || variant);
+    if ((urlLocal.asin && dest.asin && dest.asin !== urlLocal.asin) ||
+        (urlLocal.fnacId && dest.fnacId && dest.fnacId !== urlLocal.fnacId)) {
+      trace.push({ step: 'redirect', outcome: 'identifiant divergent' });
+      return fail({ reason: 'identity-conflict', finalUrl: fetched.finalUrl, error: 'Le lien redirige vers une autre référence.' });
+    }
+    if (fetched.finalUrl !== variant && ((urlLocal.shortLink && dest.asin) ||
+        (dest.host === parsed.hostname && (dest.asin || dest.fnacId)))) {
+      urlLocal.asin = urlLocal.asin || dest.asin;
+      urlLocal.titleHint = urlLocal.titleHint || dest.titleHint;
+      trace.push({ step: 'redirect', outcome: 'référence extraite', asin: dest.asin, hint: dest.titleHint });
+    }
+    const page = inspectHtml(fetched, { url:fetched.finalUrl || variant, urlHint:urlLocal.titleHint, urlGtin, urlAsin:urlLocal.asin, profile });
     last = { fetched, page };
     if (page.identityConflict) {
       trace.push({ step:'identity-check', outcome:'conflict', urlHint:urlLocal.titleHint || null, pageTitle:page.product && page.product.name || (page.list[0] && page.list[0].name) || null });
@@ -837,7 +859,8 @@ async function resolveUrl(target, options) {
   if (!good && !blockedBy && left() > 6000) {
     try {
       await netlib.assertPublicHost(parsed.hostname);
-      const reader = await netlib.fetchReader(target, { timeout: Math.min(7000, left() - 2500) });
+      const readerBudget = Math.min(urlLocal.shortLink || urlLocal.asin ? 3800 : 7000, left() - 2500);
+      const reader = await withDeadline(netlib.fetchReader(target, { timeout: readerBudget }), readerBudget, () => null);
       if (reader) {
         const rp = readerPage(reader.text);
         const page = inspectHtml({ status: 200, finalUrl: target, html: rp.html, headers: {} }, { url:target, urlHint:urlLocal.titleHint, urlGtin, urlAsin:urlLocal.asin, profile });
@@ -907,8 +930,9 @@ async function resolveUrl(target, options) {
       technical.finalUrl = finalUrl;
       technical.strategy = 'url-hint+' + (technical.strategy || 'technical');
       technical.clues = buildClues([target, finalUrl], technical.product, technical.product && technical.product.name);
-      technical.trace = (technical.trace || []).concat([{ step:'url-hint', outcome:'résolu', hint:urlNameHint }]);
-      technical.warning = (blockedBy ? 'Le marchand a demandé une vérification anti-robot : sa page n’a pas été lue (aucun contournement). ' : 'La fiche marchand n’a pas pu être lue directement ; ') + 'le modèle a été identifié à partir de la référence présente dans le lien et vérifié dans des sources techniques publiques.';
+      technical.trace = trace.concat(technical.trace || []).concat([{ step:'url-hint', outcome:'résolu', hint:urlNameHint }]);
+      technical.warning = (blockedBy ? 'Le marchand a demandé une vérification anti-robot : sa page n’a pas été lue (aucun contournement). ' : 'La fiche marchand n’a pas pu être lue directement ; ') + 'le modèle a été identifié à partir de la référence présente dans le lien et recoupé avec ' +
+          (technical.strategy.endsWith('+catalogue') ? 'le catalogue local.' : 'une source technique publique.') + ' Prix et variante du marchand non vérifiés.';
       return technical;
     }
   }
@@ -916,20 +940,27 @@ async function resolveUrl(target, options) {
   /* 5b : recherche web (ASIN / EAN / nom de l'URL) quand la page n'a rien donné */
   const baseClues = buildClues([target, finalUrl], null, null);
   if (left() > 3000) {
-    const found = await search.lookup(baseClues, Math.min(6000, left() - 1000), profile);
+    const searchBudget = Math.min(6000, left() - 1500);
+    const found = await withDeadline(search.lookup(baseClues, searchBudget, profile), searchBudget, () => null);
     trace.push({ step: 'search', outcome: found ? 'trouvé' : 'rien', n: found ? found.titles.length : 0 });
     if (found) {
-      /* Fiche Fnac courte : le moteur indexe l'adresse complète du produit, qui contient le nom
-         du modèle. On n'accepte un résultat que si son adresse porte EXACTEMENT le même identifiant
-         Fnac que le lien d'origine : sinon la recherche est écartée (la capture reste proposée).
-         La page du marchand, protégée par une vérification anti-robot, n'est jamais lue : aucun
-         contournement n'est tenté. */
-      const wantedId = urlLocal.fnacId || null;
-      const indexed = (found.results || []).map(r => r && r.url || '')
-        .filter(u => /fnac\.[a-z]{2,3}\//i.test(u))
-        .map(u => { try { return identify.identifyFromUrl(u); } catch (_) { return null; } })
-        .filter(l => l && l.fnacId && (!wantedId || l.fnacId === wantedId) && l.titleHint && l.titleHint.split(/\s+/).length >= 2);
-      const indexedHint = indexed.length ? indexed[0].titleHint : null;
+      // Une référence opaque exige le même identifiant dans le chemin d'une fiche
+      // du marchand. Ni le classement du moteur, ni un paramètre de suivi ne suffisent.
+      const wantedId = baseClues.fnacId || baseClues.asin;
+      let indexedHint = null;
+      for (const result of wantedId ? (found.results || []) : []) {
+        let ref;
+        try { ref = identify.identifyFromUrl(result.url); } catch (_) { continue; }
+        if (!/^https?:\/\//i.test(result.url)) continue;
+        if (baseClues.asin ? ref.asin !== baseClues.asin : ref.fnacId !== baseClues.fnacId) continue;
+        const title = ex.cleanName(result.title || '');
+        if (ref.titleHint && title && identity.compare(title, ref.titleHint, profile).verdict === 'different') continue;
+        const hint = ref.titleHint || title;
+        if (!hint || hint.split(/\s+/).length < 2 || /\b(coque|housse|etui|étui|verre trempé|compatible avec)\b/i.test(hint)) continue;
+        if (urlNameHint && identity.compare(urlNameHint, hint, profile).verdict === 'different') continue;
+        indexedHint = hint;
+        break;
+      }
       const indexedName = indexedHint && cleanHint(indexedHint).length >= 4 ? cleanHint(indexedHint) : null;
       if (indexedName && left() > 3500) {
         const indexedDetected = detectCategoryFromText(indexedHint);
@@ -943,14 +974,13 @@ async function resolveUrl(target, options) {
           technical.strategy = 'merchant-id+search+' + (technical.strategy || 'technical');
           technical.clues = buildClues([target, finalUrl], technical.product, technical.product && technical.product.name);
           technical.trace = trace.concat(technical.trace || []).concat([{ step: 'merchant-id', outcome: 'résolu', hint: indexedName }]);
-          technical.warning = (blockedBy ? 'Le marchand a demandé une vérification anti-robot : sa page n’a pas été lue (aucun contournement). ' : 'La fiche marchand n’a pas pu être lue directement ; ') + 'le modèle a été identifié d’après l’adresse complète indexée par un moteur de recherche, puis vérifié dans des sources techniques publiques.';
+          technical.warning = (blockedBy ? 'Le marchand a demandé une vérification anti-robot : sa page n’a pas été lue (aucun contournement). ' : 'La fiche marchand n’a pas pu être lue directement ; ') + 'le modèle a été identifié d’après l’adresse complète indexée par un moteur de recherche et recoupé avec ' +
+          (technical.strategy.endsWith('+catalogue') ? 'le catalogue local.' : 'une source technique publique.') + ' Prix et variante du marchand non vérifiés.';
           return technical;
         }
       }
-      /* Une fiche courte Fnac ne peut aboutir que par son identifiant : sans adresse indexée
-         concordante, aucun produit n'est déduit de la recherche (pas de « meilleur titre » générique). */
-      if (wantedId) {
-        trace.push({ step: 'search', outcome: 'écarté', detail: 'aucune adresse indexée ne porte l’identifiant du lien' });
+      if (wantedId || urlLocal.shortLink) {
+        trace.push({ step: 'search', outcome: 'écarté', detail: 'aucune fiche indexée vérifiable pour cet identifiant' });
       } else {
       const ext0 = await externalSpecEnrich(found.best, {}, Math.min(6500, Math.max(1, left() - 1000)), trace, profile);
       const external = ext0 && identity.compare(ext0.name, found.best, profile).verdict !== 'different' ? ext0 : null;

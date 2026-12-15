@@ -10,9 +10,9 @@
   }
 
   function merchantFromHost(host) {
-    if (/amazon\./.test(host)) return "amazon";
+    if (/(^|\.)amazon\.(?:[a-z]{2}|com|co\.uk|co\.jp|com\.(?:au|br|mx|tr|be|sa))$/i.test(host)) return "amazon";
     if (/cdiscount\./.test(host)) return "cdiscount";
-    if (/fnac\./.test(host)) return "fnac";
+    if (/(^|\.)fnac\.(?:com|fr|be|ch|es|pt|lu)$/i.test(host)) return "fnac";
     if (/darty\./.test(host)) return "darty";
     if (/boulanger\./.test(host)) return "boulanger";
     if (/rakuten\./.test(host)) return "rakuten";
@@ -71,24 +71,26 @@
   function identifyFromUrl(rawUrl) {
     var url = new URL(rawUrl);
     var host = url.hostname.toLowerCase();
-    var path = decode(url.pathname + " " + url.search).trim();
+    var path = decode(url.pathname);
     var merchant = merchantFromHost(host);
     var p = params(rawUrl);
-    var asin = (path.match(/\/(?:dp|gp\/product|gp\/aw\/d|product|exec\/obidos\/ASIN)\/([A-Z0-9]{10})(?:[/?\s]|$)/i) || [])[1];
+    var asin = merchant === "amazon" && (url.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|product|exec\/obidos\/ASIN)\/([A-Z0-9]{10})(?:[/?\s]|$)/i) || [])[1];
     var ean = (path.match(/(?:ean|gtin)[=/:-]?(\d{8,14})/i) || [])[1] || p.ean || p.gtin;
     /* Le nom lisible dans l’adresse prime sur un paramètre de recherche (« …iphone_17_pro_max.html?q=coque »). */
     var titleHint = "";
+    var shortLink = /^(?:www\.)?(?:amzn\.eu|amzn\.to|a\.co)$/i.test(host);
     if (merchant === "amazon") titleHint = (path.match(/\/([^/]+?)(?:\/dp|\/gp\/)/i) || [])[1] || "";
-    if (!titleHint) titleHint = slugHint(url.pathname);
-    if (!titleHint) titleHint = p.q || p.search || p.title || p.name || "";
+    if (!titleHint && !asin && !shortLink) titleHint = slugHint(url.pathname);
+    if (!titleHint && !asin && !shortLink) titleHint = p.title || p.name || "";
     /* Fiche Fnac courte (Google Shopping, app) : /a21318597/w-4 ne contient pas le nom du modèle.
        L'identifiant est conservé comme indice : il permet de retrouver l'adresse complète indexée
        par un moteur de recherche, qui elle contient le nom. La page Fnac reste non lue (403 anti-robot). */
-    var fnacId = merchant === "fnac" ? ((path.match(/\ba(\d{5,})(?:[/?\s]|$)/i) || [])[1] || null) : null;
+    var fnacId = merchant === "fnac" ? ((url.pathname.match(/\/a(\d{5,})(?:[/?\s]|$)/i) || [])[1] || null) : null;
 
     return {
       url: rawUrl,
       merchant: merchant,
+      shortLink: shortLink,
       host: host,
       fnacId: fnacId ? "a" + fnacId : null,
       asin: asin ? asin.toUpperCase() : null,

@@ -65,13 +65,14 @@ function parseJson(raw) {
     try { return JSON.parse(String(raw).replace(/[\u0000-\u001f]+/g, ' ')); } catch (_) { return null; }
   }
 }
-function flatten(value, out) {
-  if (!value) return out;
-  if (Array.isArray(value)) { value.forEach(v => flatten(v, out)); return out; }
+function flatten(value, out, depth = 0) {
+  if (!value || depth > 16) return out;
+  if (Array.isArray(value)) { value.forEach(v => flatten(v, out, depth + 1)); return out; }
   if (typeof value !== 'object') return out;
   out.push(value);
-  if (value['@graph']) flatten(value['@graph'], out);
-  if (value.hasVariant) flatten(value.hasVariant, out);
+  if (value['@graph']) flatten(value['@graph'], out, depth + 1);
+  if (value.mainEntity) flatten(value.mainEntity, out, depth + 1);
+  if (value.hasVariant) flatten(value.hasVariant, out, depth + 1);
   return out;
 }
 function extractJsonLd(html) {
@@ -134,7 +135,7 @@ function pickProduct(ld, expectedName) {
   const brand = product.brand && typeof product.brand === 'object' ? product.brand.name : product.brand;
   const rawImage = Array.isArray(product.image) ? product.image[0] : product.image;
   const imageValue = rawImage && typeof rawImage === 'object' ? (rawImage.url || rawImage.contentUrl) : rawImage;
-  const additional = Array.isArray(product.additionalProperty) ? product.additionalProperty : [];
+  const additional = [].concat(product.additionalProperty || []);
   const additionalProperty = additional.map(p => ({
     name: clean(p && (p.name || p.propertyID)),
     value: clean(p && (p.value || p.valueReference))
@@ -167,27 +168,37 @@ function microdataName(html) {
   const inner = new RegExp('^([\\s\\S]*?)<\\/' + m[1] + '>', 'i').exec(rest);
   return inner ? clean(decodeHtml(inner[1].replace(/<[^>]+>/g, ' '))) || null : null;
 }
-function embeddedProductName(html) {
+function embeddedProductName(html, expectedName) {
   const re = /<script\b[^>]*type\s*=\s*["']application\/json["'][^>]*>([\s\S]{0,600000}?)<\/script>/gi;
   const src = String(html || '');
   let m, scripts = 0;
+  const names = new Set();
   while ((m = re.exec(src)) && scripts++ < 6) {
     const data = parseJson(m[1]);
     if (!data) continue;
-    let budget = 30000, found = null;
+    let budget = 30000;
     const walk = (node, depth) => {
-      if (found || !node || depth > 9 || budget-- <= 0) return;
-      if (Array.isArray(node)) { node.forEach(n => walk(n, depth + 1)); return; }
+      if (!node || depth > 9 || budget-- <= 0) return;
+      if (Array.isArray(node)) { for (const n of node) { if (budget <= 0) break; walk(n, depth + 1); } return; }
       if (typeof node !== 'object') return;
       const name = node.productName || node.product_name || node.name || node.title;
       const looksProduct = ['gtin', 'gtin13', 'ean', 'sku', 'mpn', 'brand', 'brandName', 'price', 'offers'].some(k => node[k] != null);
-      if (typeof name === 'string' && name.length >= 8 && looksProduct) { found = clean(decodeHtml(name)); return; }
-      Object.keys(node).forEach(k => walk(node[k], depth + 1));
+      if (typeof name === 'string' && name.length >= 8 && name.length <= 350 && looksProduct) {
+        names.add(clean(decodeHtml(name)));
+        return;
+      }
+      for (const key of Object.keys(node)) {
+        if (budget <= 0) break;
+        // Les carrousels et ventes croisées ne décrivent pas la fiche courante.
+        if (!/recommend|related|similar|upsell|cross.?sell|recentlyViewed|sponsor/i.test(key)) walk(node[key], depth + 1);
+      }
     };
     walk(data, 0);
-    if (found) return found;
   }
-  return null;
+  if (names.size === 1) return names.values().next().value;
+  if (!expectedName || names.size > 64) return null;
+  const matches = Array.from(names).filter(n => identity.compare(n, expectedName).verdict === 'same');
+  return matches.length === 1 ? matches[0] : null;
 }
 
 /* --- nettoyage et rejet des faux noms --- */
@@ -223,7 +234,7 @@ function candidates(html, options) {
   if (product) add('JSON-LD Product', 0.95, product.name);
   add('amazon #productTitle', 0.9, textById(html, 'productTitle'));
   add('microdata', 0.8, microdataName(html));
-  add('état embarqué', 0.75, embeddedProductName(html));
+  if (!list.length) add('état embarqué', 0.75, embeddedProductName(html, expectedName));
   add('og:title', 0.7, meta(html, 'og:title'));
   add('twitter:title', 0.65, meta(html, 'twitter:title'));
   add('h1', 0.6, firstH1(html));

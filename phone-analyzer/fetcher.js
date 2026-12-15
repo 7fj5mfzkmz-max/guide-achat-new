@@ -12,9 +12,10 @@
     options = options || {};
     var base = apiBase();
     var endpoint = options.endpoint || (base ? base + "/api/resolve" : "/api/resolve");
-    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var controller = options.controller || (typeof AbortController !== "undefined" ? new AbortController() : null);
     var timeoutMs = typeof options.timeout === "number" ? options.timeout : 28000;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
+    var timedOut = false;
+    var timer = controller ? setTimeout(function () { timedOut = true; controller.abort(); }, timeoutMs) : null;
     var category = options.category || "smartphones";
     function staticFallback() {
       if (root.PhoneAnalyzerStaticResolver && typeof root.PhoneAnalyzerStaticResolver.resolve === "function") {
@@ -57,6 +58,7 @@
         return data;
       }, function (err) {
         if (timer) clearTimeout(timer);
+        if (!timedOut && controller && controller.signal.aborted) throw err;
         /* Serveur injoignable : seul un modèle réellement reconnu dans le catalogue est accepté, jamais un nom tiré de l’adresse. */
         return staticFallback().then(function (local) {
           if (local && local.ok && local.strategy === "static-catalogue") {
