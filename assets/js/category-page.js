@@ -1,4 +1,5 @@
-/* Pages catégorie : comportements communs (PC portables, smartphones).
+/* Pages catégorie : comportements communs (PC portables, montres, batteries, écouteurs, projecteurs).
+   - choix en cases : les listes déroulantes des formulaires « sur mesure » deviennent des cases à toucher, comme le quiz Smartphones
    - chiffres clés : compteur à l'apparition (sauf mouvement réduit / mode économe)
    - menu « Sections » collant : liste repliable sur mobile, rangée de liens sur bureau */
 (function(){
@@ -13,6 +14,22 @@ function setupCounters(){
   function f(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/900),to=el.hasAttribute('data-end')?+el.getAttribute('data-end'):end;el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+m[2];if(k<1)requestAnimationFrame(f)}
   requestAnimationFrame(f)})},{threshold:.6});
  els.forEach(function(el){io.observe(el)});
+}
+/* ---------- choix en cases : chaque liste déroulante d'un formulaire « sur mesure » devient une rangée de cases ----------
+   La liste reste dans la page (les scripts de chaque page la lisent) ; les cases la pilotent et envoient « change ». */
+function setupChoicePills(){
+ var sels=document.querySelectorAll('#mw-form select, #be-needs select, #mw-f-type, #mw-f-os, #mw-f-usage');
+ [].forEach.call(sels,function(sel){
+  var label=sel.closest('label');if(!label||sel.dataset.pills)return;sel.dataset.pills='1';
+  var title='';[].forEach.call(label.childNodes,function(n){if(n.nodeType===3)title+=n.textContent;});title=title.trim();
+  var g=document.createElement('div');g.className='pg-pills';g.setAttribute('role','group');g.setAttribute('aria-label',title);
+  [].forEach.call(sel.options,function(o){var b=document.createElement('button');b.type='button';b.className='pg-pill';b.dataset.v=o.value;b.innerHTML='<span class="pg-pill-dot" aria-hidden="true"></span>';b.appendChild(document.createTextNode(o.textContent));g.appendChild(b);});
+  function sync(){[].forEach.call(g.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.v===sel.value));});}
+  g.addEventListener('click',function(e){var b=e.target.closest('.pg-pill');if(!b||b.dataset.v===sel.value)return;sel.value=b.dataset.v;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync();});
+  sel.addEventListener('change',sync);
+  sel.classList.add('visually-hidden');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+  label.classList.add('pg-pill-field');label.insertAdjacentElement('afterend',g);sync();
+ });
 }
 /* ---------- menu « Sections » collant : liste repliable sur mobile, rangée de liens sur bureau ---------- */
 function setupSections(){
@@ -30,5 +47,5 @@ function setupSections(){
  }
  mark('analyser-modele');
 }
-setupCounters();setupSections();
+setupCounters();setupSections();setupChoicePills();
 })();

@@ -65,7 +65,7 @@ const PAGES = ['index', 'smartphones', 'pc-portables', 'batteries-externes', 'ec
       for (const h of await page.$$('a,button,[role=tab],summary,select,input:not([type=hidden])')) {
         const info = await h.evaluate(e => {
           const b = e.getBoundingClientRect(), s = getComputedStyle(e);
-          if (!b.width || !b.height || s.visibility === 'hidden' || e.closest('[hidden],[inert]')) return null;
+          if (!b.width || !b.height || s.visibility === 'hidden' || e.closest('[hidden],[inert],[aria-hidden="true"]')) return null;
           if (e.tagName === 'A' && s.display === 'inline' && e.closest('p,li,dd,small,td,figcaption') && !e.closest('nav,.footer-col')) return null;
           return { w: b.width, h: b.height, n: e.tagName.toLowerCase() + '.' + [...e.classList].join('.') + ' « ' + (e.getAttribute('aria-label') || e.textContent || e.id || '').trim().slice(0, 24) + ' »' };
         });

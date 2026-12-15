@@ -136,7 +136,7 @@
   function renderProfile(k) {
     var list = DATA.produits.map(function (m) { return { m: m, r: S.estimate(m).profils[k] }; }).filter(function (x) { return x.r; }).sort(function (a, b) { return b.r.score - a.r.score; }).slice(0, 5);
     $('pj-prof-top').innerHTML = list.map(function (x, i) {
-      return '<article class="pj-prof-item"><b class="pj-n">' + (i + 1) + '</b><div><h3>' + esc(x.m.nom) + ' <span class="pj-badge' + (x.r.provisional ? ' is-no' : ' is-lab') + '">' + (x.r.provisional ? 'Provisoire' : 'Couverture solide') + '</span></h3><p>' + esc(reason(x.m, k)) + ' <em>(' + usd(x.m.prix_usd) + ')</em></p></div>' +
+      return '<article class="pj-prof-item' + (i === 0 ? ' is-best' : '') + '"><b class="pj-n">' + (i + 1) + '</b><div>' + (i === 0 ? '<p class="pg-best-k">Meilleur choix</p>' : '') + '<h3>' + esc(x.m.nom) + ' <span class="pj-badge' + (x.r.provisional ? ' is-no' : ' is-lab') + '">' + (x.r.provisional ? 'Provisoire' : 'Couverture solide') + '</span></h3><p>' + esc(reason(x.m, k)) + ' <em>(' + usd(x.m.prix_usd) + ')</em></p></div>' +
         '<div class="pj-score">' + x.r.score.toFixed(1).replace('.', ',') + '<small> /10</small><span class="pj-score-bar"><i style="width:' + (x.r.score / 9 * 100) + '%"></i></span></div></article>';
     }).join('');
     var w = S.PROFILS[k];

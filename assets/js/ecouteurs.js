@@ -164,7 +164,7 @@
       var e = S.estimate(x.m), w = p.poids;
       var fort = Object.keys(w).filter(function (k) { return e.criteres[k] != null && e.criteres[k] >= 7.5; }).sort(function (a, b) { return w[b] * e.criteres[b] - w[a] * e.criteres[a]; }).slice(0, 2).map(function (k) { return S.CRITERES[k].toLowerCase(); });
       var inc = Object.keys(w).filter(function (k) { return e.criteres[k] == null; }).map(function (k) { return S.CRITERES[k].toLowerCase(); });
-      return '<article class="pj-prof-item"><b class="pj-n">' + (i + 1) + '</b><div><h3>' + esc(x.m.nom) + ' <span class="pj-badge' + (x.r.provisional ? ' is-no' : ' is-lab') + '">' + (x.r.provisional ? 'Provisoire' : 'Couverture solide') + '</span></h3><p>' +
+      return '<article class="pj-prof-item' + (i === 0 ? ' is-best' : '') + '"><b class="pj-n">' + (i + 1) + '</b><div>' + (i === 0 ? '<p class="pg-best-k">Meilleur choix</p>' : '') + '<h3>' + esc(x.m.nom) + ' <span class="pj-badge' + (x.r.provisional ? ' is-no' : ' is-lab') + '">' + (x.r.provisional ? 'Provisoire' : 'Couverture solide') + '</span></h3><p>' +
         (fort.length ? 'Points d’appui : ' + esc(fort.join(', ')) + '. ' : '') + (inc.length ? 'Non noté dans la source : ' + esc(inc.slice(0, 3).join(', ')) + (inc.length > 3 ? '…' : '') + '.' : '') + ' <em>(' + usd(x.m.prix_usd) + ')</em></p></div>' +
         '<div class="pj-score">' + score(x.r.score) + '<small> /10</small><span class="pj-score-bar"><i style="width:' + (x.r.score / 9 * 100) + '%"></i></span></div></article>';
     }).join('');

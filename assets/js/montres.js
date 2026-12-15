@@ -43,7 +43,7 @@
     } else {
       box.innerHTML = liste.map(function (p, i) {
         var r = p.usages[usage];
-        return '<article class="pj-prof-item"><b class="pj-n">' + (i + 1) + '</b><div><h3>' + esc(p.nom) +
+        return '<article class="pj-prof-item' + (i === 0 ? ' is-best' : '') + '"><b class="pj-n">' + (i + 1) + '</b><div>' + (i === 0 ? '<p class="pg-best-k">Meilleur choix</p>' : '') + '<h3>' + esc(p.nom) +
           ' <span class="pj-badge' + (r === 1 ? ' is-lab' : r >= 3 ? ' is-no' : '') + '">' + RANG[r] + '</span></h3>' +
           '<p>' + esc(p.pourquoi[usage] || '') + ' <em>(' + esc(p.prix.texte) + ')</em></p>' +
           '<a class="mw-go" href="#m-' + esc(p.id) + '">Voir la fiche ↓</a></div></article>';

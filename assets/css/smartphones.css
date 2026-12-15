@@ -1377,3 +1377,5 @@
 .sg .sg-card-proof .sg-proof > :not(summary) { margin-inline: 14px; }
 .sg .sg-card-proof .sg-proof > :last-child { margin-bottom: 14px; }
 .sg .sg-card-proof .sg-proof .sg-fine { color: var(--ink-mute); }
+.dark-theme .sg .sg-quiz .sg-rc-k { color: #18191d; }
+.dark-theme .sg .sg-quiz .sg-opt.is-on .sg-box::after { border-color: #18191d; }
