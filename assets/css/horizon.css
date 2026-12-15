@@ -234,3 +234,7 @@ html.dark-theme body.site-redesign {
 @media (max-width: 720px) {
   .pg-tip, .pg-note, .pg-hint, .demo-note, .last-update { font-size: .9375rem; }
 }
+/* Mobile : espacement vertical resserré entre sections (40 px au lieu de 52 à 100 px). */
+@media (max-width: 720px) {
+  .section { padding-block: 40px; }
+}

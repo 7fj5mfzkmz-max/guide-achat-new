@@ -1081,3 +1081,9 @@
   .sg .sg-hero .sg-btn-alt { background: transparent; border-color: var(--ink); color: var(--ink); }
   .sg .sg-hero .sg-btn-alt:hover { background: var(--ink); color: var(--paper); }
 }
+
+/* Mobile : barre des rubriques compacte, sans filet noir épais. */
+@media (max-width: 720px) {
+  .sg-rubriques { border-block: 1px solid var(--line-soft); }
+  .sg-tabs [role="tab"] { min-height: 46px; padding: 6px 4px; font-size: .9rem; }
+}
