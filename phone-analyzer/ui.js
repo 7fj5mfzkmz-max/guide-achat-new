@@ -10,7 +10,7 @@
   var KIT = window.GuideCategoryKit && window.GuideCategoryKit.get();   // profil de la catégorie (smartphones par défaut)
   var SPEC_LABELS = (KIT && KIT.specLabels) || { ecran: "Écran", refresh: "Fréquence d’écran", processeur: "Processeur", ram: "Mémoire", stockage: "Stockage", batterie: "Batterie", charge: "Charge", photo: "Photo", etancheite: "Étanchéité", os: "Système" };
   var CRIT_LABELS = { autonomie: "autonomie", performance: "performance", gaming: "jeu", prix: "prix", recharge: "recharge", durabilite: "durée du suivi/réparabilité", stockage: "stockage", photo: "photo", ecran: "écran", connectivite: "connectivité", memoire: "mémoire", mobilite: "mobilité" };
-  var state = { page: null, identity: null, queue: [], year: null, pageOffered: false, needsCapture: false, category: "smartphones" };
+  var state = { page: null, identity: null, queue: [], year: null, pageOffered: false, category: "smartphones" };
   var CORE_SPECS = (KIT && KIT.coreSpecs) || ["ecran", "processeur", "ram", "batterie", "charge", "refresh"];
 
   /* Catégorie VERROUILLÉE : chaque analyseur est lié à une seule catégorie (smartphones ou pc-portables),
@@ -73,16 +73,16 @@
   }
   var UNAVAILABLE_NOTE = "La recherche technique est momentanément indisponible et ce modèle ne figure pas dans le catalogue local. Réessayez dans quelques instants.";
   function searchByModel(text, loadingText, notFound, failure) {
-    state.page = null; state.identity = null; state.queue = []; state.pageOffered = true; state.needsCapture = false;
+    state.page = null; state.identity = null; state.queue = []; state.pageOffered = true;
     loading(loadingText);
     return lookupModel(text).then(function (data) {
       if (data && data.reason === "wrong-category") return viewWrongCategory(data);
-      if (!isVerifiedModel(data)) return viewManual(data && data.reason === "resolver-unavailable" ? UNAVAILABLE_NOTE : data && data.reason === "timeout" ? failure : notFound, false);
+      if (!isVerifiedModel(data)) return viewManual(data && data.reason === "resolver-unavailable" ? UNAVAILABLE_NOTE : data && data.reason === "timeout" ? failure : notFound);
       state.page = data; state.identity = data.identity || null;
       showAnalysis(null, data);
     }).catch(function (error) {
       if (window.console && console.error) console.error(error);
-      viewManual(failure, false);
+      viewManual(failure);
     });
   }
 
@@ -125,9 +125,8 @@
     stage.querySelector('[data-act="yes"]').addEventListener("click", onYes);
     stage.querySelector('[data-act="no"]').addEventListener("click", onNo);
   }
-  function viewManual(note, withCapture) {
-    var capture = withCapture ? '<div class="model-analyzer-capture"><strong>Le site bloque la lecture automatique.</strong><p>Tapez simplement le nom du modèle ci-dessous : le guide le retrouve dans les fiches techniques publiques.</p></div>' : '';
-    show('<div class="model-analyzer-card"><h3>Quel modèle recherchez-vous ?</h3><p>' + esc(note || "Le lien ne permet pas d’identifier le modèle avec certitude.") + " Saisissez sa marque et sa référence complète.</p>" + capture +
+  function viewManual(note) {
+    show('<div class="model-analyzer-card"><h3>Quel modèle recherchez-vous ?</h3><p>' + esc(note || "Le lien ne permet pas d’identifier le modèle avec certitude.") + '</p><p>Saisissez la référence exacte du modèle.</p>' +
       '<form class="model-analyzer-input-row" data-manual><input type="text" data-autofocus required placeholder="' + (state.category === "pc-portables" ? "Ex. Asus Vivobook 15" : "Ex. Nokia G10") + '" aria-label="Marque et modèle" autocomplete="off"><button class="btn" type="submit">Utiliser ce modèle</button></form>' + retryButton() + "</div>");
     stage.querySelector("[data-manual]").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -323,17 +322,24 @@
       state.pageOffered = true;
       return viewConfirm(name, function () { showAnalysis(null, state.page); }, nextCandidate);
     }
-    viewManual("Aucun autre modèle ne correspond.", state.needsCapture);
+    viewManual("Aucun autre modèle ne correspond.");
   }
-  function searchAndContinue() {
-    /* Une analyse seulement si le serveur a fourni de vraies caractéristiques : jamais une page vide nommée d’après l’adresse. */
+  function searchAndContinue(data) {
     if (isVerifiedModel(state.page)) return showAnalysis(null, state.page);
-    viewManual("Nous n’avons pas pu lire cette page. Tapez simplement le nom " + (state.category === "pc-portables" ? "du PC, par exemple Lenovo Legion 5." : "du téléphone, par exemple Galaxy S26."), state.needsCapture);
+    // needsCapture indique que la saisie manuelle est utile, sans préciser la cause.
+    var messages = {
+      challenge: "Le site bloque la lecture automatique.",
+      timeout: "La recherche technique a dépassé le délai prévu. Vous pouvez réessayer avec la référence complète.",
+      notfound: "Page introuvable.",
+      "identity-conflict": "Le lien et la fiche indiquent des modèles différents.",
+      network: "Impossible de récupérer la page."
+    };
+    viewManual(messages[data.reason] || (data.needsCapture ? "Nous n’avons pas pu lire cette page." : null));
   }
   function localFallback(raw) {
     var local = window.PhoneAnalyzerIdentify.identifyFromUrl(raw);
     var cls = window.PhoneAnalyzerIdentify.classifyUrl(raw);
-    return { ok: false, kind: cls.kind, pageLabel: cls.label, clues: { urlHint: local.titleHint, asin: local.asin, ean: local.ean } };
+    return { ok: false, reason: "network", kind: cls.kind, pageLabel: cls.label, clues: { urlHint: local.titleHint, asin: local.asin, ean: local.ean } };
   }
 
   form.addEventListener("submit", function (event) {
@@ -347,7 +353,7 @@
       return;
     }
     try { new URL(raw); } catch (_) { return viewManual("Ce lien n’est pas valide."); }
-    state.page = null; state.identity = null; state.queue = []; state.pageOffered = false; state.needsCapture = false;
+    state.page = null; state.identity = null; state.queue = []; state.pageOffered = false;
     loading("Analyse du lien en cours…");
     window.PhoneAnalyzerFetcher.resolveProduct(raw, { category: state.category }).catch(function () { return localFallback(raw); }).then(function (data) {
       /* Le serveur peut re-router vers pc-portables (lien court sans indice de catégorie dans l’adresse) :
@@ -357,10 +363,9 @@
       if (data.kind === "page") return viewNotAModel(data.pageLabel);
       var k = data.clues || {};
       state.year = k.year || null;
-      state.needsCapture = !!data.needsCapture;
       /* Une page lue avec succès compte même si elle n’est pas typée « product » (page fabricant sans JSON-LD). */
       if (data.ok) { state.page = data; state.identity = data.identity || null; }
-      searchAndContinue();
+      searchAndContinue(data);
     });
   });
   stage.addEventListener("click", function(event){

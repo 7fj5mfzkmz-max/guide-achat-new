@@ -553,6 +553,7 @@ async function resolveModelRaw(model, options) {
   };
   if (exact && (profile.id === 'pc-portables' || (options && options.catalogue))) return fromCatalogue();
 
+  let timedOut = false, unavailable = false;
   // 2. PC portables : la source technique publique est NotebookCheck (miroir
   //    francophone lisible). Exigence d'identité identique aux smartphones : la fiche
   //    doit porter le même nom que la demande, sinon refus honnête.
@@ -567,16 +568,31 @@ async function resolveModelRaw(model, options) {
     trace.push({ step: 'notebookcheck', outcome: 'rien' });
   } else {
 
-  // 2. Les trois fiches publiques sont interrogées en parallèle : une panne ou un
-  //    blocage d'une source ne retarde pas les autres. PhonesData est vérifié avant usage.
-  const [pd, kv, gs] = await Promise.allSettled([
-    phonesdata.resolve(query, { timeout: Math.min(5000, budget) }),
-    kimovilEnrich(query, {}, Math.min(5500, budget), trace),
-    externalSpecEnrich(query, {}, Math.min(5500, budget), trace)
+  // Chaque source a sa propre échéance. Une réponse lente ne doit pas faire
+  // perdre une fiche déjà vérifiée. Le catalogue reste un repli, jamais une priorité.
+  const sourceBudget = exact ? 3000 : budget;
+  async function lookup(step, fetchSource) {
+    // Une source qui termine après l'échéance ne doit plus modifier la trace renvoyée.
+    const log = [];
+    const result = await withDeadline(fetchSource(log).catch(error => {
+      log.push({ step, outcome: 'erreur', detail: error.message });
+      return null;
+    }), sourceBudget, () => {
+      timedOut = true;
+      log.push({ step, outcome: 'erreur', detail: 'délai de recoupement dépassé' });
+      return null;
+    });
+    trace.push(...log);
+    if (!result || !result.specs || !Object.values(result.specs).some(v => v != null && String(v).trim())) return null;
+    return result;
+  }
+  const [p, k, g] = await Promise.all([
+    lookup('phonesdata', () => phonesdata.resolve(query, { timeout: Math.min(5000, sourceBudget) })),
+    lookup('kimovil', log => kimovilEnrich(query, {}, Math.min(5500, sourceBudget), log)),
+    lookup('gsmarena', log => externalSpecEnrich(query, {}, Math.min(5500, sourceBudget), log))
   ]);
-  const p = pd.status === 'fulfilled' ? pd.value : null;
-  const k = kv.status === 'fulfilled' ? kv.value : null;
-  const g = gs.status === 'fulfilled' ? gs.value : null;
+  unavailable = ['phonesdata', 'kimovil', 'gsmarena'].every(step =>
+    trace.some(t => t.step === step && t.outcome === 'erreur'));
   let verifiedP = null;
   if (p && p.found && p.name) {
     const match = identity.compare(p.name, query, profile);
@@ -584,6 +600,9 @@ async function resolveModelRaw(model, options) {
     if (match.verdict === 'same') verifiedP = p;
   }
 
+  // L'identifiant local reste disponible quand une fiche publique confirme le même modèle.
+  const productId = name => exact && exact.id && identity.compare(exact.nom || exact.model, name, profile).verdict === 'same'
+    ? { id: exact.id } : {};
   if (verifiedP) {
     const specs = Object.assign({}, verifiedP.specs || {}), specSources = Object.assign({}, verifiedP.specSources || {});
     // Compléter uniquement les trous, après confirmation de l’identité de la source.
@@ -594,7 +613,7 @@ async function resolveModelRaw(model, options) {
       Object.keys(g.specs || {}).forEach(key => { if (!specs[key]) { specs[key] = g.specs[key]; specSources[key] = 'gsmarena'; } });
     }
     const used = Array.from(new Set(Object.values(specSources)));
-    return { ok:true, kind:'product', strategy:'phonesdata+crosscheck', product:{name:verifiedP.name,source:'phonesdata',evidence:verifiedP.url},
+    return { ok:true, kind:'product', strategy:'phonesdata+crosscheck', product:{...productId(verifiedP.name),name:verifiedP.name,source:'phonesdata',evidence:verifiedP.url},
       specs, specSources, specsConfidence:verifiedP.confidence, sources:{phonesdata:true,kimovil:used.includes('kimovil'),gsmarena:used.includes('gsmarena')},
       identity:{status:'identified',name:verifiedP.name,basis:['PhonesData confirmé contre le modèle demandé'],confidence:verifiedP.confidence},
       evidence:['fiche technique publique PhonesData'].concat(used.includes('kimovil')?['complément Kimovil']:[]).concat(used.includes('gsmarena')?['complément GSMArena']:[]), trace };
@@ -602,14 +621,14 @@ async function resolveModelRaw(model, options) {
 
   // Kimovil reste un recours indépendant, mais n'est accepté qu'en cas de nom concordant.
   if (k && identity.compare(k.name || query, query, profile).verdict === 'same') {
-    return { ok:true, kind:'product', strategy:'kimovil-first', product:{name:k.name || query, source:'kimovil'},
+    return { ok:true, kind:'product', strategy:'kimovil-first', product:{...productId(k.name || query),name:k.name || query, source:'kimovil'},
       specs:k.specs, specSources:k.specSources, reviews:{ reviewScores:applyKimovilScores(k, null), evidence:['Kimovil'] },
       kimovilScores:k.scores, identity:{status:k.confidence>=.9?'identified':'partial',name:k.name||query,basis:['recherche Kimovil'],confidence:k.confidence},
       evidence:['fiche publique Kimovil'], trace };
   }
   if (g && identity.compare(g.name || query, query, profile).verdict === 'same') {
-    const review = await reviewEnrich(g.name, Math.min(2500, budget), trace).catch(() => null);
-    return { ok:true, kind:'product', strategy:'gsmarena+reviews', product:{name:g.name,source:'gsmarena',evidence:g.url},
+    const review = await withDeadline(reviewEnrich(g.name, 2500, trace), 2500, () => null);
+    return { ok:true, kind:'product', strategy:'gsmarena+reviews', product:{...productId(g.name),name:g.name,source:'gsmarena',evidence:g.url},
       specs:g.specs, specSources:Object.fromEntries(Object.keys(g.specs || {}).map(k => [k,'gsmarena'])),
       specsConfidence:g.confidence, reviews:review, identity:{status:g.confidence>=.9?'identified':'partial',name:g.name,basis:['fiche technique publique GSMArena'],confidence:g.confidence},
       evidence:['fiche technique publique GSMArena'].concat(review ? ['analyses publiques'] : []), trace };
@@ -627,6 +646,8 @@ async function resolveModelRaw(model, options) {
         specSources:Object.fromEntries(Object.keys(rr.specs || {}).map(k => [k,rr.source])), identity:{status:rr.confidence>=.9?'identified':'partial',name:rr.name,basis:['recherche externe','fiche technique publique'],confidence:rr.confidence}, evidence:['fiche technique publique ' + (rr.source === 'notebookcheck' ? 'NotebookCheck' : 'GSMArena')], trace };
     }
   }
+  if (unavailable) return { ok: false, kind: 'product', reason: 'resolver-unavailable', error: 'Recherche technique indisponible et modèle absent du catalogue local.', trace };
+  if (timedOut) return { ok: false, kind: 'product', reason: 'timeout', error: TIMEOUT_ERROR, trace };
   return { ok:false, kind:'product', reason:'model-not-found', error:'Modèle non retrouvé dans les sources techniques publiques.', trace };
 }
 

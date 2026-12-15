@@ -32,7 +32,7 @@
     return fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url, category: category, strict: true }), signal: controller ? controller.signal : undefined })
       .then(function (response) {
         return response.json().catch(function () { return {}; }).then(function (data) {
-          if (!response.ok && !(data && (data.clues || data.reason === "wrong-category"))) throw new Error(data.error || ("HTTP " + response.status));
+          if (!response.ok && !(data && (data.clues || data.needsCapture || data.reason === "identity-conflict" || data.reason === "wrong-category"))) throw new Error(data.error || ("HTTP " + response.status));
           return data;
         });
       }).then(function (data) {
@@ -59,10 +59,13 @@
         if (timer) clearTimeout(timer);
         /* Serveur injoignable : seul un modèle réellement reconnu dans le catalogue est accepté, jamais un nom tiré de l’adresse. */
         return staticFallback().then(function (local) {
-          if (local && local.ok && local.strategy === "static-catalogue") return local;
+          if (local && local.ok && local.strategy === "static-catalogue") {
+            local.warning = "La page du marchand n’a pas pu être lue : le modèle est reconnu d’après l’adresse et le catalogue. Prix et variante non vérifiés.";
+            return local;
+          }
           throw err;
         }).catch(function () {
-          if (err && err.name === "AbortError") throw new Error("Le site du marchand répond trop lentement. Tapez simplement le nom du modèle.");
+          if (err && err.name === "AbortError") return { ok: false, kind: "product", reason: "timeout" };
           throw err;
         });
       });
@@ -82,7 +85,7 @@
     var request = fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: model, category: category || "smartphones", strict: true }), signal: controller ? controller.signal : undefined })
       .then(function (r) {
         return r.json().catch(function () { return null; }).then(function (d) {
-          if (d && (d.ok === true || (d.ok === false && (d.reason === "model-not-found" || d.reason === "wrong-category" || d.reason === "timeout")))) return d;
+          if (d && (d.ok === true || (d.ok === false && (d.reason === "model-not-found" || d.reason === "resolver-unavailable" || d.reason === "wrong-category" || d.reason === "timeout")))) return d;
           throw new Error((d && d.error) || ("HTTP " + r.status));
         });
       });

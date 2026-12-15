@@ -144,21 +144,21 @@ function parseSpecs(html, canonicalUrl) {
 
 async function searchPage(query, timeout) {
   /* Recherche POST identique au formulaire du site (champ « model »). */
-  try {
-    await net.assertPublicHost(new URL(searchUrl()).hostname);
-    const response = await fetch(searchUrl(), {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/x-www-form-urlencoded',
-        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-        'accept-language': 'fr-FR,fr;q=0.9'
-      },
-      body: 'model=' + encodeURIComponent(query),
-      signal: AbortSignal.timeout(Math.max(3000, Math.min(6000, timeout)))
-    });
-    const buffer = Buffer.from(await response.arrayBuffer()).subarray(0, 2 * 1024 * 1024);
-    return response.status < 400 ? { html: buffer.toString('utf-8'), status: response.status } : null;
-  } catch (_) { return null; }
+  await net.assertPublicHost(new URL(searchUrl()).hostname);
+  const response = await fetch(searchUrl(), {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/x-www-form-urlencoded',
+      'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'accept-language': 'fr-FR,fr;q=0.9'
+    },
+    body: 'model=' + encodeURIComponent(query),
+    signal: AbortSignal.timeout(Math.max(3000, Math.min(6000, timeout)))
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('PhonesData HTTP ' + response.status);
+  const buffer = Buffer.from(await response.arrayBuffer()).subarray(0, 2 * 1024 * 1024);
+  return { html: buffer.toString('utf-8'), status: response.status };
 }
 
 async function fetchPage(url, timeout) {
@@ -173,16 +173,10 @@ async function resolve(model, options) {
   if (query.length < 3) return null;
   const timeout = Math.max(1500, (options && options.timeout) || 5000);
   const trace = [];
-  const searchResults = [];
-  try {
-    const page = await searchPage(query, timeout);
-    const links = page ? searchLinks(page.html, query) : [];
-    searchResults.push(...links);
-    trace.push({ step: 'phonesdata-search', outcome: links.length ? 'trouvé' : 'aucun résultat', url: searchUrl() });
-  } catch (e) {
-    trace.push({ step: 'phonesdata-search', outcome: 'erreur', detail: e.message });
-  }
-  const unique = Array.from(new Map(searchResults.map(x => [x.href, x])).values())
+  const page = await searchPage(query, timeout);
+  const links = page ? searchLinks(page.html, query) : [];
+  trace.push({ step: 'phonesdata-search', outcome: links.length ? 'trouvé' : 'aucun résultat', url: searchUrl() });
+  const unique = Array.from(new Map(links.map(x => [x.href, x])).values())
     .filter(x => identity.compare(query, x.label, categoryKit).verdict !== 'different')
     .sort((a,b) => b.score-a.score).slice(0, 3);
   if (!unique.length) return null;

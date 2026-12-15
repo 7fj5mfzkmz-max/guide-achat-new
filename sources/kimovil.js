@@ -32,7 +32,20 @@ function parse(html, url){
 async function resolve(query, options={}){
  const q=String(query||'').trim(); if(q.length<3)return null;
  const s=slug(q); const candidates=[`https://www.kimovil.com/en/where-to-buy-${s}`,`https://www.kimovil.com/en/where-to-buy-${s.replace(/-+/g,'-')}`];
- for(const url of [...new Set(candidates)]){try{const r=await net.fetchHtml(url,{timeout:Math.max(2500,options.timeout||6000)}); if(r&&r.status<400&&/Kimovil|Price and specifications on/i.test(r.html)){const p=parse(r.html,r.finalUrl||url); if(p.name||Object.keys(p.specs).length||Object.keys(p.scores).length)return Object.assign({found:true,confidence:p.name?0.97:0.8},p);}}catch(_){} }
+ let failure, answered = false;
+ for (const url of new Set(candidates)) {
+   let r;
+   try { r = await net.fetchHtml(url, {timeout: Math.max(2500, options.timeout || 6000)}); }
+   catch (error) { failure = error; continue; }
+   if (r.status >= 400 && r.status !== 404) { failure = new Error('Kimovil HTTP ' + r.status); continue; }
+   answered = true;
+   if (r.status === 404 || !/Kimovil|Price and specifications on/i.test(r.html)) continue;
+   const p = parse(r.html, r.finalUrl || url);
+   if (p.name || Object.keys(p.specs).length || Object.keys(p.scores).length) {
+     return Object.assign({found:true,confidence:p.name ? 0.97 : 0.8}, p);
+   }
+ }
+ if (!answered && failure) throw failure;
  return null;
 }
 module.exports={resolve,parse,slug};

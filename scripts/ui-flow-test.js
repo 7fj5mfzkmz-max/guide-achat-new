@@ -147,6 +147,27 @@ async function main() {
       await close(page);
     });
   }
+  for (const [reason, expected] of [
+    ['challenge', /bloque la lecture/], ['timeout', /dépassé le délai/],
+    ['identity-conflict', /modèles différents/], ['notfound', /page introuvable/i],
+    ['network', /récupérer la page/], ['http', /pu lire cette page/]
+  ]) {
+    await run('Lien marchand : ' + reason + ' puis saisie manuelle', async () => {
+      const page = await open(A, 'stub', body => body.model ? okResult(body.model) :
+        { status: 502, body: { ok: false, kind: 'product', needsCapture: true, reason } });
+      await submitMain(page, 'https://amzn.eu/d/061QHJUr');
+      await page.waitForSelector('[data-manual] input', { timeout: 5000 });
+      const text = await noAnalysis(page, reason);
+      assert(expected.test(text), 'cause absente : ' + text);
+      assert(/bloque la lecture/.test(text) === (reason === 'challenge'), 'blocage mal attribué');
+      await page.fill('[data-manual] input', 'Galaxy A56');
+      await page.click('[data-manual] button');
+      await waitAnalysis(page);
+      assert(page.calls.length === 2 && page.calls[1].model === 'Galaxy A56', 'nouvelle recherche par référence');
+      await close(page);
+    });
+  }
+
   await run('Service injoignable : le catalogue local prend le relais, un modèle inconnu est refusé', async () => {
     let page = await open(A, 'down');
     await submitMain(page, 'Samsung Galaxy A56');

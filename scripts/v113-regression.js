@@ -51,9 +51,27 @@ assert.equal(ex.usableName('Samsung Galaxy A16 5G'), true, 'un vrai nom de modè
 /* --- 4. Recherche par modèle : contrat de réponse (catalogue) --- */
 const resolve = require('../server/resolve');
 (async () => {
-  const r = await resolve.resolveModel('Samsung Galaxy A56', { timeout: 8000 });
+  // Les fiches publiques ont priorité en production. Simuler une panne pour tester le repli sans réseau.
+  const sources = ['phonesdata', 'kimovil', 'gsmarena'].map(name => require('../sources/' + name));
+  const saved = sources.map(s => s.resolve);
+  let r;
+  try {
+    sources.forEach(s => { s.resolve = async () => null; });
+    sources[0].resolve = () => new Promise(() => {});
+    r = await resolve.resolveModel('Samsung Galaxy A56', { timeout: 8000 });
+    sources[0].resolve = async () => ({ found: true, name: 'Samsung Galaxy A56', specs: a56 });
+    const online = await resolve.resolveModel('Samsung Galaxy A56');
+    assert.equal(online.strategy, 'phonesdata+crosscheck');
+    assert.equal(online.product.id, 'samsung-galaxy-a56');
+    sources.forEach(s => { s.resolve = async () => { throw new Error('hors ligne'); }; });
+    const offline = await resolve.resolveModel('Samsung Galaxy A16', { catalogue: [] });
+    assert.equal(offline.reason, 'resolver-unavailable', 'une panne des trois sources ne prouve pas une absence du catalogue externe');
+    const local = await resolve.resolveModel('Samsung Galaxy A16');
+    assert.equal(local.strategy, 'catalogue');
+    assert.equal(local.product.name, 'Galaxy A16');
+  } finally { sources.forEach((s, i) => { s.resolve = saved[i]; }); }
   assert.equal(r.ok, true);
-  assert.equal(r.strategy, 'catalogue', 'le catalogue doit répondre en premier');
+  assert.equal(r.strategy, 'catalogue', 'le catalogue doit prendre le relais avant l’échéance');
   assert.equal(r.product.name, 'Galaxy A56');
   assert.ok(Object.keys(r.specs).length >= 5, 'le catalogue doit fournir ses caractéristiques');
   assert.equal(r.identity.status, 'identified');
