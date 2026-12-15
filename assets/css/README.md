@@ -20,4 +20,3 @@ Le balisage de l’en-tête et du pied de page vient de `tools/site/gabarit.py`.
 
 ## Divers
 - `i18n.css` : sélecteur de langue.
-- `actualites.css` : fil des mises à jour.

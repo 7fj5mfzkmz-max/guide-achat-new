@@ -12,7 +12,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': mime[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-const PAGES = ['index', 'smartphones', 'pc-portables', 'batteries-externes', 'ecouteurs', 'montres', 'projecteurs', 'actualites', 'a-propos', 'analyseur', '404'];
+const PAGES = ['index', 'smartphones', 'pc-portables', 'batteries-externes', 'ecouteurs', 'montres', 'projecteurs', 'a-propos', 'analyseur', '404'];
 
 (async () => {
   let browser;

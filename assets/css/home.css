@@ -10,12 +10,12 @@
 .hx-home h2 { font: 400 clamp(2.25rem, 4.6vw, 4.25rem)/1 var(--display); letter-spacing: -.035em; }
 .hx-home a { color: inherit; }
 .hx-home .arrow-icon { width: 21px; height: 21px; flex-shrink: 0; }
-.intro, .playground, .start-section, .guide-section, .home-signoff, .hx-home .news-section {
+.intro, .playground, .start-section, .guide-section, .home-signoff {
   width: min(1320px, 100% - 32px);
   margin-inline: auto;
 }
 .intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-.jump-link, .intro-second, .action-button, .news-btn {
+.jump-link, .intro-second, .action-button {
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -25,19 +25,19 @@
   text-decoration: none;
   transition: background-color 160ms, transform 140ms var(--ease);
 }
-.hx-home .jump-link, .hx-home .action-button, .hx-home .news-btn {
+.hx-home .jump-link, .hx-home .action-button {
   padding: 9px 14px;
   border-radius: 8px;
   background: var(--accent);
   color: var(--accent-ink);
   border: 1px solid #899d39;
 }
-.hx-home :is(.jump-link, .action-button, .news-btn):hover { background: var(--lilac); color: var(--accent-ink); }
-.hx-home :is(.jump-link, .intro-second, .action-button, .news-btn):active { transform: scale(.98); }
+.hx-home :is(.jump-link, .action-button):hover { background: var(--lilac); color: var(--accent-ink); }
+.hx-home :is(.jump-link, .intro-second, .action-button):active { transform: scale(.98); }
 .intro-second { text-decoration: underline; text-decoration-color: var(--line); }
 .intro-second:hover { text-decoration-color: currentColor; }
 
-.guide-section, .start-section, .hx-home .news-section { padding-block: clamp(34px, 5vw, 70px) 0; }
+.guide-section, .start-section { padding-block: clamp(34px, 5vw, 70px) 0; }
 .section-heading-home { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
 .section-heading-home p { margin: 0; color: var(--ink-soft); }
 .playground {
@@ -149,7 +149,7 @@
 
 
 /* Accueil */
-.home :is(.guide-section,.playground,.start-section,.news-section,.home-signoff) {width:var(--frame)}
+.home :is(.guide-section,.playground,.start-section,.home-signoff) {width:var(--frame)}
 .home .intro {
   position:relative; isolation:isolate; display:grid; align-items:center;
   width:100%; min-height:clamp(440px,36vw,610px); overflow:hidden;
@@ -163,9 +163,9 @@
 .home .intro h1 {font:690 clamp(3.6rem,5.65vw,5.75rem)/1.035 var(--head);letter-spacing:-.048em;max-width:12ch;text-wrap:initial}
 .intro-lead {max-width:min(445px,37vw);margin:23px 0 31px;color:var(--ink-soft);font:410 clamp(1.05rem,1.34vw,1.23rem)/1.52 var(--sans);letter-spacing:-.018em}
 .home .intro-actions {gap:12px}
-.home .intro-actions a,.home .action-button,.home .news-btn {border:1px solid var(--button);border-radius:12px;background:var(--button);color:white;min-height:52px;padding:12px 21px;font:580 .96rem/1.2 var(--head);letter-spacing:-.02em;gap:12px}
+.home .intro-actions a,.home .action-button {border:1px solid var(--button);border-radius:12px;background:var(--button);color:white;min-height:52px;padding:12px 21px;font:580 .96rem/1.2 var(--head);letter-spacing:-.02em;gap:12px}
 .home .intro-actions .intro-second {color:var(--ink);border-color:var(--line);background:var(--paper);text-decoration:none}
-.home .intro-actions a:hover,.home .action-button:hover,.home .news-btn:hover {background:var(--pine);color:white}
+.home .intro-actions a:hover,.home .action-button:hover {background:var(--pine);color:white}
 .home .intro-actions .intro-second:hover {background:var(--accent-soft);color:var(--ink)}
 .home .guide-section {padding-top:clamp(38px,4vw,63px)}
 .home .hx-home h2 {font:660 clamp(1.65rem,2.4vw,2.35rem)/1.14 var(--head);letter-spacing:-.045em}

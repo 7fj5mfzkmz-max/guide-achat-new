@@ -203,7 +203,6 @@
       { url: "ecouteurs.html", label: "Écouteurs Bluetooth" },
       { url: "projecteurs.html", label: "Projecteurs" },
       { url: "montres.html", label: "Montres et bracelets" },
-      { url: "actualites.html", label: "Mises à jour du site : nouveaux produits, tests et guides" },
       { url: "analyseur.html", label: "Analyseur" },
       { url: "a-propos.html", label: "À propos et méthode" }
     ];

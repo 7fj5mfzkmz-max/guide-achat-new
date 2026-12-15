@@ -11,7 +11,6 @@ SITE = 'https://guide-achat-new.vercel.app/'
 # Page → cible de « Ma recommandation » (le questionnaire de la catégorie, sinon le sélecteur de l’accueil).
 PAGES = {
     'index.html': '#essayer',
-    'actualites.html': 'index.html#essayer',
     'pc-portables.html': '#audit',
     'projecteurs.html': '#profils',
     'montres.html': '#choisir',
@@ -33,8 +32,6 @@ CATEGORIES = [
 ]
 OUTILS = [
     ('analyseur.html', 'Analyseur de lien'),
-    ('actualites.html', 'Mises à jour'),
-    ('feed.xml', 'Flux Atom'),
 ]
 GUIDE = [
     ('a-propos.html', 'À propos et méthode'),
@@ -64,7 +61,7 @@ EARLY = ('<script id="ga-early">(function(){var r=document.documentElement,t=nul
 
 def header(page):
     nav = []
-    for href, label in (OUTILS[0], OUTILS[1], ('a-propos.html', 'À propos')):
+    for href, label in (OUTILS[0], ('a-propos.html', 'À propos')):
         current = ' aria-current="page"' if page == href else ''
         nav.append(f'<a class="site-link" href="{href}"{current}>{label}</a>')
     navigation = ''.join(nav)

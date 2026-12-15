@@ -235,8 +235,6 @@
 .pg-cover h1 { color: #fff; font-size: clamp(46px, 7.4vw, 104px); margin: 0 0 .3em; }
 .pg-cover h1 mark { color: var(--accent); }
 .pg-cover .pg-lead { color: rgb(255 255 255 / .88); max-width: 54ch; }
-.pg-cover .last-update { color: rgb(255 255 255 / .74); }
-.pg-cover .last-update a { color: #fff; }
 .pg-cover .pg-btn-main { background: var(--rouge); color: #fff; }
 .pg-cover .pg-btn-main:hover { background: #fff; color: var(--ink); }
 .pg-cover .pg-skip { color: #fff; }

@@ -11,8 +11,8 @@ Guide·Achat : site statique (HTML, CSS, JavaScript) avec un petit backend Node 
 - Règle du projet : travailler sur une branche de travail, et ne mettre à jour `main` que sur demande explicite.
 
 ## Carte rapide
-- Pages : `index.html`, `actualites.html`, `smartphones.html`, `analyseur.html`, `montres.html`, `pc-portables.html`, `batteries-externes.html`, `ecouteurs.html`, `projecteurs.html`, `a-propos.html`.
-- Données : `data/*.json`. Les fichiers générés (`smartphones-tests.json`, `pc-portables.json`, `actualites-etat.json`) ne se modifient pas à la main : régénérez-les avec leur outil dans `tools/`.
+- Pages : `index.html`, `smartphones.html`, `analyseur.html`, `montres.html`, `pc-portables.html`, `batteries-externes.html`, `ecouteurs.html`, `projecteurs.html`, `a-propos.html`.
+- Données : `data/*.json`. Les fichiers générés (`smartphones-tests.json`, `pc-portables.json`) ne se modifient pas à la main : régénérez-les avec leur outil dans `tools/`.
 - Sources rédigées des tests smartphones : `data/sources/`. Elles font foi.
 - Moteur d'analyse : `phone-analyzer/` et `category-kit/`, partagés navigateur et serveur. Backend : `server/`.
 - En-tête, recherche et pied de page communs : `tools/site/gabarit.py` (`npm run gabarit`). Ne pas les modifier à la main dans chaque page.

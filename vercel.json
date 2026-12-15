@@ -29,6 +29,16 @@
       "source": "/diagnostic.html",
       "destination": "/analyseur.html",
       "permanent": true
+    },
+    {
+      "source": "/actualites.html",
+      "destination": "/index.html",
+      "permanent": true
+    },
+    {
+      "source": "/feed.xml",
+      "destination": "/index.html",
+      "permanent": true
     }
   ],
   "headers": [

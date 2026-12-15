@@ -125,7 +125,7 @@ html.dark-theme body.site-redesign {
 }
 #pl-sections-list a small {display:none}
 #pl-sections-list a:hover {background:var(--accent-soft);color:var(--action)}
-.pg .pg-hero h1,.sg #sg-title,.news-page .news-page-head h1 {font:680 clamp(2.55rem,4.55vw,4.3rem)/1.08 var(--head);letter-spacing:-.043em}
+.pg .pg-hero h1,.sg #sg-title {font:680 clamp(2.55rem,4.55vw,4.3rem)/1.08 var(--head);letter-spacing:-.043em}
 .pg .pg-hero h1 mark,.sg #sg-title span {font:inherit;letter-spacing:inherit;color:inherit}
 .pg .pg-hero .breadcrumb {margin-bottom:18px}
 .pg .pg-hero .pg-lead {line-height:1.55}
@@ -156,13 +156,6 @@ html.dark-theme body.site-redesign {
 .site-redesign .analyseur-page .smartphone-analyzer-section {padding-top:26px;margin-top:0;border:0}
 .site-redesign .analyseur-page .page-simple-hero :focus-visible {outline-color:var(--action)}
 .site-redesign .analyzer-switch a:not([aria-current]) {background:var(--paper-2);color:var(--ink)}
-.site-redesign .news-list {border-color:var(--line-soft)}
-.news-section .news-filters button {border-color:var(--line)}
-.news-section .news-filters button[aria-pressed=true] {background:var(--button);color:white;border-color:transparent}
-.news-section .news-cat {background:var(--accent-soft);color:var(--action)}
-.news-section .news-item a {border-radius:18px;padding:22px 14px}
-.news-section .news-item a:is(:hover,:focus-visible) {background:var(--paper-3);color:var(--ink)}
-.news-section .news-item a:is(:hover,:focus-visible) :is(time,p,.news-go) {color:var(--ink-soft)}
 /* Smartphones */
 .smartphones-page .sg {--r:18px;--rule:var(--line);--head:Inter,Arial,sans-serif;--sans:var(--head);--serif:var(--head);font-family:var(--sans)}
 .sg .sg-dateline {border:0;box-shadow:none;text-transform:none;font-size:.92rem;color:var(--ink-mute)}
@@ -187,8 +180,6 @@ html.dark-theme body.site-redesign {
  .sg .sg-hero-grid {gap:26px}
  .sg .sg-tabs {gap:0}
  .sg .sg-tabs [role=tab] {font-size:clamp(.72rem,3.4vw,.98rem);padding:4px}
- .site-redesign .news-item a {background:var(--paper-2);color:var(--ink)}
- .site-redesign .news-item a :is(time,p) {color:var(--ink-soft)}
 }
 .menu-shortcuts {display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:12px}
 .menu-shortcuts .site-link {display:none;align-items:center;min-height:44px;text-decoration:none}
@@ -246,7 +237,7 @@ html.dark-theme body.site-redesign {
   main p:not([class]) { font-size: 1rem; line-height: 1.55; }
 }
 @media (max-width: 720px) {
-  .pg-tip, .pg-note, .pg-hint, .demo-note, .last-update { font-size: .9375rem; }
+  .pg-tip, .pg-note, .pg-hint, .demo-note { font-size: .9375rem; }
 }
 /* Mobile : espacement vertical resserré entre sections (40 px au lieu de 52 à 100 px). */
 @media (max-width: 720px) {
@@ -260,14 +251,14 @@ html.dark-theme body.site-redesign {
 .ma-paste [role=status]:empty {display:none}
 
 /* Boutons principaux cohérents sur les guides, l’accueil et le pied de page. */
-.site-redesign :is(.footer-cta-btn, .home .intro-actions a, .home .action-button, .home .news-btn, .menu-shortcuts .header-cta) { border-radius: 7px; }
+.site-redesign :is(.footer-cta-btn, .home .intro-actions a, .home .action-button, .menu-shortcuts .header-cta) { border-radius: 7px; }
 
 /* Une palette terre cuite et des commandes adaptées à leur contenu. */
 .site-redesign :is(.brand-logo, .footer-logo),
 .site-redesign :is(.brand-logo, .footer-logo):hover { color: #843b2a; }
 .dark-theme .site-redesign :is(.brand-logo, .footer-logo),
 .dark-theme .site-redesign :is(.brand-logo, .footer-logo):hover { color: #f3bea5; }
-.site-redesign :is(.footer-cta-btn, .home .intro-actions a, .home .action-button, .home .news-btn, .menu-shortcuts .header-cta),
+.site-redesign :is(.footer-cta-btn, .home .intro-actions a, .home .action-button, .menu-shortcuts .header-cta),
 .pg :is(.pg-btn,.btn,.decision-profile-chip), .sg .sg-btn, .sg .sg-ana .btn { border-radius: 999px; width: fit-content; max-width: 100%; }
 .sg .sg-tabs { overflow-x: auto; scrollbar-width: thin; }
 .sg .sg-tabs [role=tab] { flex: 0 0 auto; padding-inline: 18px; border-radius: 999px; white-space: nowrap; }

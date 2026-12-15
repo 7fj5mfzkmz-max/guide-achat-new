@@ -583,8 +583,6 @@
       (top ? '<p class="sg-une-w">En tête : <b>' + esc(mname(top.modele)) + '</b>, <span class="sg-nowrap">' + esc(valeurTexte(top)) + '</span></p>' : '') +
       '<a class="sg-une-more" href="#tests" id="sg-une-go2">Voir le classement</a>';
     el.hidden = false;
-    var ed = document.getElementById('sg-edition');
-    if (ed && TD.version) ed.textContent = 'Édition du ' + dateFr(TD.version);
     var go = function (e) { e.preventDefault(); goTab('sg-tab-tests', 'sg-rk-' + theme); };
     document.getElementById('sg-une-go').addEventListener('click', go);
     document.getElementById('sg-une-go2').addEventListener('click', go);
