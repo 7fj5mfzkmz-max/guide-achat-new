@@ -1,5 +1,5 @@
 'use strict';
-/* Parcours « Mes critères » de la page Smartphones : disponibilité des options, recommandation et preuves.
+/* Quiz « Mes critères » de la page Smartphones : cases à cocher, classement par critères respectés, recommandation et preuves.
    Données : data/smartphones-tests.json (fiches + tests publiés).
    Usage : node scripts/smartphones-guide-test.js */
 const assert = require('node:assert/strict');
@@ -42,7 +42,7 @@ check('Toutes les fiches de la base sont proposées, avec des caractéristiques 
   });
 });
 
-check('Le budget France et la protection IP filtrent les valeurs confirmées', () => {
+check('« Tous les critères » : le budget France et la protection IP retiennent les valeurs confirmées', () => {
   const g = new L.Guide(data.modeles, data);
   g.choose('prix', 'eur300');
   assert.ok(g.results().length > 0);
@@ -56,41 +56,63 @@ check('Le budget France et la protection IP filtrent les valeurs confirmées', (
 
 check('Une recommandation s’affiche dès le départ, et la priorité ne retire aucun modèle', () => {
   const g = new L.Guide(data.modeles, data);
-  assert.equal(g.recommend(3).length, 3);
+  assert.equal(g.recommend(5).length, 5);
   g.choose('priorite', 'autonomie');
   assert.equal(g.results().length, data.modeles.length);
-  assert.equal(g.availability('priorite', 'photo').available, true);
+  assert.equal(g.criteria().length, 0);
 });
 
-check('Une donnée absente vaut « inconnue » : ni correspondance, ni échec', () => {
+check('Une donnée absente vaut « inconnue » : elle compte pour moitié, jamais comme un échec', () => {
   const g = new L.Guide(synth);
   const a = g.availability('batterie', 'b5000');
   assert.equal(a.ok, 1); assert.equal(a.unknown, 1);           // b : 5 000 mAh ; d : inconnu
   g.choose('batterie', 'b5000');
   assert.ok(!g.results().some(p => p.id === 'd'));
+  assert.equal(g.fit(synth[3]).points, 0.5);
+  assert.equal(g.fit(synth[0]).points, 0);
 });
 
-check('Option indisponible signalée avec sa raison (aucun / inconnu)', () => {
+check('Plusieurs réponses dans un critère valent « l’une ou l’autre », et cocher n’en retire aucune', () => {
   const g = new L.Guide(synth);
-  g.choose('taille', 'compact');                    // seul « c » (6,3″)
-  assert.equal(g.availability('batterie', 'b7000').reason, 'aucun');
-  g.clear('taille');
-  g.choose('stabilisation', 'ois');                         // seul « c » renseigné
-  assert.equal(g.availability('photo', 'tele').available, true);
-  const g2 = new L.Guide([phone('x', { tele: null }), phone('y', { tele: null })]);
-  assert.equal(g2.availability('photo', 'tele').reason, 'inconnu');
+  g.toggle('taille', 'compact'); g.toggle('taille', 'grand');
+  assert.deepEqual(g.sel.taille, ['compact', 'grand']);
+  assert.equal(g.matchStep('taille', synth[0]), true);      // a : 6,9″
+  assert.equal(g.matchStep('taille', synth[2]), true);      // c : 6,3″
+  assert.equal(g.matchStep('taille', synth[1]), false);     // b : 6,6″
+  g.toggle('batterie', 'b7000');
+  assert.deepEqual(g.sel.taille, ['compact', 'grand'], 'un autre critère ne retire rien');
+  g.toggle('taille', 'compact');
+  assert.deepEqual(g.sel.taille, ['grand']);
 });
 
-check('La recommandation respecte tous les choix actifs', () => {
+check('Le budget n’a qu’une valeur et ne retire aucun modèle : il compte comme un critère', () => {
+  const g = new L.Guide(data.modeles, data);
+  g.toggle('prix', 'eur300'); g.toggle('prix', 'eur500');
+  assert.deepEqual(g.sel.prix, ['eur500']);
+  assert.equal(g.recommend(5).length, 5);
+  const cher = data.modeles.find(m => m.specs.prix_eur > 1000);
+  assert.equal(g.overBudget(cher), true);
+  assert.equal(g.fit(cher).miss, 1);
+});
+
+check('Recommandation : le premier coche le plus de critères ; les suivants vont du moins cher au plus cher', () => {
   const g = new L.Guide(data.modeles, data);
   g.choose('batterie', 'b7000'); g.choose('charge', 'w80'); g.choose('processeur', 'sommet');
+  const r = g.recommend(5);
+  assert.equal(r.length, 5);
+  const top = g.fit(r[0]).points;
+  data.modeles.forEach(m => assert.ok(g.fit(m).points <= top, m.id));
+  const prix = r.slice(1).map(p => p.specs.prix_eur === null ? Infinity : p.specs.prix_eur);
+  assert.deepEqual(prix, prix.slice().sort((x, y) => x - y));
+});
+
+check('Aucun modèle ne coche tout : on propose quand même les plus proches', () => {
+  const g = new L.Guide(synth);
+  g.choose('taille', 'compact'); g.choose('batterie', 'b7000');
+  assert.equal(g.results().length, 0);
   const r = g.recommend(3);
-  assert.ok(r.length > 0);
-  r.forEach(p => {
-    assert.ok(p.specs.mah >= 7000 && p.specs.mah <= 8000, p.id);
-    assert.ok(p.specs.charge_w >= 80, p.id);
-    assert.ok(L.fields.niveau(p) >= 9, p.id);
-  });
+  assert.equal(r.length, 3);
+  assert.equal(g.fit(r[0]).points, 1);
 });
 
 check('Priorité autonomie : la plus grosse batterie passe devant ; un bon rang aux tests compte en plus', () => {
@@ -142,53 +164,15 @@ check('Téléobjectif : « sans téléobjectif » vaut non, l’absence de menti
   assert.equal(data.modeles.find(m => m.id === 'xiaomi-17').specs.tele, true);
 });
 
-check('Score : critères confirmés sur les étapes de filtre ; la priorité n’est pas comptée', () => {
+check('Progression : seuls les critères cochés comptent ; la priorité n’est pas un critère', () => {
   const g = new L.Guide(data.modeles, data);
-  const total = g.steps.filter(s => !s.ranking && !s.parent).length;
   g.choose('priorite', 'photo');
-  assert.deepEqual([g.progress().confirmed, g.progress().total], [0, total]);
-  g.choose('ecran', 'oled');
-  assert.equal(g.progress().confirmed, 1);
-  assert.equal(g.progress().provisional, true);
-});
-
-check('Un choix devenu impossible est signalé comme bloquant et n’est pas compté', () => {
-  const g = new L.Guide(synth);
-  g.choose('taille', 'compact'); g.choose('batterie', 'b7000');
-  assert.equal(g.recommend(3).length, 0);
-  const b = g.blocking().map(x => x.step.id);
-  assert.ok(b.includes('batterie') && b.includes('taille'));
-  assert.equal(g.progress().confirmed, 0);
-});
-
-check('Le passage à une autre capacité ajuste les choix en conflit et garde la priorité', () => {
-  const g = new L.Guide(synth);
-  g.choose('ecran', 'oled');
-  g.choose('batterie', 'b5000');
-  g.choose('fluidite', 'hz120');
-  assert.deepEqual(g.results().map(m => m.id), ['b']);
-  assert.deepEqual(g.adjustments('batterie', 'b7000').map(s => s.id), ['ecran', 'fluidite']);
-  g.clear('fluidite');
-  g.choose('priorite', 'autonomie');
-  assert.equal(g.applyOption('batterie', 'b7000'), true);
-  assert.equal(g.chosen('ecran'), null);
-  assert.equal(g.chosen('priorite').id, 'autonomie');
-  assert.deepEqual(g.results().map(m => m.id), ['a']);
-  g.reset();
-  assert.equal(g.results().length, synth.length);
   assert.equal(g.progress().answered, 0);
-});
-
-check('Modifier et effacer des filtres réactive toutes les options compatibles', () => {
-  const g = new L.Guide(data.modeles, data);
-  ['priorite', 'prix', 'taille', 'ecran', 'batterie', 'processeur', 'protection', 'charge', 'photo', 'preuves'].forEach(id => g.skip(id));
-  g.choose('ecran', 'oled');
-  g.choose('batterie', 'b3000');
-  g.clear('batterie');
-  assert.equal(g.applyOption('batterie', 'b5000'), true);
-  assert.ok(g.results().length > 10);
-  assert.equal(g.availability('fluidite', 'hz120').available, true);
-  assert.equal(g.availability('photo', 'tele').available, true);
+  g.choose('ecran', 'oled'); g.choose('ecran', 'ltpo');
+  assert.equal(g.progress().answered, 1);
+  g.reset();
+  assert.equal(g.progress().answered, 0);
+  assert.equal(g.results().length, data.modeles.length);
 });
 
 check('Les tranches de batterie ne se chevauchent pas aux bornes', () => {

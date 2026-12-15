@@ -1,17 +1,20 @@
-/* Logique du parcours « Mes critères » (page Smartphones), sans DOM : utilisée par la page et par scripts/smartphones-guide-test.js.
+/* Logique du quiz « Mes critères » (page Smartphones), sans DOM : utilisée par la page et par scripts/smartphones-guide-test.js.
 
    Source : data/smartphones-tests.json (généré depuis data/sources/*.md). Chaque modèle a un objet « specs » tiré de sa fiche,
    et des résultats de tests publiés (classements et tableaux) qui servent à vérifier les caractéristiques annoncées.
 
    Règles :
-   - Un choix par étape : choisir une autre option remplace la précédente.
-   - Le nombre affiché respecte les autres choix actifs. Si une option correspond à un modèle du catalogue,
-     elle reste sélectionnable après indication des critères à retirer.
-   - Une donnée absente de la base vaut « inconnue » (null) : elle ne compte ni comme correspondance ni comme échec.
-   - La priorité ne retire aucun modèle : elle choisit l’ordre de la recommandation.
-   - Les tests départagent : à caractéristiques proches, un modèle dont un test confirme le point fort passe devant.
+   - Chaque critère est une case : on peut y cocher plusieurs réponses, qui valent « l’une ou l’autre ».
+     Cocher une réponse n’en retire aucune autre, ni dans ce critère ni ailleurs. Seul le budget n’a qu’une valeur (un plafond).
+   - Un modèle « coche » un critère si l’une des réponses cochées correspond à sa fiche.
+     Une donnée absente de la base vaut « inconnue » : elle compte pour moitié, jamais comme un échec.
+   - Aucun critère n’exclut un modèle : le moteur classe tous les modèles par nombre de critères cochés.
+     Le budget est un critère comme les autres : un modèle plus cher perd une case mais reste proposé.
+   - Recommandation : le premier est celui qui coche le plus de critères, quel que soit son prix ;
+     les suivants sont les mieux placés ensuite, présentés du moins cher au plus cher.
+   - Égalité : le profil (priorité masquée) puis les tests départagent, puis le prix le plus bas.
      Un rang n’est jamais comparé d’un test à l’autre en valeur absolue : on garde la position dans le test (1er sur 6).
-   - Les notes du catalogue sont générées à partir de Geekbench 6 multicœur. */
+   - Les notes de puce du catalogue sont générées à partir de Geekbench 6 multicœur. */
 (function (root) {
   'use strict';
 
@@ -76,7 +79,7 @@
 
   function buildSteps() {
     return [
-      { id: 'priorite', titre: 'Priorité', ranking: true, question: 'Qu’est-ce qui compte le plus pour vous ?',
+      { id: 'priorite', titre: 'Priorité', ranking: true, single: true, question: 'Qu’est-ce qui compte le plus pour vous ?',
         aide: 'Ce choix ne retire aucun modèle : il décide de l’ordre de la recommandation.',
         options: [
           { id: 'equilibre', label: 'Un peu de tout', adv: 'Puce, batterie, charge et photo pèsent ensemble.', comp: 'Aucun point n’est poussé au maximum.' },
@@ -84,8 +87,8 @@
           { id: 'puissance', label: 'La puissance', adv: 'Les puces les mieux notées d’abord.', comp: 'Une puce rapide chauffe plus en jeu long.' },
           { id: 'photo', label: 'La photo', adv: 'Téléobjectif et stabilisation annoncés d’abord.', comp: 'Les tests publiés comparent peu la photo : surtout des observations.' }
         ].map(function (o) { o.test = function () { return true; }; return o; }) },
-      { id: 'prix', titre: 'Budget', question: 'Quel est votre budget maximum ?',
-        aide: 'Offres neuves relevées en France le 20 novembre 2026, hors livraison. Vérifiez le vendeur et la disponibilité.',
+      { id: 'prix', titre: 'Budget', single: true, question: 'Quel est votre budget maximum ?',
+        aide: 'Un plafond, pas un filtre : un modèle plus cher reste proposé, signalé au-dessus de votre budget. Offres neuves relevées en France le 20 novembre 2026.',
         options: [200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 1800].map(function (max) {
           return { id: 'eur' + max, label: 'Jusqu’à ' + max.toLocaleString('fr-FR') + ' €',
             test: function (p) { return cmp(sp(p, 'prix_eur'), function (prix) { return prix <= max; }); } };
@@ -219,35 +222,74 @@
     for (var i = 0; i < s.options.length; i++) if (s.options[i].id === optId) return s.options[i];
     return null;
   };
-  Guide.prototype.chosen = function (stepId) {
-    var v = this.sel[stepId];
-    return v && v !== SKIP ? this.option(stepId, v) : null;
+  /* Réponses cochées d’un critère (tableau d’options). */
+  Guide.prototype.chosenList = function (stepId) {
+    var self = this;
+    return (this.sel[stepId] || []).map(function (id) { return self.option(stepId, id); }).filter(Boolean);
   };
-  Guide.prototype.choose = function (stepId, optId) { this.sel[stepId] = optId; };
-  Guide.prototype.skip = function (stepId) { this.sel[stepId] = SKIP; };
-  Guide.prototype.clear = function (stepId) { delete this.sel[stepId]; };
-  Guide.prototype.reset = function () { this.sel = {}; };
-  /* La combinaison retenue conserve le maximum de choix actifs. */
-  Guide.prototype.adjustments = function (stepId, optId) {
-    var option = this.option(stepId, optId), self = this, best = null;
-    if (!option) return null;
-    if (this.step(stepId).ranking) return [];
-    var active = this.filterSteps().filter(function (step) { return step.id !== stepId && self.chosen(step.id); });
-    this.products.forEach(function (p) {
-      if (option.test(p) !== true) return;
-      var conflicts = active.filter(function (step) { return self.chosen(step.id).test(p) !== true; });
-      if (best === null || conflicts.length < best.length) best = conflicts;
-    });
-    return best;
-  };
-  Guide.prototype.applyOption = function (stepId, optId) {
-    var changes = this.adjustments(stepId, optId), self = this;
-    if (changes === null) return false;
-    changes.forEach(function (step) { self.clear(step.id); });
-    this.choose(stepId, optId);
+  /* Première réponse cochée (ou null) : pratique pour les critères à valeur unique. */
+  Guide.prototype.chosen = function (stepId) { return this.chosenList(stepId)[0] || null; };
+  Guide.prototype.isOn = function (stepId, optId) { return (this.sel[stepId] || []).indexOf(optId) >= 0; };
+  /* Coche ou décoche une réponse. Les critères à valeur unique (budget, priorité) remplacent leur valeur. */
+  Guide.prototype.toggle = function (stepId, optId) {
+    var s = this.step(stepId);
+    if (!s || !this.option(stepId, optId)) return false;
+    var cur = this.sel[stepId] || [], at = cur.indexOf(optId);
+    if (s.single) cur = at >= 0 ? [] : [optId];
+    else if (at >= 0) cur = cur.slice(0, at).concat(cur.slice(at + 1));
+    else cur = cur.concat([optId]);
+    if (cur.length) this.sel[stepId] = cur; else delete this.sel[stepId];
     return true;
   };
+  Guide.prototype.choose = function (stepId, optId) { var s = this.step(stepId); if (s && s.single) this.sel[stepId] = [optId]; else if (!this.isOn(stepId, optId)) this.toggle(stepId, optId); };
+  Guide.prototype.clear = function (stepId) { delete this.sel[stepId]; };
+  Guide.prototype.reset = function () { this.sel = {}; };
   Guide.prototype.filterSteps = function () { return this.steps.filter(function (s) { return !s.ranking; }); };
+  /* Critères où au moins une réponse est cochée (hors priorité). */
+  Guide.prototype.criteria = function () { var self = this; return this.filterSteps().filter(function (s) { return self.chosenList(s.id).length > 0; }); };
+  /* Un critère est coché par un modèle si l’une des réponses correspond : true, false, ou null si la fiche ne permet pas de conclure. */
+  Guide.prototype.matchStep = function (stepId, p) {
+    var opts = this.chosenList(stepId), unknown = false;
+    for (var i = 0; i < opts.length; i++) {
+      var r = opts[i].test(p);
+      if (r === true) return true;
+      if (r === null || r === undefined) unknown = true;
+    }
+    return opts.length ? (unknown ? null : false) : null;
+  };
+  /* Bilan d’un modèle face aux critères cochés. */
+  Guide.prototype.fit = function (p) {
+    var self = this, out = { ok: 0, unknown: 0, miss: 0, total: 0, rows: [] };
+    this.criteria().forEach(function (s) {
+      var r = self.matchStep(s.id, p);
+      out.total++;
+      if (r === true) out.ok++; else if (r === null) out.unknown++; else out.miss++;
+      out.rows.push({ step: s, match: r });
+    });
+    out.points = out.ok + 0.5 * out.unknown;
+    return out;
+  };
+  /* Nombre de modèles du catalogue dont la fiche correspond à une réponse, prise seule. */
+  Guide.prototype.availability = function (stepId, optId) {
+    var o = this.option(stepId, optId), ok = 0, unknown = 0;
+    if (!o) return { ok: 0, unknown: 0, base: 0, available: false };
+    this.products.forEach(function (p) { var r = o.test(p); if (r === true) ok++; else if (r === null || r === undefined) unknown++; });
+    return { ok: ok, unknown: unknown, base: this.products.length, available: ok > 0 };
+  };
+  /* Modèles qui cochent tous les critères. */
+  Guide.prototype.results = function () {
+    var self = this, n = this.criteria().length;
+    return this.products.filter(function (p) { return self.fit(p).ok === n; });
+  };
+  Guide.prototype.progress = function () {
+    var c = this.criteria().length;
+    return { answered: c, total: this.filterSteps().length };
+  };
+  Guide.prototype.price = function (p) { var v = sp(p, 'prix_eur'); return typeof v === 'number' ? v : null; };
+  Guide.prototype.overBudget = function (p) {
+    var o = this.chosen('prix'), v = this.price(p);
+    return !!o && v !== null && o.test(p) === false;
+  };
   /* Nombre de résultats chiffrés publiés (lignes de classement + tableaux) pour un modèle. */
   Guide.prototype.measured = function (id) {
     var e = this.evidence[id];
@@ -259,59 +301,11 @@
     (e ? e.autonomie : []).forEach(function (x) { var v = place(x); if (v !== null && (best === null || v > best)) best = v; });
     return best;
   };
-  /* Modèles qui respectent tous les choix actifs, sauf celui de « except ». */
-  Guide.prototype.pool = function (except) {
-    var self = this;
-    return this.products.filter(function (p) {
-      for (var i = 0; i < self.steps.length; i++) {
-        var s = self.steps[i];
-        if (s.id === except || s.ranking) continue;
-        var o = self.chosen(s.id);
-        if (o && o.test(p) !== true) return false;
-      }
-      return true;
-    });
-  };
-  /* Disponibilité d’une option : ok (modèles qui correspondent), inconnu (donnée absente), base (modèles restants sans cette étape). */
-  Guide.prototype.availability = function (stepId, optId) {
-    var o = this.option(stepId, optId), s = this.step(stepId);
-    var base = this.pool(stepId), ok = 0, unknown = 0;
-    if (s.ranking) return { ok: base.length, unknown: 0, base: base.length, available: base.length > 0, reason: base.length ? null : 'aucun' };
-    base.forEach(function (p) { var r = o.test(p); if (r === true) ok++; else if (r === null) unknown++; });
-    var reason = null;
-    if (ok === 0) {
-      if (base.length === 0 || unknown === 0) reason = 'aucun';
-      else if (unknown === base.length) reason = 'inconnu';
-      else reason = 'partiel';
-    }
-    return { ok: ok, unknown: unknown, base: base.length, available: ok > 0, reason: reason };
-  };
-  Guide.prototype.results = function () { return this.pool(null); };
-  /* Choix actifs qui empêchent tout résultat. */
-  Guide.prototype.blocking = function () {
-    var self = this, out = [];
-    this.filterSteps().forEach(function (s) {
-      var o = self.chosen(s.id);
-      if (o && !self.availability(s.id, o.id).available) out.push({ step: s, option: o });
-    });
-    return out;
-  };
-  /* Critères confirmés : choisis et encore compatibles avec les autres choix. La priorité n’est pas un critère. */
-  Guide.prototype.progress = function () {
-    var self = this, confirmed = 0, answered = 0, fs = this.filterSteps().filter(function (s) { return !s.parent || !!self.sel[s.id]; });
-    fs.forEach(function (s) {
-      if (self.sel[s.id]) answered++;
-      var o = self.chosen(s.id);
-      if (o && self.availability(s.id, o.id).available) confirmed++;
-    });
-    return { confirmed: confirmed, total: fs.length, answered: answered, finished: answered >= fs.length && !!this.sel.priorite,
-      provisional: answered < fs.length };
-  };
   Guide.prototype.norm = function (p, k) {
     var v = sp(p, k), r = this.range[k];
     return typeof v === 'number' && r[1] > r[0] ? (v - r[0]) / (r[1] - r[0]) : 0;
   };
-  /* Note d’ordre (0 à 1 environ), selon la priorité. Une donnée inconnue vaut 0 : elle n’aide pas, elle n’exclut pas. */
+  /* Note de qualité (0 à 1 environ), selon la priorité : sert à départager. Une donnée inconnue vaut 0. */
   Guide.prototype.score = function (p, prio) {
     var n = niveau(p), puce = n === null ? 0 : n / 10, auto = this.autonomyPlace(p.id);
     var tele = sp(p, 'tele') === true ? 1 : 0, ois = sp(p, 'ois') === true ? 1 : 0;
@@ -323,12 +317,25 @@
     else s = 0.3 * puce + 0.25 * this.norm(p, 'mah') + 0.15 * this.norm(p, 'charge_w') + 0.1 * tele + 0.1 * (auto === null ? 0 : auto) + 0.1 * proof;
     return s;
   };
-  /* Recommandation : modèles qui respectent tous les choix, classés selon la priorité ; à égalité, le plus mesuré passe devant. */
-  Guide.prototype.recommend = function (limit) {
+  /* Classement complet : critères cochés d’abord, puis qualité selon la priorité, puis mesures publiées, puis prix. */
+  Guide.prototype.ranked = function () {
     var self = this, prio = this.chosen('priorite') ? this.chosen('priorite').id : 'equilibre';
-    return this.results().map(function (p) { return { p: p, s: self.score(p, prio) }; })
-      .sort(function (a, b) { return (b.s - a.s) || (self.measured(b.p.id) - self.measured(a.p.id)) || a.p.nom.localeCompare(b.p.nom); })
-      .slice(0, limit || 3).map(function (x) { return x.p; });
+    return this.products.map(function (p) { return { p: p, f: self.fit(p), s: self.score(p, prio) }; })
+      .sort(function (a, b) {
+        var pa = self.price(a.p), pb = self.price(b.p);
+        return (b.f.points - a.f.points) || (b.s - a.s) || (self.measured(b.p.id) - self.measured(a.p.id)) ||
+          ((pa === null ? Infinity : pa) - (pb === null ? Infinity : pb)) || a.p.nom.localeCompare(b.p.nom);
+      });
+  };
+  /* Recommandation : le meilleur d’abord, quel que soit son prix ; les suivants du classement, du moins cher au plus cher. */
+  Guide.prototype.recommend = function (limit) {
+    var self = this, list = this.ranked().slice(0, limit || 5).map(function (x) { return x.p; });
+    if (list.length < 2) return list;
+    var rest = list.slice(1).sort(function (a, b) {
+      var pa = self.price(a), pb = self.price(b);
+      return ((pa === null ? Infinity : pa) - (pb === null ? Infinity : pb)) || a.nom.localeCompare(b.nom);
+    });
+    return [list[0]].concat(rest);
   };
 
   var SKIP = '__skip';

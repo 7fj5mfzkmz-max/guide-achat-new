@@ -1,5 +1,6 @@
 'use strict';
-/* Quiz Smartphones : le parcours doit fonctionner sur ordinateur et mobile, avec et sans « Réduire les animations »
+/* Quiz Smartphones : cases à cocher multiples, aucun défilement au clic, résultats encadrés et triés,
+   sur ordinateur et mobile, avec et sans « Réduire les animations »
    (avec ce réglage, les questions disparaissaient : régression à ne plus laisser passer). */
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
@@ -30,34 +31,48 @@ const server=http.createServer((req,res)=>{const file=path.resolve(root,'.'+new 
    }
    await page.click('#sg-tab-criteres');
    const zone=page.locator('#sg-zone-criteres');
-   assert.ok(await zone.locator('.sg-panel:visible').count()===1,label+' : une question doit être ouverte');
-   assert.ok(await zone.locator('.sg-opt:visible').count()>=5,label+' : les choix de profil doivent être visibles');
-   assert.match(await page.locator('#sg-progress').innerText(),/critères/);
+   assert.equal(await zone.locator('.sg-pf:visible').count(),5,label+' : les cinq profils doivent être visibles');
+   assert.match(await page.locator('#sg-progress').innerText(),/Aucune case/);
+   await page.evaluate(()=>{document.documentElement.style.scrollBehavior='auto';});
+   // Le profil ne coche aucune case.
    await zone.locator('.sg-pf-etudiant').click();
-   assert.match(await page.locator('#sg-progress').innerText(),/^1 réponse sur \d+ critères/,label+' : progression');
-   await page.locator('#sg-step-profil [data-skip]').click();
-   assert.ok(await page.locator('#sg-panel-prix').isVisible(),label+' : la question du budget doit s’ouvrir');
-   await page.locator('#sg-opts-prix .sg-opt').nth(3).click();
-   assert.ok(await page.locator('#sg-result').isVisible(),label+' : le résultat doit apparaître');
-   assert.match(await page.locator('#sg-result').innerText(),/compatible/i);
+   assert.equal(await zone.locator('.sg-pf-etudiant').getAttribute('aria-pressed'),'true');
+   assert.match(await page.locator('#sg-progress').innerText(),/Aucune case/,label+' : le profil ne coche rien');
+   assert.ok(await page.locator('.sg-res-wait').isVisible(),label+' : invitation à cocher une case');
+   // Budget : une valeur ; la page ne défile pas au clic.
+   await page.click('#sg-btn-prix');
+   const y0=await page.evaluate(()=>scrollY);
+   await page.locator('#sg-opts-prix [data-opt="eur500"]').evaluate(b=>b.click());
+   await page.waitForTimeout(250);
+   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-y0)<=40,label+' : un clic ne doit pas faire défiler la page');
+   assert.match(await page.locator('#sg-progress').innerText(),/^1 case cochée/,label+' : progression');
+   // Taille : plusieurs réponses, aucune n’en retire une autre.
+   await page.click('#sg-btn-taille');
+   await page.click('#sg-opts-taille [data-opt="compact"]');
+   await page.click('#sg-opts-taille [data-opt="moyen"]');
+   assert.equal(await page.locator('#sg-opts-taille [aria-pressed="true"]').count(),2,label+' : deux tailles cochées');
+   assert.equal(await page.locator('#sg-opts-prix [aria-pressed="true"]').count(),1,label+' : le budget reste coché');
+   assert.match(await page.locator('#sg-status-taille').innerText(),/Compact.*Moyen/);
+   // Résultats : le meilleur encadré, puis quatre autres du moins cher au plus cher.
+   assert.ok(await page.locator('.sg-rc.is-best').isVisible(),label+' : meilleur choix encadré');
+   assert.equal(await page.locator('#sg-result .sg-rc').count(),5,label+' : cinq résultats');
+   const prix=(await page.locator('.sg-rc-list .sg-rc-price').allTextContents()).map(t=>/(\d[\d\s\u202f]*) €/.test(t)?Number(t.replace(/[^\d]/g,'')):Infinity);
+   assert.deepEqual(prix,prix.slice().sort((x,y)=>x-y),label+' : autres options par prix croissant');
+   assert.match(await page.locator('.sg-rc.is-best .sg-fit').innerText(),/Budget[\s\S]*Taille/);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),label+' : débordement horizontal');
-   assert.match(await page.locator('.sg-reasons').innerText(),/Pourquoi ce résultat/);
-   assert.match(await page.locator('[data-edit="prix"]').innerText(),/500/);
+   // Un budget plus bas laisse les modèles plus chers proposés, signalés.
+   await page.click('#sg-opts-prix [data-opt="eur200"]');
+   assert.equal(await page.locator('#sg-opts-prix [aria-pressed="true"]').count(),1,label+' : une seule valeur de budget');
+   assert.ok(await page.locator('#sg-result .sg-rc-over').count()>0,label+' : modèle au-dessus du budget signalé');
    const motion = await page.locator('.sg-quiz-bar').evaluate(el=>({duration:parseFloat(getComputedStyle(el,'::after').transitionDuration),lite:document.documentElement.classList.contains('fx-lite')}));
    assert.equal(motion.duration < 0.001, reducedMotion==='reduce' || motion.lite, label+' : animation de progression');
    await page.locator('#sg-result').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
    await page.waitForSelector('#sg-compat',{state:'hidden',timeout:3000});
-   await page.click('.sg-res-more summary');
+   await page.click('.sg-rc.is-best .sg-res-more summary');
    assert.ok(await page.locator('.sg-res-more .sg-specs').isVisible(),label+' : fiche détaillée');
-   assert.ok(await page.locator('#sg-compat').isHidden(),label+' : raccourci masqué sur la fiche');
-   await page.click('[data-edit="prix"]');
-   assert.ok(await page.locator('#sg-panel-prix').isVisible(),label+' : retour au budget');
-   assert.equal(await page.evaluate(()=>document.activeElement.id),'sg-btn-prix');
-   await page.click('#sg-opts-prix [data-opt="eur400"]');
-   assert.match(await page.locator('[data-edit="prix"]').innerText(),/400/);
-   assert.match(await page.locator('[data-edit="profil"]').innerText(),/Étudiant/);
    await page.click('#sg-reset');
-   assert.ok(!(await page.locator('#sg-result').isVisible()),label+' : « Recommencer » doit vider le résultat');
+   assert.ok(await page.locator('.sg-res-wait').isVisible(),label+' : « Recommencer » doit vider le résultat');
+   assert.equal(await page.locator('#sg-zone-criteres [aria-pressed="true"]').count(),0,label+' : tout est décoché');
    assert.deepEqual(errors,[]);
    console.log('OK : quiz Smartphones, '+label);await ctx.close();
   }

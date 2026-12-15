@@ -7,8 +7,7 @@
   var L = window.SmartphonesGuide;
   var F = L.fields;
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var guide = null, openStep = 'profil', catalogueError = false;
-  var refinements = {};
+  var guide = null, catalogueError = false;
 
   /* Icônes au trait (24×24), une par étape. */
   var ICONS = {
@@ -26,26 +25,6 @@
   };
   function icon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[id] || '') + '</svg>'; }
 
-  /* Petit visuel par option : il montre l’idée, le libellé dit la règle. */
-  function optVisual(step, opt) {
-    var v = '';
-    if (step === 'ecran' && opt.id !== 'ltpo') return '<span class="sg-screen-demo' + (opt.id === 'lcd' ? ' is-lcd' : '') + '" aria-hidden="true"><i></i></span>';
-    if (step === 'fluidite') return '<span class="sg-hz-demo" aria-hidden="true"><i style="--frames:' + Math.round(opt.hz / 10) + '"></i></span>';
-    else if (step === 'processeur') {
-      var r = { entree: [1, 3], milieu: [4, 6], haut: [7, 8], sommet: [9, 10] }[opt.id] || [0, 0], g = '';
-      for (var i = 1; i <= 10; i++) g += '<i class="' + (i >= r[0] && i <= r[1] ? 'on' : '') + '" style="height:' + (20 + i * 8) + '%"></i>';
-      v = '<span class="sg-v-gauge">' + g + '</span>';
-    } else if (step === 'batterie') v = '<span class="sg-v-bat"><i style="width:' + ({ sous3000: 23, b3000: 42, b5000: 65, b7000: 85, b8000: 100 }[opt.id]) + '%"></i></span>';
-    else if (step === 'taille') v = '<span class="sg-v-size sg-v-size-' + opt.id + '"></span>';
-    else if (step === 'charge') v = opt.id === 'sansfil' ? '<svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="14" rx="1.6"/><path d="M4 20.5h16M6.5 18c3-2 8-2 11 0"/></svg>'
-      : '<svg viewBox="0 0 24 24"><path d="M13 2 5 13.5h6L10 22l8-11.5h-6z"/>' + (opt.id === 'w80' ? '<path d="M20 4v4M22 6h-4"/>' : '') + '</svg>';
-    else if (step === 'photo') v = opt.id === 'ultra' ? '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/><path d="M1.5 11v4M22.5 11v4"/></svg>'
-      : '<svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="9" cy="12" r="2"/><path d="M14 9.5h7v5h-7"/></svg>';
-    else if (step === 'preuves') v = '<svg viewBox="0 0 24 24">' + ICONS.preuves + '</svg>';
-    else if (step === 'priorite') v = '<svg viewBox="0 0 24 24">' + (ICONS[{ autonomie: 'batterie', puissance: 'processeur', photo: 'photo' }[opt.id]] || ICONS.priorite) + '</svg>';
-    return v ? '<span class="sg-vis" aria-hidden="true">' + v + '</span>' : '';
-  }
-
   function esc(s) {
     return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -62,13 +41,6 @@
     var mo = court ? ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][k] : MOIS[k];
     return Number(m[3]) + ' ' + mo + ' ' + m[1];
   }
-  function reasonText(a) {
-    if (a.reason === 'inconnu') return 'Donnée non renseignée pour les ' + a.base + ' modèle' + (a.base > 1 ? 's' : '') + ' restant' + (a.base > 1 ? 's' : '') + '.';
-    if (a.reason === 'partiel') return 'Aucun modèle renseigné ne correspond ; donnée non renseignée pour ' + a.unknown + ' modèle' + (a.unknown > 1 ? 's' : '') + '.';
-    if (a.base === 0) return 'Aucun modèle ne respecte déjà vos autres choix.';
-    return 'Aucun modèle ne correspond à vos autres choix.';
-  }
-
   /* ---------- Traduction des caractéristiques en mots simples ----------
      Chaque valeur technique reçoit une phrase courte. Les seuils de batterie viennent du catalogue lui-même
      (quartiles des capacités), pas d’une norme inventée. */
@@ -122,10 +94,9 @@
     return { good: best.rang === 1 || (pl !== null && pl >= 0.6), txt: best.rang === 1 || (pl !== null && pl >= 0.6) ? 'Bonne en pratique' : pl !== null && pl >= 0.35 ? 'Correcte en pratique' : 'En retrait en pratique', e: best };
   }
 
-  /* Profil déclaré : une couleur par profil, et les caractéristiques qui comptent pour lui. */
-  /* ---------- Profils : première étape du quiz ----------
-     Plusieurs choix possibles. Le premier choisi règle l’ordre de la recommandation (étape « priorité », masquée)
-     et donne sa couleur aux choix du quiz ; tous colorent les caractéristiques utiles dans le résultat. */
+  /* ---------- Profils ----------
+     Une icône colorée et une ligne. Le profil ne coche aucune case : il départage les téléphones à égalité
+     (priorité masquée) et colore, dans les résultats, les caractéristiques utiles pour lui. */
   var PROFILS = {
     etudiant: { nom: 'Étudiant', detail: 'Petit budget, batterie qui tient', prio: 'autonomie', kinds: { mah: 1, charge: 1, ip: 1, taille: 1 },
       ico: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v6"/>' },
@@ -135,120 +106,92 @@
       ico: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>' },
     gamer: { nom: 'Gamer', detail: 'Puce puissante, écran rapide', prio: 'puissance', kinds: { puce: 1, ecran: 1, mah: 1, charge: 1 },
       ico: '<path d="M7 8h10a4 4 0 0 1 4 4v1a3 3 0 0 1-5.2 2L14 13h-4l-1.8 2A3 3 0 0 1 3 13v-1a4 4 0 0 1 4-4z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="17.8" cy="13.3" r=".8" fill="currentColor"/>' },
-    quotidien: { nom: 'Au quotidien', detail: 'Messages, réseaux, vidéo, sans prise de tête', prio: 'equilibre', kinds: { ecran: 1, mah: 1, taille: 1 },
+    quotidien: { nom: 'Au quotidien', detail: 'Messages, réseaux, vidéo', prio: 'equilibre', kinds: { ecran: 1, mah: 1, taille: 1 },
       ico: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' }
   };
   var PROFIL_IDS = ['etudiant', 'professionnel', 'photographe', 'gamer', 'quotidien'];
   var profils = [];
-  function touched() { return profils.length > 0 || Object.keys(guide.sel).some(function (k) { return k !== 'priorite'; }); }
+  /* Groupes ouverts (plusieurs à la fois) et dernière réponse touchée par groupe (pour son explication). */
+  var openSteps = {}, lastTouched = {}, refinements = {};
+  function touched() { return profils.length > 0 || guide.criteria().length > 0; }
   function applyProfils() {
     var root = document.getElementById('sg-zone-criteres');
-    if (profils.length) guide.applyOption('priorite', PROFILS[profils[0]].prio); else guide.clear('priorite');
+    if (profils.length) guide.choose('priorite', PROFILS[profils[0]].prio); else guide.clear('priorite');
     if (root) root.setAttribute('data-profil', profils[0] || '');
     try { if (profils.length) localStorage.setItem('guide-profile', profils[0] === 'quotidien' ? 'etudiant' : profils[0]); } catch (e) { /* stockage indisponible */ }
   }
 
-  /* ---------- Étapes ---------- */
-  function profilStep() {
+  /* ---------- Critères : une case par critère, plusieurs réponses possibles ---------- */
+  function profilBlock() {
     return '<li class="sg-step sg-step-profil" id="sg-step-profil">' +
-      '<h3 class="sg-step-h"><button type="button" class="sg-step-btn" id="sg-btn-profil" aria-expanded="false" aria-controls="sg-panel-profil">' +
-      '<span class="sg-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>' +
-      '<span class="sg-step-tt"><span class="sg-step-t">Profil</span></span>' +
-      '<span class="sg-step-v" id="sg-status-profil"></span><span class="sg-step-c" aria-hidden="true"></span></button></h3>' +
-      '<div class="sg-panel" id="sg-panel-profil" role="region" aria-labelledby="sg-btn-profil"><div class="sg-panel-in">' +
-      '<p class="sg-q">Vous êtes plutôt…</p><p class="sg-aide">Choisissez tout ce qui vous ressemble.</p>' +
-      '<ul class="sg-opts sg-opts-profil" id="sg-opts-profil"></ul>' +
-      '<div class="sg-step-actions"><button type="button" class="sg-next" data-skip="profil">Continuer</button></div>' +
-      '</div></div></li>';
+      '<div class="sg-group-head"><span class="sg-group-t" id="sg-t-profil">Vous êtes plutôt…</span>' +
+      '<span class="sg-group-n">facultatif</span></div>' +
+      '<ul class="sg-pfs" id="sg-opts-profil" role="group" aria-labelledby="sg-t-profil"></ul>' +
+      '<p class="sg-hint">Le profil ne coche aucune case : il départage deux téléphones à égalité.</p></li>';
   }
   function renderProfil() {
     document.getElementById('sg-opts-profil').innerHTML = PROFIL_IDS.map(function (id) {
       var p = PROFILS[id], on = profils.indexOf(id) >= 0;
-      return '<li><button type="button" class="sg-opt sg-pf sg-pf-' + id + (on ? ' is-on' : '') + '" data-profil="' + id + '" aria-pressed="' + on + '">' +
-        '<span class="sg-vis" aria-hidden="true"><svg viewBox="0 0 24 24">' + p.ico + '</svg></span>' +
-        '<span class="sg-opt-top"><span class="sg-opt-label">' + esc(p.nom) + '<span class="sg-opt-detail">' + esc(p.detail) + '</span></span>' +
-        '</span></button></li>';
+      return '<li><button type="button" class="sg-pf sg-pf-' + id + (on ? ' is-on' : '') + '" data-profil="' + id + '" aria-pressed="' + on + '">' +
+        '<span class="sg-pf-ico" aria-hidden="true"><svg viewBox="0 0 24 24">' + p.ico + '</svg></span>' +
+        '<span class="sg-pf-txt"><b>' + esc(p.nom) + '</b><small>' + esc(p.detail) + '</small></span></button></li>';
     }).join('');
-    var li = document.getElementById('sg-step-profil');
-    li.classList.toggle('is-done', profils.length > 0);
-    document.getElementById('sg-status-profil').textContent = profils.length ? profils.map(function (id) { return PROFILS[id].nom; }).join(', ') : 'à choisir';
-    li.querySelector('[data-skip]').textContent = profils.length ? 'Continuer' : 'Passer';
+  }
+  function groupHtml(s) {
+    var subs = guide.steps.filter(function (f) { return f.parent === s.id; });
+    return '<li class="sg-step' + (s.parent ? ' sg-sub' : '') + '" id="sg-step-' + s.id + '">' +
+      '<button type="button" class="sg-step-btn" id="sg-btn-' + s.id + '" aria-expanded="false" aria-controls="sg-panel-' + s.id + '">' +
+      '<span class="sg-ico">' + icon(s.parent || s.id) + '</span>' +
+      '<span class="sg-step-tt"><span class="sg-step-t">' + esc(s.titre) + '</span><span class="sg-step-v" id="sg-status-' + s.id + '"></span></span>' +
+      '<span class="sg-step-c" aria-hidden="true"></span></button>' +
+      '<div class="sg-panel" id="sg-panel-' + s.id + '" role="group" aria-labelledby="sg-btn-' + s.id + '" hidden>' +
+      '<p class="sg-q">' + esc(s.question) + (s.single ? '' : ' <span class="sg-q-n">Plusieurs réponses possibles</span>') + '</p>' +
+      '<ul class="sg-opts sg-opts-' + s.id + '" id="sg-opts-' + s.id + '"></ul>' +
+      '<p class="sg-explain" id="sg-explain-' + s.id + '" aria-live="polite"></p>' +
+      '<p class="sg-aide">' + esc(s.aide) + '</p>' +
+      (subs.length ? '<button type="button" class="sg-link-btn" data-refine="' + s.id + '" aria-expanded="false">Affiner ' + (s.id === 'ecran' ? 'la fluidité' : 'la photo') + '</button>' +
+        '<ol class="sg-subs" id="sg-subs-' + s.id + '" hidden>' + subs.map(groupHtml).join('') + '</ol>' : '') +
+      '</div></li>';
   }
   function buildSteps() {
-    document.getElementById('sg-steps').style.setProperty('--n', guide.steps.length);
-    document.getElementById('sg-steps').innerHTML = profilStep() + guide.steps.map(function (s) {
-      return '<li class="sg-step' + (s.parent ? ' sg-refined-step' : '') + '" id="sg-step-' + s.id + '">' +
-        '<h3 class="sg-step-h"><button type="button" class="sg-step-btn" id="sg-btn-' + s.id + '" aria-expanded="false" aria-controls="sg-panel-' + s.id + '">' +
-        '<span class="sg-ico">' + icon(s.parent || s.id) + '</span>' +
-        '<span class="sg-step-tt"><span class="sg-step-t">' + esc(s.titre) + '</span></span>' +
-        '<span class="sg-step-v" id="sg-status-' + s.id + '"></span><span class="sg-step-c" aria-hidden="true"></span></button></h3>' +
-        '<div class="sg-panel" id="sg-panel-' + s.id + '" role="region" aria-labelledby="sg-btn-' + s.id + '"><div class="sg-panel-in">' +
-        '<p class="sg-q">' + esc(s.question) + '</p><p class="sg-aide">' + esc(s.aide) + '</p>' +
-        (s.id === 'ecran' ? '<label class="sg-contrast-control">Rétroéclairage LCD dans la simulation <input type="range" min="0" max="100" value="55" data-contrast></label>' : '') +
-        '<p class="sg-warn" id="sg-warn-' + s.id + '" hidden></p>' +
-        '<ul class="sg-opts sg-opts-' + s.id + '" id="sg-opts-' + s.id + '"></ul>' +
-        '<div class="sg-step-actions">' +
-        (s.id === 'fluidite' && !reduceMotion && Element.prototype.getAnimations
-          ? '<button type="button" class="sg-link-btn" data-replay-fluidite>Rejouer la comparaison</button>' : '') +
-        (s.id === 'ecran' || s.id === 'photo' ? '<button type="button" class="sg-link-btn" data-refine="' + s.id +
-          '" aria-expanded="false" aria-controls="' + guide.steps.filter(function (f) { return f.parent === s.id; }).map(function (f) { return 'sg-step-' + f.id; }).join(' ') + '">Affiner ' + (s.id === 'ecran' ? 'la fluidité' : 'la photo') + '</button>' : '') +
-        '<button type="button" class="sg-link-btn" data-skip="' + s.id + '">Passer cette étape</button>' +
-        '<button type="button" class="sg-link-btn" data-clear="' + s.id + '" hidden>Retirer mon choix</button></div>' +
-        '</div></div></li>';
-    }).join('');
+    document.getElementById('sg-steps').innerHTML = profilBlock() +
+      guide.steps.filter(function (s) { return !s.ranking && !s.parent; }).map(groupHtml).join('');
   }
-
-
-  function optionLabel(s, opt) {
+  function optionLabel(opt, step) {
+    if (step === 'prix') return '<span class="sg-opt-label">' + esc(opt.label.replace(/^Jusqu’à /, '')) + '</span>';
     var m = /^(.*?) \((.*)\)$/.exec(opt.label);
-    return '<span class="sg-opt-label">' + esc(m ? m[1] : opt.label) + (m ? '<span class="sg-opt-detail">' + esc(m[2]) + '</span>' : '') + '</span>';
+    return '<span class="sg-opt-label">' + esc(m ? m[1] : opt.label) + (m ? ' <span class="sg-opt-detail">' + esc(m[2]) + '</span>' : '') + '</span>';
   }
-
-
   function renderSteps() {
-    renderStepVisibility();
     guide.steps.forEach(function (s) {
+      if (s.ranking) return;
       var li = document.getElementById('sg-step-' + s.id);
-      var choice = guide.sel[s.id], o = guide.chosen(s.id);
-      var broken = !!o && !guide.availability(s.id, o.id).available;
-      li.hidden = s.id === 'priorite' || (!!s.parent && !refinements[s.parent] && !choice);
-      var refine = li.querySelector('[data-refine]');
-      if (refine) refine.setAttribute('aria-expanded', String(!!refinements[s.id]));
-      li.classList.toggle('is-done', !!o);
-      li.classList.toggle('is-broken', broken);
-      document.getElementById('sg-status-' + s.id).textContent = !choice ? 'à choisir'
-        : choice === L.SKIP ? 'passée' : (broken ? 'À revoir : ' : '') + o.label.replace(/ \(.*\)$/, '');
-
+      if (!li) return;
+      var on = guide.chosenList(s.id);
+      li.classList.toggle('is-done', on.length > 0);
+      var open = !!openSteps[s.id];
+      li.classList.toggle('is-open', open);
+      document.getElementById('sg-btn-' + s.id).setAttribute('aria-expanded', String(open));
+      document.getElementById('sg-panel-' + s.id).hidden = !open;
+      document.getElementById('sg-status-' + s.id).textContent = on.length
+        ? on.map(function (o) { return o.label.replace(/ \(.*\)$/, ''); }).join(' · ') : 'Peu importe';
       document.getElementById('sg-opts-' + s.id).innerHTML = s.options.map(function (opt) {
-        var a = guide.availability(s.id, opt.id);
-        var sel = choice === opt.id;
-        var adjustments = !a.available && !sel ? guide.adjustments(s.id, opt.id) : null;
-        var canChange = adjustments !== null && adjustments.length > 0;
-        var blocked = !a.available && !sel && !canChange;
-        var whyId = 'sg-why-' + s.id + '-' + opt.id;
-        var tail = sel ? '' : (a.available && !s.ranking) ? '<span class="sg-count">' + a.ok + ' modèle' + (a.ok > 1 ? 's' : '') + '</span>' : '';
-        var trade = opt.adv ? '<span class="sg-trade"><span class="sg-adv"><b>Avantage</b> ' + esc(opt.adv) + '</span><span class="sg-comp"><b>Compromis</b> ' + esc(opt.comp) + '</span></span>' : '';
-        return '<li><button type="button" class="sg-opt' + (sel ? ' is-on' : '') + (sel && !a.available ? ' is-broken' : '') + '" data-step="' + s.id + '" data-opt="' + opt.id + '" aria-pressed="' + sel + '"' +
-          (blocked ? ' disabled' : '') + (!a.available ? ' aria-describedby="' + whyId + '"' : '') + '>' +
-          optVisual(s.id, opt) + '<span class="sg-opt-top">' + optionLabel(s, opt) + tail + '</span>' + trade +
-          (!a.available ? '<span class="sg-why" id="' + whyId + '">' +
-            (canChange ? '<b>Ce choix retirera</b> ' + esc(adjustments.map(function (step) {
-              return '« ' + guide.chosen(step.id).label + ' »';
-            }).join(', ')) + '.' : '<b>Indisponible.</b> ' +
-              esc(blocked && a.reason !== 'inconnu' ? 'Aucun modèle documenté pour ce choix.' : reasonText(a))) + '</span>' : '') +
-          '</button></li>';
+        var a = guide.availability(s.id, opt.id), sel = guide.isOn(s.id, opt.id);
+        return '<li><button type="button" class="sg-opt' + (sel ? ' is-on' : '') + (s.single ? ' is-single' : '') + '" data-step="' + s.id + '" data-opt="' + opt.id + '" aria-pressed="' + sel + '">' +
+          '<span class="sg-box" aria-hidden="true"></span>' + optionLabel(opt, s.id) +
+          '<span class="sg-count">' + a.ok + '</span></button></li>';
       }).join('');
-
-      var warn = document.getElementById('sg-warn-' + s.id);
-      warn.hidden = !broken;
-      if (broken) warn.textContent = '« ' + o.label + ' » ne correspond plus. ' + reasonText(guide.availability(s.id, o.id)) + ' Retirez ce choix ou un autre critère.';
-      li.querySelector('[data-clear]').hidden = !choice;
-      var skip = li.querySelector('[data-skip]');
-      skip.hidden = !!s.ranking;
-      skip.textContent = choice ? 'Continuer' : 'Passer cette étape';
+      var ex = document.getElementById('sg-explain-' + s.id), last = lastTouched[s.id] && guide.option(s.id, lastTouched[s.id]);
+      ex.innerHTML = last && last.adv ? '<b>' + esc(last.label.replace(/ \(.*\)$/, '')) + '</b> · ' + esc(last.adv) + (last.comp ? ' <span>Compromis : ' + esc(last.comp) + '</span>' : '') : '';
+      ex.hidden = !ex.innerHTML;
+      var refine = li.querySelector(':scope > .sg-panel > [data-refine]');
+      if (refine) {
+        var shown = !!refinements[s.id] || guide.steps.some(function (f) { return f.parent === s.id && guide.chosenList(f.id).length; });
+        refine.setAttribute('aria-expanded', String(shown));
+        document.getElementById('sg-subs-' + s.id).hidden = !shown;
+      }
     });
   }
-
 
   function specRows(p) {
     var rows = [['Puce et écran', p.puce_ecran], ['Batterie et charge', p.batterie_charge], ['Photo arrière', p.photo_arriere]];
@@ -269,14 +212,10 @@
         (r[2] ? ' ' + lien(r[2], 'Source') : '') + '</dd></div>';
     }).join('') + '</dl>';
   }
-  /* Pastilles tirées de la fiche : la valeur, sa traduction (au survol ou au focus ; toujours visible au toucher),
-     la couleur du profil quand la caractéristique compte pour lui et qu’elle est bonne, et une coche si elle répond à un choix. */
-
-  /* ---------- Carte de recommandation ---------- */
-  /* Caractéristiques d’un modèle : valeur, traduction, « bonne » ou non, et si elle répond à un choix actif. */
+  /* Caractéristiques d’un modèle : valeur, traduction, « bonne » ou non, et si elle répond à un critère coché. */
   function chipData(p) {
     var chips = [], s = p.specs || {}, n = F.niveau(p);
-    var m = function (step) { var o = guide && guide.chosen(step); return !!o && o.test(p) === true; };
+    var m = function (step) { return !!guide && guide.chosenList(step).length > 0 && guide.matchStep(step, p) === true; };
     var add = function (kind, v, plain, good, match) { chips.push({ kind: kind, v: v, plain: plain, good: !!good, match: match }); };
     if (s.pouces) add('taille', pouces(s.pouces), plainSize(s.pouces), s.pouces <= 6.7, m('taille'));
     if (s.ecran || s.hz) add('ecran', [s.ltpo ? 'OLED LTPO' : s.ecran === 'oled' ? 'OLED' : s.ecran === 'lcd' ? 'LCD' : '', s.hz ? s.hz + ' Hz' : ''].filter(Boolean).join(' '),
@@ -305,28 +244,6 @@
         '<span class="sg-chip-t">' + esc(x.plain) + (pf ? ' · utile au profil ' + esc(PROFILS[pf].nom) : '') + '</span></li>';
     }).join('') + '</ul>';
   }
-  /* Compatibilité du modèle proposé en premier avec les réponses :
-     chaque critère choisi vaut 1 s’il est respecté d’après la fiche, 0,5 si la donnée manque ;
-     chaque profil pèse comme deux critères, au prorata de ses caractéristiques utiles qui sont bonnes. */
-  function compat(p) {
-    var pts = 0, max = 0;
-    guide.filterSteps().forEach(function (st) {
-      var o = guide.chosen(st.id);
-      if (!o) return;
-      var r = o.test(p);
-      max += 1; pts += r === true ? 1 : r === null ? 0.5 : 0;
-    });
-    var chips = chipData(p);
-    profils.forEach(function (id) {
-      var kinds = Object.keys(PROFILS[id].kinds), ok = 0;
-      kinds.forEach(function (k) {
-        var c = chips.filter(function (x) { return x.kind === k; })[0];
-        ok += !c ? 0.5 : c.good ? 1 : 0;
-      });
-      max += 2; pts += 2 * ok / kinds.length;
-    });
-    return max ? Math.round(100 * pts / max) : null;
-  }
   function rangTxt(r) { return r === 1 ? '1er' : r + 'e'; }
   /* Ce que les tests publiés disent du modèle, traduit : la position dans un test compte, pas la valeur d’un test à l’autre. */
   function preuvesDe(p) {
@@ -345,26 +262,35 @@
     if (e.observations) out.push({ txt: 'Des testeurs l’ont eu en main', detail: e.observations + ' avis dans sa fiche' });
     return out;
   }
-  var PRIO_TXT = {
-    equilibre: 'Classement équilibré : puce, batterie, charge, téléobjectif et rang aux tests.',
-    autonomie: 'Classé d’abord par capacité de batterie, puis par rang aux tests d’autonomie.',
-    puissance: 'Classé d’abord par note de puce, puis par fluidité d’écran et nombre de mesures.',
-    photo: 'Classé d’abord par téléobjectif et stabilisation annoncés, puis par note de puce.'
-  };
+
+  /* ---------- Résultats ---------- */
   var RESTART_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>';
-  var lastReco = null, lastPct = null;
-  function selectionLinks() {
-    var links = [];
-    function add(id, title, value) {
-      links.push('<button type="button" data-edit="' + id + '" aria-controls="sg-panel-' + id + '">' +
-        '<span>' + esc(title) + '</span><strong>' + esc(value) + '</strong></button>');
-    }
-    if (profils.length) add('profil', 'Mon profil', profils.map(function (id) { return PROFILS[id].nom; }).join(', '));
-    guide.filterSteps().forEach(function (step) {
-      var choice = guide.chosen(step.id);
-      if (choice) add(step.id, step.titre, choice.label);
-    });
-    return links.length ? '<div class="sg-selection">' + links.join('') + '</div>' : '';
+  var lastReco = null;
+  var TIE_TXT = {
+    equilibre: 'grâce à l’ensemble puce, batterie, charge et photo, puis à ses résultats de tests',
+    autonomie: 'grâce à sa batterie et à son rang aux tests d’autonomie (profil)',
+    puissance: 'grâce à la note de sa puce (profil)',
+    photo: 'grâce à son téléobjectif et à sa stabilisation (profil)'
+  };
+  function priceHtml(p) {
+    var v = guide.price(p);
+    if (v === null) return '<span class="sg-rc-price is-nd">Prix neuf non vérifié</span>';
+    return '<span class="sg-rc-price">' + fmt(Math.round(v)) + ' €</span>' +
+      (guide.overBudget(p) ? '<span class="sg-rc-over">Au-dessus de votre budget</span>' : '');
+  }
+  /* Une ligne par critère coché : ✓ respecté, ✗ non respecté, ? donnée absente de la fiche. */
+  function fitList(f) {
+    return '<ul class="sg-fit">' + f.rows.map(function (r) {
+      var k = r.match === true ? 'ok' : r.match === null ? 'nd' : 'ko';
+      var mark = { ok: '✓', ko: '✗', nd: '?' }[k];
+      var what = guide.chosenList(r.step.id).map(function (o) { return o.label.replace(/ \(.*\)$/, ''); }).join(' ou ');
+      return '<li class="is-' + k + '"><span class="sg-fit-m" aria-hidden="true">' + mark + '</span><span class="visually-hidden">' +
+        ({ ok: 'Respecté', ko: 'Non respecté', nd: 'Non renseigné' })[k] + ' : </span>' + esc(r.step.titre) + ' <small>' + esc(what) + '</small></li>';
+    }).join('') + '</ul>';
+  }
+  function scoreTxt(f) {
+    var pts = String(f.points).replace('.', ',');
+    return f.total ? pts + ' critère' + (f.points > 1 ? 's' : '') + ' sur ' + f.total : '';
   }
   function renderResult() {
     var box = document.getElementById('sg-result');
@@ -373,57 +299,54 @@
       box.innerHTML = '<div class="sg-res-body"><h2 class="sg-res-title" id="sg-result-title">Données indisponibles</h2><p class="sg-res-empty">Les fiches n’ont pas pu être chargées. Rechargez la page ou utilisez l’Analyseur.</p></div>';
       updateCompat(null); return;
     }
-    if (!touched()) { box.hidden = true; box.innerHTML = ''; updateCompat(null); return; }
     box.hidden = false;
-    var recos = guide.recommend(3), blocking = guide.blocking();
-    var restartBtn = '<button type="button" class="sg-restart sg-restart-in" data-reset>' + RESTART_ICO + 'Recommencer le quiz</button>';
-    if (!recos.length) {
-      var names = blocking.map(function (b) { return '« ' + b.option.label + ' »'; });
-      box.innerHTML = '<div class="sg-res-body"><h2 class="sg-res-title" id="sg-result-title">Aucun modèle ne correspond</h2>' +
-        '<p class="sg-res-empty">' + (names.length ? 'En cause : ' + esc(names.join(', ')) + '. ' : '') + 'Retirez un critère : vos autres réponses sont gardées.</p>' + restartBtn + '</div>';
-      updateCompat(null, true); return;
+    if (!guide.criteria().length) {
+      box.innerHTML = '<div class="sg-res-wait"><p class="sg-res-sub" id="sg-result-title">Vos résultats</p>' +
+        '<p>Cochez au moins une case : les cinq téléphones les plus proches de votre demande s’affichent ici.</p></div>';
+      updateCompat(null); return;
     }
-    var p = recos[0], total = guide.results().length, prio = guide.chosen('priorite') ? guide.chosen('priorite').id : 'equilibre';
-    var pct = compat(p), proofs = preuvesDe(p);
-    box.innerHTML = '<div class="sg-res-top"><span class="sg-res-badge">Pour vous' + (profils.length ? ' · ' + esc(profils.map(function (id) { return PROFILS[id].nom; }).join(', ')) : '') + '</span>' +
-      (pct !== null ? '<span class="sg-res-count">' + pct + ' % compatible</span>' : '') + '</div>' +
-      '<div class="sg-res-body">' +
-      '<h2 class="sg-res-title" id="sg-result-title">' + esc(nameOf(p)) + '</h2>' +
-      (p.specs.prix_eur != null && p.france && p.france.offre ? '<p class="sg-res-price"><span>Offre neuve</span> <b>' + fmt(p.specs.prix_eur) + ' €</b></p>' : '') +
-      '<p class="sg-res-var">' + esc(plainChip(F.niveau(p))) + ', ' + esc(plainScreen(p.specs || {}).charAt(0).toLowerCase() + plainScreen(p.specs || {}).slice(1)) + '</p>' +
-      '<div class="sg-reasons"><h3 class="sg-res-sub">Pourquoi ce résultat ?</h3>' +
-      '<p class="sg-res-why">' + esc(PRIO_TXT[prio]) + ' ' + total + ' modèle' + (total > 1 ? 's' : '') + ' respecte' + (total > 1 ? 'nt' : '') + ' vos choix.</p>' +
-      selectionLinks() + '</div>' +
-      '<div class="sg-res-proof"><p class="sg-res-sub">Ce que disent les tests</p>' + (proofs.length
-        ? '<ul>' + proofs.map(function (x) { return '<li><b>' + esc(x.txt) + '.</b> <small>' + esc(cap1(x.detail)) + '</small></li>'; }).join('') + '</ul>'
-        : '<p class="sg-fine">Pas encore testé dans nos sources : la recommandation repose sur sa fiche.</p>') + '</div>' +
-      '<details class="sg-res-more"><summary>Voir sa fiche</summary>' + specChips(p) + specRows(p) + '</details>' +
-      (recos.length > 1 ? '<div class="sg-res-also"><p class="sg-res-sub">Aussi compatibles</p><ol class="sg-also">' + recos.slice(1).map(function (q) {
-        var e = guide.measured(q.id), c = compat(q);
-        return '<li><span>' + esc(nameOf(q)) + '</span><b>' + (c !== null ? c + ' %' : '') + '</b><small>' + esc(plainChip(F.niveau(q))) + (q.specs.mah ? ' · ' + batteryLevel(q.specs.mah).txt.toLowerCase() : '') +
-          (q.specs.prix_eur ? ' · ' + fmt(Math.round(q.specs.prix_eur)) + ' €' : '') + (e ? ' · testé' : '') + '</small></li>';
-      }).join('') + '</ol></div>' : '') +
-      (p.specs.prix_eur !== null && p.specs.prix_eur !== undefined && p.france && p.france.offre ? '<p class="sg-fine">Offre relevée le 20 novembre 2026 · ' + esc(p.france.offre.texte) + ' ' + lien(p.france.offre.sources[0], 'Voir l’offre') + '</p>' : '<p class="sg-fine">Prix neuf France non vérifié.</p>') +
-      '<p class="sg-fine sg-compat-how">Compatibilité : part de vos réponses que ce modèle respecte d’après sa fiche (une donnée absente compte pour moitié), et caractéristiques utiles à votre profil.</p>' +
-      restartBtn + '</div>';
-    lastPct = pct;
-    updateCompat(p);
+    var recos = guide.recommend(5), best = recos[0], fb = guide.fit(best), all = guide.results().length;
+    var tie = recos.slice(1).some(function (q) { return guide.fit(q).points === fb.points; });
+    var prio = guide.chosen('priorite') ? guide.chosen('priorite').id : 'equilibre';
+    var proofs = preuvesDe(best);
+    var who = profils.length ? ' · ' + profils.map(function (id) { return PROFILS[id].nom; }).join(', ') : '';
+    box.innerHTML =
+      '<p class="sg-res-sub" id="sg-result-title">Vos résultats' + esc(who) + '</p>' +
+      '<p class="sg-res-why">' + (all ? all + ' modèle' + (all > 1 ? 's cochent' : ' coche') + ' toutes vos cases.' : 'Aucun modèle ne coche toutes vos cases : voici les plus proches.') + '</p>' +
+      '<article class="sg-rc is-best" aria-labelledby="sg-rc-best"><p class="sg-rc-k">Meilleur choix</p>' +
+      '<h3 class="sg-rc-name" id="sg-rc-best">' + esc(nameOf(best)) + '</h3>' +
+      '<p class="sg-rc-meta">' + priceHtml(best) + '<span class="sg-rc-score">' + scoreTxt(fb) + '</span></p>' +
+      fitList(fb) +
+      (tie ? '<p class="sg-rc-tie">À égalité de cases avec d’autres modèles : il passe devant ' + esc(TIE_TXT[prio]) + '.</p>' : '') +
+      (proofs.length ? '<div class="sg-res-proof"><p class="sg-res-sub">Ce que disent les tests</p><ul>' + proofs.map(function (x) { return '<li><b>' + esc(x.txt) + '.</b> <small>' + esc(cap1(x.detail)) + '</small></li>'; }).join('') + '</ul></div>'
+        : '<p class="sg-fine">Pas encore testé dans nos sources : le résultat repose sur sa fiche.</p>') +
+      '<details class="sg-res-more"><summary>Voir sa fiche</summary>' + specChips(best) + specRows(best) +
+      (best.france && best.france.offre ? '<p class="sg-fine">Offre relevée le 20 novembre 2026 · ' + esc(best.france.offre.texte) + ' ' + lien(best.france.offre.sources[0], 'Voir l’offre') + '</p>' : '') +
+      '</details></article>' +
+      (recos.length > 1 ? '<p class="sg-res-sub sg-res-others">Autres options, du moins cher au plus cher</p><ol class="sg-rc-list">' + recos.slice(1).map(function (q) {
+        var f = guide.fit(q);
+        return '<li><article class="sg-rc"><h3 class="sg-rc-name">' + esc(nameOf(q)) + '</h3>' +
+          '<p class="sg-rc-meta">' + priceHtml(q) + '<span class="sg-rc-score">' + scoreTxt(f) + '</span></p>' + fitList(f) + '</article></li>';
+      }).join('') + '</ol>' : '') +
+      '<p class="sg-fine sg-compat-how">Le premier coche le plus de cases, quel que soit son prix. À égalité, votre profil puis les tests publiés départagent. Une donnée absente de la fiche compte pour moitié.</p>' +
+      '<button type="button" class="sg-restart sg-restart-in" data-reset>' + RESTART_ICO + 'Tout décocher</button>';
+    updateCompat(best, fb);
   }
 
-  /* Bande de compatibilité, en bas de l’écran, dès la première réponse. */
-  var compatCardVisible = false, quizVisible = true;
-  function updateCompat(p, none) {
-    lastReco = p;
+  /* Barre de résultats en bas de l’écran (mobile surtout) : visible pendant que l’on coche, masquée quand les résultats sont à l’écran. */
+  var compatCardVisible = false, quizVisible = true, lastFit = null;
+  function updateCompat(p, f) {
+    if (arguments.length) { lastReco = p; lastFit = f || null; }
     var band = document.getElementById('sg-compat');
     if (!band) return;
     var inQuiz = !document.getElementById('sg-zone-criteres').hidden;
-    if (!guide || !touched() || !inQuiz || !quizVisible || compatCardVisible || (!p && !none)) { band.hidden = true; return; }
+    if (!guide || !lastReco || !inQuiz || !quizVisible || compatCardVisible) { band.hidden = true; return; }
     band.hidden = false;
-    var pct = p ? lastPct : 0;
-    document.getElementById('sg-compat-pct').textContent = p && pct !== null ? pct + ' %' : '0 %';
-    document.getElementById('sg-compat-txt').textContent = p ? nameOf(p) : 'Aucun modèle ne correspond';
-    document.getElementById('sg-compat-fill').style.transform = 'scaleX(' + ((p && pct !== null ? pct : 0) / 100) + ')';
-    band.setAttribute('data-level', pct >= 80 ? 'haut' : pct >= 50 ? 'moyen' : 'bas');
+    var ratio = lastFit && lastFit.total ? lastFit.points / lastFit.total : 0;
+    document.getElementById('sg-compat-pct').textContent = lastFit ? scoreTxt(lastFit).replace(/ critères? sur /, '/') : '';
+    document.getElementById('sg-compat-txt').textContent = 'Meilleur choix : ' + nameOf(lastReco);
+    document.getElementById('sg-compat-fill').style.transform = 'scaleX(' + ratio + ')';
+    band.setAttribute('data-level', ratio >= 0.8 ? 'haut' : ratio >= 0.5 ? 'moyen' : 'bas');
   }
   function setupCompat() {
     var box = document.getElementById('sg-result');
@@ -433,56 +356,37 @@
       if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
     });
     if (!('IntersectionObserver' in window)) return;
-    // Une fiche dépliée peut dépasser quatre écrans. Ne pas conditionner la
-    // disparition du raccourci à la proportion visible de toute la fiche.
     var steps = document.getElementById('sg-steps');
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.target === box) compatCardVisible = entry.isIntersecting;
         if (entry.target === steps) quizVisible = entry.isIntersecting;
       });
-      updateCompat(lastReco);
+      updateCompat();
     }, { rootMargin: '-100px 0px -80px' });
     observer.observe(steps);
     observer.observe(box);
   }
 
   function renderProgress() {
-    var steps = document.querySelectorAll('#sg-steps > .sg-step:not([hidden])');
-    var done = document.querySelectorAll('#sg-steps > .sg-step.is-done:not([hidden])').length;
+    var n = guide.criteria().length, total = guide.filterSteps().filter(function (s) { return !s.parent; }).length;
     var progress = document.getElementById('sg-progress');
-    progress.parentElement.style.setProperty('--answered', done / steps.length);
-    progress.innerHTML = done
-      ? '<b>' + done + '</b> réponse' + (done > 1 ? 's' : '') + ' sur ' + steps.length + ' critères'
-      : steps.length + ' critères, tous facultatifs';
+    progress.parentElement.style.setProperty('--answered', Math.min(1, n / total));
+    progress.innerHTML = n ? '<b>' + n + '</b> case' + (n > 1 ? 's' : '') + ' cochée' + (n > 1 ? 's' : '') + ' · résultats mis à jour'
+      : 'Aucune case cochée';
   }
   function render() {
     renderProfil(); renderSteps(); renderResult(); renderProgress();
     document.getElementById('sg-reset').hidden = !touched();
   }
-  function stepOrder() {
-    return ['profil'].concat(guide.steps.filter(function (s) { return s.id !== 'priorite' && (!s.parent || refinements[s.parent]); }).map(function (s) { return s.id; }));
-  }
-  function nextStep(after) {
-    var ids = stepOrder();
-    for (var k = ids.indexOf(after) + 1; k < ids.length; k++) if (!guide.sel[ids[k]]) return ids[k];
-    return null;
-  }
-  function focusStep(id) {
-    var el = id ? document.getElementById('sg-btn-' + id) : document.getElementById('sg-result-title');
-    if (!el) return;
-    if (!id) el.setAttribute('tabindex', '-1');
-    el.focus({ preventScroll: true });
-    var r = el.getBoundingClientRect();
-    if (r.top < 120 || r.bottom > window.innerHeight - 90) el.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
-  }
+  /* Ouvre un critère sans fermer les autres, ni faire défiler la page. */
   function onStepsClick(e) {
     var t = e.target.closest('button');
     if (!t || t.disabled) return;
     if (t.classList.contains('sg-step-btn')) {
       var id = t.id.replace('sg-btn-', '');
-      openStep = openStep === id ? null : id;
-      renderStepVisibility(); return;
+      openSteps[id] = !openSteps[id];
+      renderSteps(); return;
     }
     if (t.dataset.profil) {
       var pid = t.dataset.profil, at = profils.indexOf(pid);
@@ -492,48 +396,18 @@
       if (again) again.focus({ preventScroll: true });
       return;
     }
-    if (t.hasAttribute('data-replay-fluidite')) {
-      document.getElementById('sg-opts-fluidite').getAnimations({ subtree: true }).forEach(function (animation) {
-        animation.currentTime = 0;
-        animation.play();
-      });
-      return;
-    }
     if (t.dataset.refine) {
-      var parent = t.dataset.refine;
-      refinements[parent] = true;
-      openStep = guide.steps.find(function (step) { return step.parent === parent; }).id;
-      render(); focusStep(openStep); return;
+      refinements[t.dataset.refine] = !refinements[t.dataset.refine];
+      renderSteps(); return;
     }
     if (t.dataset.opt) {
-      var step = t.dataset.step;
-      var wasChosen = !!guide.chosen(step);
-      if (!guide.applyOption(step, t.dataset.opt)) return;
-      openStep = wasChosen || step === 'ecran' || step === 'photo' ? step : nextStep(step);
+      var step = t.dataset.step, opt = t.dataset.opt;
+      if (!guide.toggle(step, opt)) return;
+      lastTouched[step] = guide.isOn(step, opt) ? opt : null;
       render();
-      if (openStep === step) {
-        document.getElementById('sg-opts-' + step).querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
-      } else focusStep(openStep);
-      return;
+      var b = document.querySelector('#sg-opts-' + step + ' [data-opt="' + opt + '"]');
+      if (b) b.focus({ preventScroll: true });
     }
-    if (t.dataset.skip) {
-      if (t.dataset.skip !== 'profil' && !guide.sel[t.dataset.skip]) guide.skip(t.dataset.skip);
-      openStep = nextStep(t.dataset.skip);
-      render(); focusStep(openStep); return;
-    }
-    if (t.dataset.clear) {
-      var sid = t.dataset.clear;
-      guide.clear(sid); openStep = sid;
-      render(); document.getElementById('sg-btn-' + sid).focus();
-    }
-  }
-  function renderStepVisibility() {
-    ['profil'].concat(guide.steps.map(function (s) { return s.id; })).forEach(function (id) {
-      var isOpen = openStep === id;
-      document.getElementById('sg-step-' + id).classList.toggle('is-open', isOpen);
-      document.getElementById('sg-btn-' + id).setAttribute('aria-expanded', String(isOpen));
-      document.getElementById('sg-panel-' + id).hidden = !isOpen;
-    });
   }
 
   /* ---------- Onglets ---------- */
@@ -557,7 +431,7 @@
     if (!keepHash && history.replaceState) history.replaceState(null, '', '#' + tab.dataset.hash);
     if (tab.id === 'sg-tab-analyseur') loadAnalyzer();
     if (onTabShown[tab.id]) onTabShown[tab.id]();
-    updateCompat(lastReco);
+    updateCompat();
   }
   function setupTabs() {
     tabs = Array.prototype.slice.call(document.querySelectorAll('.sg-tabs [role="tab"]'));
@@ -642,10 +516,9 @@
       });
     });
     if (start) start.addEventListener('click', function () {
-      openStep = 'profil';
       if (guide && !onTabShown['sg-tab-criteres'] && !catalogueError) render();
       goTab('sg-tab-criteres', 'sg-zone-criteres');
-      var b = document.getElementById('sg-btn-profil');
+      var b = document.querySelector('#sg-opts-profil button');
       if (b) b.focus({ preventScroll: true });
     });
   }
@@ -1038,9 +911,11 @@
   }
   function goStep(id) {
     goTab('sg-tab-criteres', 'sg-zone-criteres');
-    openStep = id;
+    var step = guide && guide.step(id);
+    if (step && step.parent) { refinements[step.parent] = true; openSteps[step.parent] = true; }
+    openSteps[id] = true;
     if (guide) render();
-    var b = document.getElementById('sg-btn-' + openStep);
+    var b = document.getElementById('sg-btn-' + id);
     if (b) { b.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); b.focus({ preventScroll: true }); }
   }
 
@@ -1629,28 +1504,19 @@
     setupCompat();
     var steps = document.getElementById('sg-steps');
     steps.addEventListener('click', onStepsClick);
-    steps.addEventListener('input', function (e) {
-      if (e.target.hasAttribute('data-contrast')) document.getElementById('sg-opts-ecran')
-        .style.setProperty('--sg-backlight', Number(e.target.value) / 100);
-    });
     function restartQuiz() {
       if (!guide) return;
       guide.reset();
-      refinements = {};
+      refinements = {}; lastTouched = {};
       profils = [];
       applyProfils();
-      openStep = 'profil';
-      var contrast = steps.querySelector('[data-contrast]');
-      if (contrast) { contrast.value = contrast.defaultValue; contrast.dispatchEvent(new Event('input', { bubbles: true })); }
       render();
-      var b = document.getElementById('sg-btn-profil');
-      if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); }
+      var b = document.querySelector('#sg-opts-profil button');
+      if (b) b.focus({ preventScroll: true });
     }
     document.getElementById('sg-reset').addEventListener('click', restartQuiz);
     document.getElementById('sg-result').addEventListener('click', function (e) {
       if (e.target.closest('[data-reset]')) restartQuiz();
-      var edit = e.target.closest('[data-edit]');
-      if (edit) goStep(edit.dataset.edit);
     });
     onFirstTab('sg-tab-presentation', function () { setupComprendre(); refreshProofs(); });
     var getJson = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
