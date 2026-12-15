@@ -185,15 +185,16 @@ function promises(p,profile){
   else if(ram>=16)out.ram='Garde beaucoup d’onglets et de logiciels ouverts sans ramer';
   else if(ram)out.ram='Suffit pour naviguer et écrire, avec peu de marge';
   if(s.w)out.w=s.w<=1.5?'Se glisse dans un sac sans peser ('+fmtNum(s.w)+' kg)':(s.w>=2.2?'Plutôt fait pour rester posé ('+fmtNum(s.w)+' kg)':'Transportable sans effort ('+fmtNum(s.w)+' kg)');
-  if(h)out.bat=h>=10?'Autonomie '+(s.bat.autonomie_source==='annoncee'?'annoncée':'mesurée')+' de '+h+' h : de quoi tenir la journée':'Autonomie '+(s.bat.autonomie_source==='annoncee'?'annoncée':'mesurée')+' de '+h+' h : prévoyez le chargeur';
-  out.gpu=s.g.dedie?'Carte graphique dédiée : prête pour le jeu et la 3D':'Carte graphique intégrée : parfaite au quotidien, limitée pour les jeux exigeants';
-  var order=profile==='gamer'?['gpu','ram','w']:profile==='createur'?['ram','gpu','bat']:['w','bat','ram'];
+  if(h && ['annoncee','mesuree'].includes(s.bat.autonomie_source))out.bat=h>=10?'Autonomie '+(s.bat.autonomie_source==='annoncee'?'annoncée':'mesurée')+' de '+h+' h : de quoi tenir la journée':'Autonomie '+(s.bat.autonomie_source==='annoncee'?'annoncée':'mesurée')+' de '+h+' h : prévoyez le chargeur';
+  if(typeof s.g.dedie==='boolean')out.gpu=s.g.dedie?'Carte graphique dédiée : prête pour le jeu et la 3D':'Carte graphique intégrée : parfaite au quotidien, limitée pour les jeux exigeants';
+  var need=answers.puissance || (profile==='gamer'?'jeu':profile==='createur'?'montage':null);
+  var order=need==='jeu'?['gpu','ram','w']:need==='montage'?['ram','gpu','bat']:['w','bat','ram'];
   return order.map(k=>out[k]).filter(Boolean);
 }
 function specChips(p,profile){
   var s=specOf(p), ch=[];
   var mem=s.perf.ram_go?s.perf.ram_go+' Go':null, sto=s.perf.stockage_go!=null?(s.perf.stockage_go>=1000?fmtNum(s.perf.stockage_go/1000)+' To':s.perf.stockage_go+' Go'):null;
-  var gpu=s.g.gpu?(s.g.dedie?'Dédiée':'Intégrée'):null;
+  var gpu=s.g.gpu && typeof s.g.dedie==='boolean'?(s.g.dedie?'Dédiée':'Intégrée'):null;
   var scr=s.e.diagonale_pouces?fmtNum(s.e.diagonale_pouces)+'″'+(s.e.frequence_max_hz?' · '+s.e.frequence_max_hz+' Hz':''):null;
   var poids=s.w?fmtNum(s.w)+' kg':null, aut=s.bat.autonomie_heures?s.bat.autonomie_heures+' h':null;
   if(profile==='gamer')ch=[['Carte graphique',gpu],['Mémoire',mem],['Écran',scr]];
@@ -203,7 +204,7 @@ function specChips(p,profile){
 }
 function whyLinks(p,all){
   var s=specOf(p), l=[];
-  if(s.perf.ram_go)l.push('<a class="hx-link pc-why-link" href="#critere-ram" data-why="ram">Pourquoi '+s.perf.ram_go+' Go et pas 8 ?</a>');
+  if(s.perf.ram_go>8)l.push('<a class="hx-link pc-why-link" href="#critere-ram" data-why="ram">Pourquoi '+s.perf.ram_go+' Go et pas 8 ?</a>');
   l.push('<a class="hx-link pc-why-link" href="#critere-gpu" data-why="gpu">À quoi sert la carte graphique ?</a>');
   if(all){if(s.w)l.push('<a class="hx-link pc-why-link" href="#critere-poids" data-why="poids">Pourquoi le poids compte ?</a>');l.push('<a class="hx-link pc-why-link" href="#critere-ecran" data-why="ecran">Quel écran choisir ?</a>');}
   return '<p class="pc-why-links">'+l.join('')+'</p>';
@@ -219,8 +220,9 @@ function recoCard(x,role,profile,mainPrice){
   var st=(p.points_forts||[]).slice(0,3).map(t=>'<li>'+t+'</li>').join(''), wk=(p.points_faibles||[]).slice(0,2).map(t=>'<li>'+t+'</li>').join('');
   var links=[];if(p.idealo_url)links.push('<a class="idealo-buy-link" href="'+p.idealo_url+'" target="_blank" rel="noopener" title="Acheter au meilleur prix : comparez les offres sur Idealo, puis commandez chez le marchand.">Acheter au meilleur prix · Idealo ↗</a>');if(p.marchand_url)links.push('<a href="'+p.marchand_url+'" target="_blank" rel="noopener">Voir la configuration chez le marchand</a>');if(p.fabricant_url)links.push('<a href="'+p.fabricant_url+'" target="_blank" rel="noopener">Fiche fabricant</a>');
   return '<article class="pc-reco-card pc-reco-'+role+'" data-id="'+(p.id||'')+'"><h4>'+productTitle(p)+'</h4><span class="pc-reco-tag">'+tag+'</span><p class="meta">'+metaLine(p)+'</p>'+delta+
-    (pr?'<ul class="pc-promise">'+pr+'</ul>':'')+'<ul class="pc-specs">'+specChips(p,profile)+'</ul>'+(role==='main'?whyLinks(p,false):'')+
-    '<details class="pc-more"><summary>Voir l’analyse détaillée</summary><div class="pc-more-in">'+(dl?'<dl class="pc-dl">'+dl+'</dl>':'')+(st?'<p><strong>Points forts</strong></p><ul>'+st+'</ul>':'')+(wk?'<p><strong>Limites</strong></p><ul>'+wk+'</ul>':'')+whyLinks(p,true)+(links.length?'<p class="pc-links">'+links.join(' · ')+'</p>':'')+(p.prix_note?'<p class="pc-note">'+p.prix_note+'</p>':'')+'</div></details></article>';
+    (pr?'<div class="pc-reasons"><strong>Pourquoi ce PC ?</strong><ul class="pc-promise">'+pr+'</ul></div>':'')+
+    (role==='main'&&wk?'<div class="pc-limits"><strong>Limites</strong><ul>'+wk+'</ul></div>':'')+'<ul class="pc-specs">'+specChips(p,profile)+'</ul>'+(role==='main'?whyLinks(p,false):'')+
+    '<details class="pc-more"><summary>Voir l’analyse détaillée</summary><div class="pc-more-in">'+(dl?'<dl class="pc-dl">'+dl+'</dl>':'')+(st?'<p><strong>Points forts</strong></p><ul>'+st+'</ul>':'')+(role!=='main'&&wk?'<p><strong>Limites</strong></p><ul>'+wk+'</ul>':'')+whyLinks(p,true)+(links.length?'<p class="pc-links">'+links.join(' · ')+'</p>':'')+(p.prix_note?'<p class="pc-note">'+p.prix_note+'</p>':'')+'</div></details></article>';
 }
 function updateAudit(){
   var res=document.getElementById('pc-audit-result'); if(!res)return;

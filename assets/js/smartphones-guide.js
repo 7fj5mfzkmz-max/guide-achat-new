@@ -353,6 +353,19 @@
   };
   var RESTART_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>';
   var lastReco = null, lastPct = null;
+  function selectionLinks() {
+    var links = [];
+    function add(id, title, value) {
+      links.push('<button type="button" data-edit="' + id + '" aria-controls="sg-panel-' + id + '">' +
+        '<span>' + esc(title) + '</span><strong>' + esc(value) + '</strong></button>');
+    }
+    if (profils.length) add('profil', 'Mon profil', profils.map(function (id) { return PROFILS[id].nom; }).join(', '));
+    guide.filterSteps().forEach(function (step) {
+      var choice = guide.chosen(step.id);
+      if (choice) add(step.id, step.titre, choice.label);
+    });
+    return links.length ? '<div class="sg-selection">' + links.join('') + '</div>' : '';
+  }
   function renderResult() {
     var box = document.getElementById('sg-result');
     if (catalogueError) {
@@ -376,13 +389,15 @@
       (pct !== null ? '<span class="sg-res-count">' + pct + ' % compatible</span>' : '') + '</div>' +
       '<div class="sg-res-body">' +
       '<h2 class="sg-res-title" id="sg-result-title">' + esc(nameOf(p)) + '</h2>' +
+      (p.specs.prix_eur != null && p.france && p.france.offre ? '<p class="sg-res-price"><span>Offre neuve</span> <b>' + fmt(p.specs.prix_eur) + ' €</b></p>' : '') +
       '<p class="sg-res-var">' + esc(plainChip(F.niveau(p))) + ', ' + esc(plainScreen(p.specs || {}).charAt(0).toLowerCase() + plainScreen(p.specs || {}).slice(1)) + '</p>' +
-      specChips(p) +
+      '<div class="sg-reasons"><h3 class="sg-res-sub">Pourquoi ce résultat ?</h3>' +
+      '<p class="sg-res-why">' + esc(PRIO_TXT[prio]) + ' ' + total + ' modèle' + (total > 1 ? 's' : '') + ' respecte' + (total > 1 ? 'nt' : '') + ' vos choix.</p>' +
+      selectionLinks() + '</div>' +
       '<div class="sg-res-proof"><p class="sg-res-sub">Ce que disent les tests</p>' + (proofs.length
         ? '<ul>' + proofs.map(function (x) { return '<li><b>' + esc(x.txt) + '.</b> <small>' + esc(cap1(x.detail)) + '</small></li>'; }).join('') + '</ul>'
         : '<p class="sg-fine">Pas encore testé dans nos sources : la recommandation repose sur sa fiche.</p>') + '</div>' +
-      '<p class="sg-res-why">' + esc(PRIO_TXT[prio]) + ' ' + total + ' modèle' + (total > 1 ? 's' : '') + ' respecte' + (total > 1 ? 'nt' : '') + ' vos choix.</p>' +
-      '<details class="sg-res-more"><summary>Voir sa fiche</summary>' + specRows(p) + '</details>' +
+      '<details class="sg-res-more"><summary>Voir sa fiche</summary>' + specChips(p) + specRows(p) + '</details>' +
       (recos.length > 1 ? '<div class="sg-res-also"><p class="sg-res-sub">Aussi compatibles</p><ol class="sg-also">' + recos.slice(1).map(function (q) {
         var e = guide.measured(q.id), c = compat(q);
         return '<li><span>' + esc(nameOf(q)) + '</span><b>' + (c !== null ? c + ' %' : '') + '</b><small>' + esc(plainChip(F.niveau(q))) + (q.specs.mah ? ' · ' + batteryLevel(q.specs.mah).txt.toLowerCase() : '') +
@@ -396,13 +411,13 @@
   }
 
   /* Bande de compatibilité, en bas de l’écran, dès la première réponse. */
-  var compatCardVisible = false;
+  var compatCardVisible = false, quizVisible = true;
   function updateCompat(p, none) {
     lastReco = p;
     var band = document.getElementById('sg-compat');
     if (!band) return;
     var inQuiz = !document.getElementById('sg-zone-criteres').hidden;
-    if (!guide || !touched() || !inQuiz || compatCardVisible || (!p && !none)) { band.hidden = true; return; }
+    if (!guide || !touched() || !inQuiz || !quizVisible || compatCardVisible || (!p && !none)) { band.hidden = true; return; }
     band.hidden = false;
     var pct = p ? lastPct : 0;
     document.getElementById('sg-compat-pct').textContent = p && pct !== null ? pct + ' %' : '0 %';
@@ -418,13 +433,26 @@
       if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
     });
     if (!('IntersectionObserver' in window)) return;
-    new IntersectionObserver(function (es) { compatCardVisible = es[0].isIntersecting && es[0].intersectionRatio > 0.25; updateCompat(lastReco); }, { threshold: [0, 0.25, 0.5] }).observe(box);
+    // Une fiche dépliée peut dépasser quatre écrans. Ne pas conditionner la
+    // disparition du raccourci à la proportion visible de toute la fiche.
+    var steps = document.getElementById('sg-steps');
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.target === box) compatCardVisible = entry.isIntersecting;
+        if (entry.target === steps) quizVisible = entry.isIntersecting;
+      });
+      updateCompat(lastReco);
+    }, { rootMargin: '-100px 0px -80px' });
+    observer.observe(steps);
+    observer.observe(box);
   }
 
   function renderProgress() {
     var steps = document.querySelectorAll('#sg-steps > .sg-step:not([hidden])');
     var done = document.querySelectorAll('#sg-steps > .sg-step.is-done:not([hidden])').length;
-    document.getElementById('sg-progress').innerHTML = done
+    var progress = document.getElementById('sg-progress');
+    progress.parentElement.style.setProperty('--answered', done / steps.length);
+    progress.innerHTML = done
       ? '<b>' + done + '</b> réponse' + (done > 1 ? 's' : '') + ' sur ' + steps.length + ' critères'
       : steps.length + ' critères, tous facultatifs';
   }
@@ -460,7 +488,7 @@
       var pid = t.dataset.profil, at = profils.indexOf(pid);
       if (at >= 0) profils.splice(at, 1); else profils.push(pid);
       applyProfils(); render();
-      var again = document.querySelector('[data-profil="' + pid + '"]');
+      var again = document.querySelector('button[data-profil="' + pid + '"]');
       if (again) again.focus({ preventScroll: true });
       return;
     }
@@ -1565,6 +1593,8 @@
     document.getElementById('sg-reset').addEventListener('click', restartQuiz);
     document.getElementById('sg-result').addEventListener('click', function (e) {
       if (e.target.closest('[data-reset]')) restartQuiz();
+      var edit = e.target.closest('[data-edit]');
+      if (edit) goStep(edit.dataset.edit);
     });
     setupComprendre();
     var getJson = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };

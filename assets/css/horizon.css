@@ -73,7 +73,21 @@ html.dark-theme body.site-redesign {
 .header-inner .brand-menu-toggle svg {display:none}
 .site-redesign .footer-inner {width:var(--frame)}
 .site-redesign .site-footer :is(a,p,button) {color:inherit}
-.site-redesign .site-footer .footer-note {color:var(--ink-soft)}
+/* Le rappel de l’analyseur suit les marges du guide, y compris au clavier et sur mobile. */
+.footer-cta-in {
+  width:var(--frame);margin:0 auto 36px;padding-bottom:32px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:18px 32px;flex-wrap:wrap
+}
+.footer-cta-t {margin:0;font:700 clamp(1.45rem,3vw,2rem)/1.2 var(--head);letter-spacing:-.03em}
+.footer-cta-s {margin:8px 0 0;max-width:52ch}
+.site-redesign .site-footer :is(.footer-note,.footer-cta-s) {color:var(--ink-soft)}
+.site-redesign .site-footer .footer-cta-btn {
+  display:inline-flex;align-items:center;gap:12px;padding:12px 20px;min-height:46px;
+  background:var(--button);color:white;font-weight:600;text-decoration:none;border-radius:14px
+}
+.site-redesign .site-footer .footer-cta-btn:hover {background:var(--pine)}
+.footer-cta-btn svg {width:20px;height:20px}
+.footer-mark {display:none}
 .site-redesign :is(.category-menu-panel,.search-panel-sheet,.drawer-search-field,.category-menu-item) {border-radius:20px;border-color:var(--line-soft)}
 @media(max-width:1050px){
   body.site-redesign {--frame:92vw;--header-h:68px}
@@ -157,7 +171,7 @@ html.dark-theme body.site-redesign {
 .sg .sg-lead {font:450 clamp(1.06rem,1.55vw,1.3rem)/1.55 var(--sans);max-width:43ch;color:var(--ink-soft)}
 .sg .sg-mois {border:0;border-radius:15px;box-shadow:var(--shadow);border:1px solid var(--line-soft);position:relative}
 .sg .sg-mois-k {border-radius:20px;text-transform:none;letter-spacing:0;font-size:.9rem;background:#f1f3f6;padding:5px 13px}
-.sg .sg-mois-go {color:#154fd6;text-decoration-color:#b1ccff}
+.sg .sg-mois-go {color:var(--action);text-decoration-color:currentColor}
 .sg .sg-une {border:0;background:var(--accent-soft);border-radius:16px;margin-bottom:24px;padding:20px 24px;align-items:center}
 .sg .sg-une-k {color:var(--action);text-transform:none;letter-spacing:0;font-size:1rem}
 .sg .sg-rubriques {border-block:1px solid var(--line-soft)}
@@ -165,7 +179,7 @@ html.dark-theme body.site-redesign {
 .sg .sg-tabs [role=tab] {min-height:44px;border:0;border-radius:15px;font-size:1.03rem;font-weight:650}
 .sg .sg-tabs [role=tab][aria-selected=true] {color:white;background:var(--button)}
 .sg :is(.sg-result,.sg-step-btn,.sg-opt,.sg-quiz-card,.sg-pf,.sg-fiche,.sg-test,.sg-quiz-panel,.sg-key,.sg-test-card,.sg-carte,.sg-restart) {border-color:var(--line);border-width:1px}
-.sg .sg-res-top {border-radius:0 0 var(--r) var(--r);background:var(--accent-soft);color:var(--ink)}
+.sg .sg-res-top {border-radius:var(--r) var(--r) 0 0;background:var(--accent-soft);color:var(--ink)}
 @media(max-width:800px){
  .pg .pg-hero :is(.pj-stage,.pg-shot) {max-width:480px;aspect-ratio:1.8;justify-self:center}
  .pg .pg-hero h1 {font-size:clamp(2.35rem,8vw,3.5rem)}

@@ -141,7 +141,14 @@ function parsePrices(texts) {
     // couche 1 : promesses ; couche 2 : specs simplifiées ; couche 3 : analyse dépliable
     if (!await page.locator('#pc-reco .pc-reco-main .pc-promise li').count()) throw new Error('phrases d’usage');
     if (await page.locator('#pc-reco .pc-reco-main .pc-specs li').count() !== 3) throw new Error('3 specs simplifiées');
-    const more = page.locator('#pc-reco .pc-reco-main .pc-more');
+    const card = page.locator('#pc-reco .pc-reco-main');
+    const cardId = await card.getAttribute('data-id');
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pc-portables.json'), 'utf8'));
+    const model = (data.produits || data).find(p => p.id === cardId);
+    if (!await card.locator('.pc-reasons').isVisible()) throw new Error('explication du choix masquée');
+    const limits = await card.locator('.pc-limits li').allTextContents();
+    if (JSON.stringify(limits) !== JSON.stringify((model.points_faibles || []).slice(0, 2))) throw new Error('limites différentes de la fiche');
+    const more = card.locator('.pc-more');
     if (await more.getAttribute('open') !== null) throw new Error('analyse détaillée dépliée d’emblée');
     await more.locator('summary').click();
     if (!await more.locator('.pc-dl').isVisible()) throw new Error('analyse détaillée non visible');

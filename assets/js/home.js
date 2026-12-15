@@ -23,6 +23,15 @@
       create: ['Juste, sans se ruiner.', 'Sous 100 €, un bracelet porté au bras peut suivre le pouls aussi bien qu’une montre chère.', 'Pouls', 'Prix', 'Au quotidien', 'Moins cher, aussi juste.']
     }
   };
+  // Déplacer uniquement la rangée qui déborde, sans faire sauter la page.
+  function revealChoice(button) {
+    var row = button.parentElement;
+    if (row.scrollWidth <= row.clientWidth) return;
+    var a = row.getBoundingClientRect(), b = button.getBoundingClientRect();
+    var dx = b.left + b.width / 2 - a.left - a.width / 2;
+    var instant = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('fx-lite');
+    row.scrollBy({ left: dx, behavior: instant ? 'instant' : 'smooth' });
+  }
   function render() {
     var data = content[product], result = data[usage];
     products.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.product === product)); });
@@ -48,8 +57,19 @@
       });
     }
   }
-  products.forEach(function (b) { b.addEventListener('click', function () { product = b.dataset.product; render(); }); });
-  chips.forEach(function (b) { b.addEventListener('click', function () { usage = b.dataset.usage; render(); }); });
+  products.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (product !== b.dataset.product) { product = b.dataset.product; render(); }
+      revealChoice(b);
+      revealChoice(document.querySelector('[data-usage][aria-pressed="true"]'));
+    });
+  });
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (usage !== b.dataset.usage) { usage = b.dataset.usage; render(); }
+      revealChoice(b);
+    });
+  });
 
   /* Mobile : les colonnes du pied de page se replient ; le thème passe dans le menu des catégories. */
   var small = window.matchMedia('(max-width: 720px)');

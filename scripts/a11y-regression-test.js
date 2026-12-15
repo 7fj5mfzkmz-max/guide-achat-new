@@ -99,7 +99,40 @@ const PAGES = ['index', 'smartphones', 'pc-portables', 'batteries-externes', 'ec
     }
     console.log('OK : zones cliquables >= 24 px et texte >= 12 px sur ' + PAGES.length + ' pages (390 px)');
 
-    // 4. photos : jamais plus de 2,5 fois la largeur affichée (srcset)
+    // 4. Contrastes des couvertures et commandes mobiles des trois parcours principaux.
+    for (const width of [390, 1280]) {
+      const page = await browser.newPage({ locale: 'fr-FR', viewport: { width, height: 844 }, reducedMotion: 'reduce' });
+      await page.goto(base + 'index.html');
+      await page.click('#theme-toggle');
+      await page.click('[data-product="watch"]');
+      await page.click('[data-usage="create"]');
+      assert.match(await page.getAttribute('#profile-link', 'href'), /montres.html#choisir/);
+      await page.goto(base + 'smartphones.html');
+      await page.waitForSelector('.sg-mois .sg-mr small');
+      assert.ok(await page.locator('html').evaluate(el => el.classList.contains('dark-theme')));
+      for (let i = 0; i < 2; i++) {
+        const ratios = await page.evaluate(() => {
+          function luminance(rgb) {
+            const linear = rgb.match(/\d+/g).slice(0, 3).map(n => n / 255)
+              .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+            return linear[0] * .2126 + linear[1] * .7152 + linear[2] * .0722;
+          }
+          const bg = luminance(getComputedStyle(document.querySelector('.sg-mois')).backgroundColor);
+          return ['.sg-mois-name', '.sg-mois-sub', '.sg-mois .sg-mr small', '.sg-mois-go'].map(sel => {
+            const fg = luminance(getComputedStyle(document.querySelector(sel)).color);
+            return (Math.max(bg, fg) + .05) / (Math.min(bg, fg) + .05);
+          });
+        });
+        assert.ok(ratios.every(r => r >= 4.5), 'Contraste de la recommandation du mois : ' + ratios);
+        if (!i) await page.click('#theme-toggle');
+      }
+      await page.goto(base + 'pc-portables.html');
+      const skip = await page.locator('.pg-cover .pg-skip').evaluate(el => getComputedStyle(el).color);
+      assert.equal(skip === 'rgb(255, 255, 255)', width === 1280, 'Contraste du lien sur la couverture PC');
+      await page.close();
+    }
+    console.log('OK : sélecteurs, thèmes et contrastes des couvertures');
+    // 5. photos : jamais plus de 2,5 fois la largeur affichée (srcset)
     for (const p of ['index', 'pc-portables']) {
       const page = await (await browser.newContext({ locale: 'fr-FR', viewport: { width: 1440, height: 900 } })).newPage();
       await page.goto(base + p + '.html');

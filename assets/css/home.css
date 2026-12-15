@@ -134,7 +134,6 @@
   .play-head br { display: none; }
   .play-body, .route-grid { grid-template-columns: minmax(0,1fr); }
   .product-stage { min-height: 215px; }
-  .home .header-tool-theme { display: none; }
   .menu-prefs { display: block; margin-top: 12px; border-top: 1px solid var(--line-soft); }
   .menu-prefs button { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 48px; }
   .home .footer-nav { display: block; }
