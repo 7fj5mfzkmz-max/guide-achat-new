@@ -17,14 +17,14 @@
   --cover-shade: linear-gradient(90deg, rgb(12 14 20 / .86) 0%, rgb(12 14 20 / .66) 55%, rgb(12 14 20 / .3) 100%), linear-gradient(0deg, rgb(12 14 20 / .6), transparent 55%);
   --header-h: 78px;
   --frame: min(1280px, 89vw);
-  --action: #36536b;
-  --button: #304e65;
-  --accent: #e2e8e8;
+  --action: #8d3c27;
+  --button: #963f28;
+  --accent: #f4e3d3;
   --jaune: var(--accent);
   --accent-ink: #111318;
-  --dot: #36536b;
-  --pine: #203d51;
-  --lilac: #f0f3f1;
+  --dot: #b35335;
+  --pine: #6d2d20;
+  --lilac: #f8ede3;
   --shadow: 0 5px 22px rgb(18 27 44 / .06);
 }
 @media (max-width: 900px) {
@@ -32,15 +32,15 @@
 }
 html.dark-theme body.site-redesign { --rouge-t: var(--action); }
 html:not(.dark-theme) body.site-redesign {
-  --paper: #fff;
+  --paper: #fffcf8;
   --paper-2: #fff;
-  --paper-3: #f5f6f8;
+  --paper-3: #f7f1ea;
   --ink: #101114;
   --ink-soft: #45484f;
   --ink-mute: #60636a;
   --line: #c9cdd5;
   --line-soft: #e6e8ed;
-  --accent-soft: #f0f3f1;
+  --accent-soft: #f8eee4;
   --accent-text: var(--action);
   --marine: var(--action);
   --marine-pale: var(--accent-soft);
@@ -49,8 +49,8 @@ html:not(.dark-theme) body.site-redesign {
   background: var(--paper);
 }
 html.dark-theme body.site-redesign {
-  --action:#b5cdd1; --paper:#18191d; --paper-2:#212328; --paper-3:#292b31;
-  --accent-soft:#293a3c; --line-soft:#383b42; --line:#696e7b;
+  --action:#f1bea6; --paper:#18191d; --paper-2:#212328; --paper-3:#292b31;
+  --accent-soft:#49322d; --line-soft:#383b42; --line:#696e7b;
   --ink:#fafafa; --ink-soft:#d9dce3; --ink-mute:#b3b7c1;
 }
 .site-redesign .site-header {background:var(--paper);border-color:var(--line-soft)}
@@ -261,3 +261,18 @@ html.dark-theme body.site-redesign {
 
 /* Boutons principaux cohérents sur les guides, l’accueil et le pied de page. */
 .site-redesign :is(.footer-cta-btn, .home .intro-actions a, .home .action-button, .home .news-btn, .menu-shortcuts .header-cta) { border-radius: 7px; }
+
+/* Une palette terre cuite et des commandes adaptées à leur contenu. */
+.site-redesign :is(.brand-logo, .footer-logo),
+.site-redesign :is(.brand-logo, .footer-logo):hover { color: #843b2a; }
+.dark-theme .site-redesign :is(.brand-logo, .footer-logo),
+.dark-theme .site-redesign :is(.brand-logo, .footer-logo):hover { color: #f3bea5; }
+.site-redesign :is(.footer-cta-btn, .home .intro-actions a, .home .action-button, .home .news-btn, .menu-shortcuts .header-cta),
+.pg :is(.pg-btn,.btn,.decision-profile-chip), .sg .sg-btn, .sg .sg-ana .btn { border-radius: 999px; width: fit-content; max-width: 100%; }
+.sg .sg-tabs { overflow-x: auto; scrollbar-width: thin; }
+.sg .sg-tabs [role=tab] { flex: 0 0 auto; padding-inline: 18px; border-radius: 999px; white-space: nowrap; }
+.sg .sg-hero-actions .sg-btn { flex: 0 1 auto; }
+.sg .sg-ana .model-analyzer-input-row .btn { flex: 0 0 auto; width: auto; }
+@media (max-width: 760px) { .sg .sg-tabs [role=tab] { padding-inline: 12px; } }
+.site-redesign .site-footer .footer-logo, .site-redesign .site-footer .footer-logo:hover { color: #843b2a; }
+.dark-theme .site-redesign .site-footer .footer-logo, .dark-theme .site-redesign .site-footer .footer-logo:hover { color: #f3bea5; }
