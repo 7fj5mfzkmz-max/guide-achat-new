@@ -225,3 +225,12 @@ html.dark-theme body.site-redesign {
     transform: none;
   }
 }
+
+/* Mobile : titres en casse normale (comme sur l'accueil) et texte courant à 16 px, pour une lecture posée. */
+@media (max-width: 720px) {
+  h1, h2, h3 { text-transform: none !important; letter-spacing: -.01em; }
+  main p:not([class]) { font-size: 1rem; line-height: 1.55; }
+}
+@media (max-width: 720px) {
+  .pg-tip, .pg-note, .pg-hint, .demo-note, .last-update { font-size: .9375rem; }
+}

@@ -217,3 +217,13 @@
   .home .photo-guide h3 {margin-top:10px;font-size:.92rem}
   .home .intro-actions a {font-size:clamp(.77rem,3.52vw,.96rem);padding:10px 3.2vw}
 }
+
+/* Mobile : les sélecteurs de l'accueil défilent sur une seule ligne au lieu de s'empiler en grappes. */
+@media (max-width: 720px) {
+  .product-switch, .usage-chips {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    margin-inline: -16px; padding: 4px 16px 6px;
+  }
+  .product-switch::-webkit-scrollbar, .usage-chips::-webkit-scrollbar { display: none; }
+  .product-switch > *, .usage-chips > * { flex: none; }
+}
