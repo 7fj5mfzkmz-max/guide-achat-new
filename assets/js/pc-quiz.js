@@ -19,6 +19,16 @@
     graphique: '<rect x="2.5" y="7" width="19" height="9" rx="1.5"/><circle cx="9" cy="11.5" r="2.6"/><circle cx="16" cy="11.5" r="2.6"/><path d="M5 16v3M8 16v3"/>',
     systeme: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>'
   };
+  /* Petits dessins pour le poids et la taille d’écran (un par réponse). */
+  var VIS = {
+    'poids-leger': '<path d="M20 4C11 4 6 9 6 16v4"/><path d="M6 20c0-6 5-10 14-10"/><path d="M6 14l-3 3"/>',
+    'poids-moyen': '<path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    'poids-lourd': '<path d="M8 8a4 4 0 1 1 8 0"/><path d="M6 10h12l2 10H4z"/>',
+    'taille-petit': '<rect x="6" y="7" width="12" height="8" rx="1"/><path d="M4 18h16"/>',
+    'taille-moyen': '<rect x="4" y="6" width="16" height="10" rx="1.2"/><path d="M2 19h20"/>',
+    'taille-grand': '<rect x="2" y="4" width="20" height="13" rx="1.4"/><path d="M1 20h22"/>'
+  };
+  function vis(key) { return '<span class="qz-vis" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' + (VIS[key] || '') + '</svg></span>'; }
   function icon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICO[id] || '') + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function euro(n) { return n ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n) : ''; }
@@ -36,10 +46,9 @@
           '<span class="qz-ico">' + icon(s.id) + '</span><span class="qz-step-tt"><span class="qz-step-t">' + esc(s.titre) + '</span>' +
           '<span class="qz-step-v" id="pcq-status-' + s.id + '"></span></span><span class="qz-chev" aria-hidden="true"></span></button>' +
           '<div class="qz-panel" id="pcq-panel-' + s.id + '" role="group" aria-labelledby="pcq-btn-' + s.id + '" hidden>' +
-          '<p class="qz-q">' + esc(s.question) + (s.single ? '' : ' <span class="qz-q-n">Plusieurs réponses possibles</span>') + '</p>' +
-          '<ul class="qz-opts' + (s.id === 'usage' ? ' qz-opts-usage' : '') + (s.single ? ' qz-opts-single' : '') + '" id="pcq-opts-' + s.id + '"></ul>' +
-          '<p class="qz-explain" id="pcq-explain-' + s.id + '" aria-live="polite" hidden></p>' +
-          '<p class="qz-aide">' + esc(s.aide) + '</p></div></li>';
+          '<p class="qz-q">' + esc(s.question) + (s.single ? '' : ' <span class="qz-q-n">Plusieurs choix</span>') + '</p>' +
+          '<ul class="qz-opts' + (s.id === 'usage' ? ' qz-opts-usage' : '') + (s.options[0].icon ? ' qz-opts-icons' : '') + (s.single ? ' qz-opts-single' : '') + '" id="pcq-opts-' + s.id + '"></ul>' +
+          '<div class="qz-explain" id="pcq-explain-' + s.id + '" aria-live="polite"></div></div></li>';
       }).join('') + '</ol>' +
       '<div class="qz-result" id="pcq-result" aria-live="polite"></div></div>' +
       '<div class="qz-band" id="pcq-band" hidden><button type="button" class="qz-band-in" id="pcq-band-btn"><span class="qz-band-n" id="pcq-band-n"></span>' +
@@ -60,13 +69,18 @@
         var m = /^(.*?) \((.*)\)$/.exec(o.label), lab = s.budget ? o.label.replace(/^Jusqu’à /, '') : (m ? m[1] : o.label);
         var det = o.detail || (m ? m[2] : '');
         return '<li><button type="button" class="qz-opt' + (sel ? ' is-on' : '') + '" data-step="' + s.id + '" data-opt="' + o.id + '" aria-pressed="' + sel + '">' +
-          (o.photo ? '<img class="qz-photo" src="assets/photos/' + o.photo + '-96.webp" alt="" width="40" height="40" loading="lazy" decoding="async">' : '<span class="qz-box" aria-hidden="true"></span>') +
+          (o.photo ? '<img class="qz-photo" src="assets/photos/' + o.photo + '-96.webp" alt="" width="40" height="40" loading="lazy" decoding="async">' : o.icon ? vis(o.icon) : '<span class="qz-box" aria-hidden="true"></span>') +
           '<span class="qz-lab">' + esc(lab) + (det ? ' <span class="qz-det">' + esc(det) + '</span>' : '') + '</span>' +
           '<span class="qz-count" title="' + n + ' modèle' + (n > 1 ? 's' : '') + ' du catalogue">' + n + '</span></button></li>';
       }).join('');
+      /* Sous les cases : avantage et inconvénient de la dernière réponse touchée ; tant qu’aucune, un repère d’une ligne. */
       var ex = document.getElementById('pcq-explain-' + s.id), o = last[s.id] && eng.option(s.id, last[s.id]);
-      ex.innerHTML = o && o.adv ? '<b>' + esc(short(o)) + '</b> · ' + esc(o.adv) + (o.comp ? ' <span>Compromis : ' + esc(o.comp) + '</span>' : '') : '';
-      ex.hidden = !ex.innerHTML;
+      if (o && (o.adv || o.comp)) {
+        ex.className = 'qz-explain';
+        ex.innerHTML = '<p class="qz-ex-t">' + esc(short(o)) + '</p>' +
+          (o.adv ? '<p class="qz-pro"><i aria-hidden="true">+</i><span><b>Avantage</b> ' + esc(o.adv) + '</span></p>' : '') +
+          (o.comp ? '<p class="qz-con"><i aria-hidden="true">−</i><span><b>Inconvénient</b> ' + esc(o.comp) + '</span></p>' : '');
+      } else { ex.className = 'qz-explain is-hint'; ex.innerHTML = '<p>' + esc(s.aide) + '</p>'; }
     });
   }
 
@@ -91,18 +105,17 @@
   }
   function usages() { return eng.chosenList('usage').map(function (o) { return o.id; }); }
   /* Le juste PC : besoin (repère) face au niveau du PC, composant par composant. */
+  /* Le juste PC : pour chaque composant, une échelle à trois zones (trop juste, juste, en trop) et un repère là où se situe le PC. */
+  var POS = { court: 17, juste: 50, trop: 83 }, ST = { court: 'Trop juste', juste: 'Juste', trop: 'En trop', inconnu: 'Non renseigné' };
   function justeHtml(p) {
     var j = P.justePc(p, usages());
-    if (!j) return '<div class="qz-juste is-wait"><p class="qz-juste-h">Le juste PC</p><p>Cochez un usage : on vous montre ce que ce PC a en trop, ou en moins, pour vous.</p></div>';
-    return '<div class="qz-juste"><p class="qz-juste-h">Le juste PC <span>ce dont vous avez besoin, face à ce qu’il apporte</span></p><ul>' + j.rows.map(function (r) {
-      var pct = r.v === null ? 0 : Math.min(100, Math.round((r.id === 'poids' ? r.v : r.v) / r.max * 100));
-      var need = Math.min(100, Math.round(r.need / r.max * 100));
+    if (!j) return '<div class="qz-juste is-wait"><p class="qz-juste-h">Le juste PC</p><p>Cochez un usage : on vous montre ce que ce PC a en trop ou en moins pour vous.</p></div>';
+    return '<div class="qz-juste"><p class="qz-juste-h">Le juste PC <span>Ce PC face à votre usage</span></p>' +
+      '<div class="qz-j-head" aria-hidden="true"><span></span><span class="qz-j-zones"><span>Trop juste</span><span>Juste</span><span>En trop</span></span></div><ul>' + j.rows.map(function (r) {
       return '<li class="is-' + r.st + '"><span class="qz-j-l">' + esc(r.label) + '</span>' +
-        '<span class="qz-j-bar" aria-hidden="true"><i style="width:' + pct + '%"></i><b style="left:' + need + '%"></b></span>' +
-        '<span class="qz-j-st">' + { juste: 'Juste', trop: 'En trop', court: 'Trop juste', inconnu: 'Inconnu' }[r.st] + '</span>' +
-        '<span class="qz-j-t">' + esc(r.txt) + '</span></li>';
-    }).join('') + '</ul><p class="qz-juste-v">' + esc(j.verdict) + '</p>' +
-      '<p class="qz-fine">Le trait vertical marque le besoin de votre usage (repère du guide) ; la barre, ce qu’apporte le PC.</p></div>';
+        '<span class="qz-j-scale" aria-hidden="true"><i></i><i></i><i></i>' + (POS[r.st] ? '<b style="left:' + POS[r.st] + '%"></b>' : '') + '</span>' +
+        '<span class="qz-j-t"><span class="visually-hidden">' + ST[r.st] + ' : </span>' + esc(r.txt) + '</span></li>';
+    }).join('') + '</ul><p class="qz-juste-v">' + esc(j.verdict) + '</p></div>';
   }
   /* Bilan « Le juste PC » sous chaque modèle (la liste ✓ / ✗ / ? des critères est déjà au-dessus). */
   function trop(p) {

@@ -286,11 +286,13 @@
       var what = guide.chosenList(r.step.id).map(function (o) { return o.label.replace(/ \(.*\)$/, ''); }).join(' ou ');
       return '<li class="is-' + k + '"><span class="sg-fit-m" aria-hidden="true">' + mark + '</span><span class="visually-hidden">' +
         ({ ok: 'Respecté', ko: 'Non respecté', nd: 'Non renseigné' })[k] + ' : </span>' + esc(r.step.titre) + ' <small>' + esc(what) + '</small></li>';
-    }).join('') + '</ul>';
+    }).join('') + '</ul><p class="sg-fine sg-legend">✓ respecté · ✗ non respecté · ? non renseigné dans la fiche (compte pour moitié)</p>';
   }
+  /* Score en nombres entiers ; une donnée absente de la fiche est signalée à part (elle compte pour moitié dans le classement). */
   function scoreTxt(f) {
-    var pts = String(f.points).replace('.', ',');
-    return f.total ? pts + ' critère' + (f.points > 1 ? 's' : '') + ' sur ' + f.total : '';
+    if (!f.total) return '';
+    var t = f.ok + ' sur ' + f.total + ' respectée' + (f.ok > 1 ? 's' : '');
+    return f.unknown ? t + ' · ' + f.unknown + ' non renseignée' + (f.unknown > 1 ? 's' : '') : t;
   }
   function renderResult() {
     var box = document.getElementById('sg-result');
@@ -343,7 +345,7 @@
     if (!guide || !lastReco || !inQuiz || !quizVisible || compatCardVisible) { band.hidden = true; return; }
     band.hidden = false;
     var ratio = lastFit && lastFit.total ? lastFit.points / lastFit.total : 0;
-    document.getElementById('sg-compat-pct').textContent = lastFit ? scoreTxt(lastFit).replace(/ critères? sur /, '/') : '';
+    document.getElementById('sg-compat-pct').textContent = lastFit && lastFit.total ? lastFit.ok + '/' + lastFit.total : '';
     document.getElementById('sg-compat-txt').textContent = 'Meilleur choix : ' + nameOf(lastReco);
     document.getElementById('sg-compat-fill').style.transform = 'scaleX(' + ratio + ')';
     band.setAttribute('data-level', ratio >= 0.8 ? 'haut' : ratio >= 0.5 ? 'moyen' : 'bas');

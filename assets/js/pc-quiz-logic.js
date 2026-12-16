@@ -34,85 +34,85 @@
   function steps() {
     return [
       { id: 'usage', titre: 'Usage', question: 'Qu’allez-vous en faire ?',
-        aide: 'Un PC n’est pas bon « en général » : l’usage décide de ce qui compte. Plusieurs usages : le PC doit convenir à l’un d’eux.',
+        aide: 'L’usage décide de ce qui compte. Plusieurs choix : l’un ou l’autre.',
         options: USAGES.map(function (u) {
           return { id: u.id, label: u.label, detail: u.detail, photo: u.photo,
             test: function (p) { return cmp(F.score(p, u.id), function (s) { return s >= 7; }); } };
         }) },
-      { id: 'budget', titre: 'Budget', single: true, budget: true, question: 'Quel est votre budget maximum ?',
-        aide: 'Un plafond, pas un filtre : un modèle plus cher reste proposé, signalé au-dessus de votre budget.',
+      { id: 'budget', titre: 'Budget', single: true, budget: true, question: 'Budget maximum ?',
+        aide: 'Un plafond : un PC plus cher reste proposé, signalé.',
         options: [600, 800, 1000, 1200, 1500, 1800, 2500, 3500].map(function (max) {
           return { id: 'eur' + max, label: 'Jusqu’à ' + max.toLocaleString('fr-FR') + ' €', max: max,
             test: function (p) { return cmp(F.prix(p), function (v) { return v <= max; }); } };
         }) },
-      { id: 'poids', titre: 'Poids', question: 'Combien peut-il peser dans le sac ?',
-        aide: 'Au-delà de 2 kg, on le porte rarement tous les jours. Le poids manque sur certaines fiches : il compte alors pour moitié.',
+      { id: 'poids', titre: 'Poids', question: 'Poids acceptable ?',
+        aide: 'Au-delà de 2 kg, on le porte rarement. Poids absent : compte pour moitié.',
         options: [
-          { id: 'leger', label: 'Léger (1,5 kg ou moins)', adv: 'On l’oublie dans le sac.', comp: 'Souvent moins puissant, moins de ports.',
+          { id: 'leger', label: 'Léger (1,5 kg max)', icon: 'poids-leger', adv: 'Se glisse dans le sac.', comp: 'Souvent moins puissant.',
             test: function (p) { return cmp(F.poids(p), function (w) { return w <= 1.5; }); } },
-          { id: 'moyen', label: 'Moyen (1,5 à 2 kg)', adv: 'Transportable sans effort.', comp: 'Se sent sur une longue journée.',
+          { id: 'moyen', label: 'Moyen (1,5 à 2 kg)', icon: 'poids-moyen', adv: 'Transportable.', comp: 'Se sent le soir.',
             test: function (p) { return cmp(F.poids(p), function (w) { return w > 1.5 && w <= 2; }); } },
-          { id: 'lourd', label: 'Peu importe (plus de 2 kg)', adv: 'Plus de puissance et de refroidissement.', comp: 'Reste surtout posé sur un bureau.',
+          { id: 'lourd', label: 'Lourd (plus de 2 kg)', icon: 'poids-lourd', adv: 'Plus de puissance.', comp: 'Reste posé.',
             test: function (p) { return cmp(F.poids(p), function (w) { return w > 2; }); } }
         ] },
-      { id: 'autonomie', titre: 'Autonomie', question: 'Combien d’heures loin d’une prise ?',
-        aide: 'Heures annoncées par le fabricant ou mesurées par un test. Beaucoup de fiches ne les donnent pas : elles comptent pour moitié.',
+      { id: 'autonomie', titre: 'Autonomie', question: 'Loin d’une prise ?',
+        aide: 'Heures annoncées ou mesurées. Fiche muette : compte pour moitié.',
         options: [
-          { id: 'h8', label: 'Une demi-journée (8 h ou plus)', adv: 'Une matinée de cours ou de réunions.', comp: 'Prévoir le chargeur pour la journée.',
+          { id: 'h8', label: 'Demi-journée (8 h ou plus)', adv: 'Une matinée sans chargeur.', comp: 'Chargeur dans le sac.',
             test: function (p) { return cmp(F.heures(p), function (h) { return h >= 8; }); } },
-          { id: 'h12', label: 'Une journée (12 h ou plus)', adv: 'Le chargeur reste à la maison.', comp: 'Souvent des puces Arm ou Apple, moins pour le jeu.',
+          { id: 'h12', label: 'Journée (12 h ou plus)', adv: 'Chargeur à la maison.', comp: 'Moins de choix.',
             test: function (p) { return cmp(F.heures(p), function (h) { return h >= 12; }); } }
         ] },
-      { id: 'taille', titre: 'Taille d’écran', question: 'Quelle taille d’écran ?',
-        aide: 'La diagonale décide du poids et du confort de lecture. 14 pouces est le compromis le plus courant.',
+      { id: 'taille', titre: 'Taille d’écran', question: 'Taille d’écran ?',
+        aide: '14″ est le compromis courant.',
         options: [
-          { id: 'petit', label: 'Compact (13 à 14″)', adv: 'Léger, tient sur une tablette de train.', comp: 'Moins confortable pour deux fenêtres côte à côte.',
+          { id: 'petit', label: 'Compact (13 à 14″)', icon: 'taille-petit', adv: 'Léger et discret.', comp: 'Un peu à l’étroit.',
             test: function (p) { return cmp(F.diag(p), function (d) { return d < 14.6; }); } },
-          { id: 'moyen', label: 'Confortable (15 à 16″)', adv: 'Deux documents côte à côte.', comp: 'Plus lourd à porter.',
+          { id: 'moyen', label: 'Confortable (15 à 16″)', icon: 'taille-moyen', adv: 'Deux fenêtres côte à côte.', comp: 'Plus lourd.',
             test: function (p) { return cmp(F.diag(p), function (d) { return d >= 14.6 && d < 16.6; }); } },
-          { id: 'grand', label: 'Grand (17″ et plus)', adv: 'Presque un écran de bureau.', comp: 'Lourd, reste souvent posé.',
+          { id: 'grand', label: 'Grand (17″ et plus)', icon: 'taille-grand', adv: 'Presque un écran de bureau.', comp: 'Lourd, reste posé.',
             test: function (p) { return cmp(F.diag(p), function (d) { return d >= 16.6; }); } }
         ] },
-      { id: 'ecran', titre: 'Qualité d’écran', question: 'Qu’attendez-vous de l’écran ?',
-        aide: 'L’OLED et le mini-LED donnent des noirs profonds ; 120 Hz ou plus rend le défilement et les jeux plus fluides.',
+      { id: 'ecran', titre: 'Qualité d’écran', question: 'Qualité d’écran ?',
+        aide: 'OLED et mini-LED : noirs profonds.',
         options: [
-          { id: 'contraste', label: 'Belles couleurs (OLED ou mini-LED)', adv: 'Noirs profonds, couleurs fidèles pour la photo.', comp: 'Plus cher ; l’OLED consomme plus sur fond blanc.',
+          { id: 'contraste', label: 'Belles couleurs (OLED, mini-LED)', adv: 'Noirs profonds, couleurs fidèles.', comp: 'Plus cher.',
             test: function (p) { var t = F.tech(p); return t === null ? null : /OLED|Mini-LED/i.test(t); } },
-          { id: 'fluide', label: 'Très fluide (120 Hz ou plus)', adv: 'Défilement et jeux plus doux.', comp: 'Consomme un peu plus de batterie.',
+          { id: 'fluide', label: 'Très fluide (120 Hz ou plus)', adv: 'Défilement et jeux plus doux.', comp: 'Batterie plus sollicitée.',
             test: function (p) { return cmp(F.hz(p), function (h) { return h >= 120; }); } }
         ] },
-      { id: 'memoire', titre: 'Mémoire vive', question: 'Combien de mémoire vive ?',
-        aide: '16 Go est le choix serein pour la plupart des usages ; 32 Go pour le montage lourd. Souvent soudée : elle ne s’ajoute pas après l’achat.',
+      { id: 'memoire', titre: 'Mémoire vive', question: 'Mémoire vive ?',
+        aide: '16 Go : choix serein. Souvent soudée, non évolutive.',
         options: [
-          { id: 'm16', label: '16 Go ou plus', adv: 'Beaucoup d’onglets et de logiciels ouverts.', comp: 'Juste pour les très gros projets.',
+          { id: 'm16', label: '16 Go ou plus', adv: 'Beaucoup d’onglets ouverts.', comp: 'Juste pour les gros projets.',
             test: function (p) { return cmp(F.ram(p), function (r) { return r >= 16; }); } },
-          { id: 'm32', label: '32 Go ou plus', adv: 'Montage, 3D, gros fichiers.', comp: 'Inutile pour écrire et naviguer.',
+          { id: 'm32', label: '32 Go ou plus', adv: 'Montage et 3D à l’aise.', comp: 'Inutile pour écrire.',
             test: function (p) { return cmp(F.ram(p), function (r) { return r >= 32; }); } }
         ] },
-      { id: 'stockage', titre: 'Stockage', question: 'Combien de place pour vos fichiers ?',
-        aide: '512 Go suffisent si vos photos sont sauvegardées en ligne. 1 To pour les vidéos et les jeux.',
+      { id: 'stockage', titre: 'Stockage', question: 'Stockage ?',
+        aide: 'Photos sauvegardées en ligne : 512 Go suffisent.',
         options: [
-          { id: 's512', label: '512 Go ou plus', adv: 'Confortable pour la plupart des gens.', comp: 'Se remplit vite avec les jeux.',
+          { id: 's512', label: '512 Go ou plus', adv: 'Confortable.', comp: 'Se remplit avec les jeux.',
             test: function (p) { return cmp(F.ssd(p), function (s) { return s >= 512; }); } },
-          { id: 's1000', label: '1 To ou plus', adv: 'Vidéos, jeux, projets photo.', comp: 'Plus cher, inutile si tout est en ligne.',
+          { id: 's1000', label: '1 To ou plus', adv: 'Vidéos et jeux.', comp: 'Plus cher.',
             test: function (p) { return cmp(F.ssd(p), function (s) { return s >= 1000; }); } }
         ] },
-      { id: 'graphique', titre: 'Carte graphique', question: 'Quelle partie graphique ?',
-        aide: 'Une carte dédiée ne sert qu’au jeu, à la 3D et au montage exigeant. Sinon, elle ajoute surtout du poids, de la chaleur et du prix.',
+      { id: 'graphique', titre: 'Carte graphique', question: 'Partie graphique ?',
+        aide: 'Une carte dédiée ne sert qu’au jeu, à la 3D et au montage.',
         options: [
-          { id: 'integree', label: 'Intégrée (suffit au quotidien)', adv: 'Plus léger, plus autonome, moins cher.', comp: 'Limité pour les jeux récents.',
+          { id: 'integree', label: 'Intégrée (au quotidien)', adv: 'Léger, autonome, moins cher.', comp: 'Jeux récents limités.',
             test: function (p) { return cmp(F.dedie(p), function (d) { return !d; }); } },
-          { id: 'dediee', label: 'Carte dédiée', adv: 'Jeux et montage plus rapides.', comp: 'Plus lourd, chauffe, vide la batterie.',
+          { id: 'dediee', label: 'Carte dédiée', adv: 'Jeux et montage rapides.', comp: 'Lourd, chauffe.',
             test: function (p) { return cmp(F.dedie(p), function (d) { return d; }); } },
-          { id: 'puissante', label: 'Carte dédiée puissante (RTX 5070 ou plus)', adv: 'Jeux exigeants en haute qualité.', comp: 'Cher, lourd, bruyant en charge.',
+          { id: 'puissante', label: 'Carte puissante (RTX 5070+)', adv: 'Jeux exigeants.', comp: 'Cher, bruyant.',
             test: function (p) { return cmp(F.gpu(p), function (g) { return g >= 5; }); } }
         ] },
-      { id: 'systeme', titre: 'Système', question: 'Quel système ?',
-        aide: 'Regardez d’abord vos logiciels et vos autres appareils. Windows offre le plus grand choix ; macOS s’accorde avec l’iPhone ; ChromeOS est simple et centré sur le web.',
+      { id: 'systeme', titre: 'Système', question: 'Système ?',
+        aide: 'Selon vos logiciels et vos autres appareils.',
         options: [
-          { id: 'windows', label: 'Windows', test: function (p) { var o = F.os(p); return o === null ? null : o === 'windows'; } },
-          { id: 'macos', label: 'macOS', test: function (p) { var o = F.os(p); return o === null ? null : o === 'macos'; } },
-          { id: 'chromeos', label: 'ChromeOS', test: function (p) { var o = F.os(p); return o === null ? null : o === 'chromeos'; } }
+          { id: 'windows', label: 'Windows', adv: 'Le plus grand choix.', comp: 'Plus d’entretien.', test: function (p) { var o = F.os(p); return o === null ? null : o === 'windows'; } },
+          { id: 'macos', label: 'macOS', adv: 'Simple, va avec l’iPhone.', comp: 'Cher, peu de jeux.', test: function (p) { var o = F.os(p); return o === null ? null : o === 'macos'; } },
+          { id: 'chromeos', label: 'ChromeOS', adv: 'Léger et rapide.', comp: 'Centré sur le web.', test: function (p) { var o = F.os(p); return o === null ? null : o === 'chromeos'; } }
         ] }
     ];
   }
