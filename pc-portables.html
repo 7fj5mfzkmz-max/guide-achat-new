@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="assets/css/pc-page.css">
 <link rel="stylesheet" href="assets/css/pc-guide.css">
 <link rel="stylesheet" href="assets/css/pc-landing.css">
+<link rel="stylesheet" href="assets/css/quiz-cases.css">
 <link rel="stylesheet" href="assets/css/analyzer.css">
 <script>document.documentElement.classList.add("hx-js")</script>
 <noscript><style>.hx-js .hx-reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -52,28 +53,13 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <a class="brand-logo" href="index.html" aria-label="Guide·Achat, accueil" translate="no"><span class="ga-wordmark">Guide<i class="ga-dot">·</i>Achat</span></a>
 <button class="brand-menu-toggle" id="category-menu-toggle" type="button" aria-expanded="false" aria-controls="category-menu" aria-label="Ouvrir les catégories"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="brand-menu-label">Catégories</span></button>
 <a class="site-link" href="analyseur.html">Analyseur de lien</a><a class="site-link" href="a-propos.html">À propos</a>
-<a class="header-cta" href="#audit">Ma recommandation</a>
+<a class="header-cta" href="#quiz">Ma recommandation</a>
 <div aria-label="Outils du guide" class="header-tools"><button aria-controls="search-panel" aria-expanded="false" aria-label="Ouvrir la recherche" class="header-tool header-tool-search" id="search-toggle" type="button"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span class="header-tool-label">Rechercher</span></button><button aria-label="Activer le thème sombre" aria-pressed="false" class="header-tool header-tool-theme" id="theme-toggle" type="button"><svg class="ga-ico ga-ico-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg><svg class="ga-ico ga-ico-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div>
 </div>
 </header>
 <div class="header-meta"><div class="header-meta-inner"><span>PC Portables — Guide visuel</span><span>71 modèles · Édition 2026</span></div></div>
 <section aria-label="Recherche" class="search-panel" hidden id="search-panel"><button aria-label="Fermer la recherche" class="search-panel-backdrop" type="button"></button><div aria-labelledby="search-panel-title" aria-modal="true" class="search-panel-sheet" role="dialog"><div class="search-panel-head"><div><span class="drawer-kicker" translate="no">Guide·Achat</span><p class="drawer-title" id="search-panel-title">Rechercher</p></div><button aria-label="Fermer la recherche" class="drawer-close" id="search-close" type="button"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><label class="drawer-search-field" for="site-search-input"><svg class="ga-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input autocomplete="off" id="site-search-input" placeholder="Rechercher dans le guide…" type="search"/></label><div class="site-search-results" id="site-search-results"><p class="search-empty">Recherchez une caractéristique, un usage ou un modèle.</p><p class="search-quick-t">Ou parcourez un guide</p><ul class="search-quick"><li><a href="smartphones.html">Smartphones</a></li><li><a href="pc-portables.html">PC portables</a></li><li><a href="batteries-externes.html">Batteries externes</a></li><li><a href="ecouteurs.html">Écouteurs Bluetooth</a></li><li><a href="projecteurs.html">Projecteurs</a></li><li><a href="montres.html">Montres et bracelets</a></li></ul></div></div></section>
 <main id="main">
-<nav class="pl-sections" id="pl-sections" aria-label="Sections de la page">
-<div class="pl-sections-in">
-<button type="button" class="pl-sections-btn" id="pl-sections-btn" aria-expanded="false" aria-controls="pl-sections-list"><span>Sections</span><b id="pl-sections-cur">Sur mesure</b><i aria-hidden="true">▾</i></button>
-<ul id="pl-sections-list">
-<li><a href="#audit">Sur mesure</a></li>
-<li><a href="#profils">Usages</a></li>
-<li><a href="#essentiel">Comprendre</a></li>
-<li><a href="#criteres">Critères</a></li>
-<li><a href="#piege">Piège</a></li>
-<li><a href="#modeles">Modèles</a></li>
-<li><a href="#faq">FAQ</a></li>
-<li><a href="#lexique">Lexique</a></li>
-</ul>
-</div>
-</nav>
 <div class="hx hx-page pg" data-cat="pc" data-tone="teal" data-motion="on">
 <div class="container-wide">
 <header class="pg-hero pg-cover" id="debut">
@@ -81,17 +67,23 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / PC portables</nav>
 <h1>Quel PC portable est fait <mark>pour vous</mark>&nbsp;?</h1>
 <p class="pg-lead">Pas besoin d’être expert. Ce guide traduit les fiches techniques en dessins et en phrases simples, puis vous propose des modèles selon ce que vous faites vraiment de votre PC, et selon votre budget.</p>
-<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#audit">Trouver mon PC en 45 s →</a><a class="pg-skip" href="#essentiel">Comprendre d’abord ↓</a></div>
+<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#quiz">Trouver mon PC →</a><a class="pg-skip" href="#comprendre">Comprendre d’abord ↓</a></div>
 </div>
 </header>
-<div class="pg-strip"><div><b>7</b><span>critères expliqués</span></div><div><b>4</b><span>questions simples</span></div><div><b data-compte="data/pc-portables.json produits">71</b><span>modèles repérés</span></div></div>
+<div class="pg-strip"><div><b>10</b><span>critères à cocher</span></div><div><b>7</b><span>critères expliqués</span></div><div><b data-compte="data/pc-portables.json produits">71</b><span>modèles repérés</span></div></div>
 </div>
 
+<div class="pg-tabbar"><div class="container-wide"><div class="pg-tabs" role="tablist" aria-label="Rubriques de la page">
+<button type="button" role="tab" id="pc-tab-quiz" data-hash="quiz" aria-controls="pc-zone-quiz" aria-selected="true">Quiz</button>
+<button type="button" role="tab" id="pc-tab-comprendre" data-hash="comprendre" aria-controls="pc-zone-comprendre" aria-selected="false" tabindex="-1">Comprendre</button>
+<button type="button" role="tab" id="pc-tab-modeles" data-hash="modeles" aria-controls="pc-zone-modeles" aria-selected="false" tabindex="-1">Modèles</button>
+<button type="button" role="tab" id="pc-tab-questions" data-hash="questions" aria-controls="pc-zone-questions" aria-selected="false" tabindex="-1">Questions</button>
+</div></div></div>
 <div class="container-wide hx-body">
-<section class="section" data-tone="teal" id="audit">
-<h2 class="section-heading">Quatre questions, une recommandation</h2>
-<p class="section-lead">Il n’y a pas de mauvaise réponse. Touchez une carte : la question suivante s’ouvre toute seule, et votre recommandation s’affiche dès la première réponse.</p>
-<div class="pc-audit" id="pc-audit"></div>
+<section class="pg-zone section" role="tabpanel" id="pc-zone-quiz" aria-labelledby="pc-tab-quiz" data-anchors="quiz audit profils analyse-modele">
+<h2 class="section-heading">Votre PC en quelques cases</h2>
+<p class="section-lead">Cochez ce qui compte pour vous, dans l’ordre que vous voulez. Les cinq PC les plus proches s’affichent à chaque case, et « Le juste PC » vous dit ce que le premier a en trop ou en moins.</p>
+<div class="qz" id="pc-quiz"><p class="qz-wait">Chargement du catalogue…</p></div>
 <article class="sp-card sp-analyzer pc-analyzer" id="analyse-modele" data-analyzer-category="pc-portables">
 <h3>Un PC vous tente déjà&nbsp;?</h3>
 <form class="model-analyzer-form" id="phone-analyzer-form">
@@ -102,18 +94,7 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <div aria-live="polite" class="model-analyzer-result" hidden="" id="phone-analyzer-result"></div>
 </article>
 </section>
-
-<section class="section" data-tone="teal" id="profils">
-<h2 class="section-heading">Vous vous reconnaissez&nbsp;?</h2>
-<p class="section-lead">Quatre façons d’utiliser un PC portable. Touchez la vôtre : on pré-remplit le questionnaire et on affiche tout de suite une recommandation.</p>
-<div class="pl-profiles">
-<article class="pl-profile hx-reveal"><figure class="pl-profile-photo"><img src="assets/photos/pc-etudiant-800.webp" srcset="assets/photos/pc-etudiant-800.webp 800w, assets/photos/pc-etudiant.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 285px" alt="Une étudiante prend des notes devant son ordinateur portable" loading="lazy" width="1600" height="1200"></figure><h3>Étudiant</h3><p>Cours, notes, recherches, visios. Un PC qui suit partout sans faire mal au dos.</p><dl><div><dt>Priorité</dt><dd>Poids et autonomie</dd></div><div><dt>On peut économiser sur</dt><dd>La carte graphique dédiée</dd></div></dl><a class="hx-link" href="#audit" data-usage="cours">Voir mes modèles</a></article>
-<article class="pl-profile hx-reveal"><figure class="pl-profile-photo"><img src="assets/photos/pc-bureau-800.webp" srcset="assets/photos/pc-bureau-800.webp 800w, assets/photos/pc-bureau.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 285px" alt="Un homme écrit dans un carnet à côté de son ordinateur portable, au bureau" loading="lazy" width="1600" height="1200"></figure><h3>Professionnel</h3><p>Mails, tableaux, visioconférences, vingt onglets ouverts. Il doit rester fluide toute la journée.</p><dl><div><dt>Priorité</dt><dd>16&nbsp;Go de mémoire, écran lisible</dd></div><div><dt>On peut économiser sur</dt><dd>La puissance graphique</dd></div></dl><a class="hx-link" href="#audit" data-usage="bureau">Voir mes modèles</a></article>
-<article class="pl-profile hx-reveal"><figure class="pl-profile-photo"><img src="assets/photos/pc-creation-800.webp" srcset="assets/photos/pc-creation-800.webp 800w, assets/photos/pc-creation.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 285px" alt="Un ordinateur portable affiche une galerie de photos, à côté d’une bougie" loading="lazy" width="1600" height="1200"></figure><h3>Créateur</h3><p>Photo, montage vidéo, 3D. Les gros fichiers et les exports ne doivent pas vous faire attendre.</p><dl><div><dt>Priorité</dt><dd>Processeur, mémoire, écran fidèle</dd></div><div><dt>On peut économiser sur</dt><dd>Le poids et l’autonomie</dd></div></dl><a class="hx-link" href="#audit" data-usage="creation">Voir mes modèles</a></article>
-<article class="pl-profile hx-reveal"><figure class="pl-profile-photo"><img src="assets/photos/pc-jeu-800.webp" srcset="assets/photos/pc-jeu-800.webp 800w, assets/photos/pc-jeu.webp 1600w" sizes="(max-width: 560px) 100vw, (max-width: 1000px) 50vw, 285px" alt="Deux mains tiennent une manette de jeu devant un écran" loading="lazy" width="1600" height="1200"></figure><h3>Joueur</h3><p>Des jeux récents, fluides et beaux. Ici, la puissance passe avant le reste.</p><dl><div><dt>Priorité</dt><dd>Carte graphique et écran rapide</dd></div><div><dt>On peut économiser sur</dt><dd>Le poids et l’autonomie</dd></div></dl><a class="hx-link" href="#audit" data-usage="jeu">Voir mes modèles</a></article>
-</div>
-</section>
-
+<section class="pg-zone" role="tabpanel" id="pc-zone-comprendre" aria-labelledby="pc-tab-comprendre" data-anchors="comprendre essentiel criteres piege critere-" hidden>
 <section class="section" data-tone="teal" id="essentiel">
 <h2 class="section-heading">Trois idées pour ne pas se tromper</h2>
 <p class="section-lead">Pour comprendre pourquoi on vous recommande ce qu’on vous recommande, voici l’essentiel en trois idées. Le reste de la page détaille chaque critère.</p>
@@ -123,29 +104,28 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <article class="pl-rule hx-reveal"><span class="pl-num" aria-hidden="true">3</span><h3>Ne payez pas ce que vous n’utilisez pas</h3><p>Une carte graphique dédiée ne sert qu’au jeu, à la 3D et au montage vidéo. Pour étudier, écrire ou naviguer, elle ajoute surtout du poids, de la chaleur et du prix.</p></article>
 </div>
 <p class="pl-ignore"><b>Au début, vous pouvez ignorer :</b> la fréquence en GHz, les heures d’autonomie annoncées par le fabricant et les mots « gaming » ou « pro » écrits sur la boîte. Ils pèsent bien moins que les trois idées ci-dessus.</p>
-<p class="pl-next">Ces trois règles sont détaillées dans les critères, juste après. <a class="hx-link" href="#criteres">Voir les critères</a> Vous les avez déjà comprises&nbsp;? <a class="hx-link" href="#modeles">Passez directement au catalogue</a>.</p>
+<p class="pl-next">Ces trois règles sont détaillées dans les critères, juste après. Vous les avez déjà comprises&nbsp;? <a class="hx-link" href="#modeles">Passez au catalogue</a>.</p>
 </section>
-
 <section class="section" data-tone="teal" id="criteres">
 <h2 class="section-heading">Sept critères, une boussole</h2>
 <p class="section-lead">Vous voulez comprendre pourquoi on vous recommande ce PC&nbsp;? Explorez les critères : c’est facultatif. Un critère est déjà ouvert pour vous montrer comment ça marche ; touchez les autres au besoin. Les démos comparent des cas types ; les valeurs affichées sont indicatives.</p>
 <div class="pg-tools"><button class="pg-switch" id="pg-motion" type="button" aria-pressed="false">Mettre les animations en pause</button></div>
 <div id="pc-criteres"><noscript><p>Les démonstrations interactives nécessitent JavaScript. Le <a href="lexique-pc-portables.html">lexique</a> explique chaque critère.</p></noscript></div>
 </section>
-
 <section class="section" data-tone="teal" id="piege">
 <h2 class="section-heading">Même nom, pas la même machine</h2>
 <div id="pc-nomenclature"><noscript><p>Cette démonstration nécessite JavaScript : un même PC peut exister sous plusieurs références (par exemple « 15IAX11 » ou « 15IRX11 ») avec des composants différents.</p></noscript></div>
 </section>
-
+<div class="pcx" id="pc-comprendre" hidden></div>
+</section>
+<section class="pg-zone" role="tabpanel" id="pc-zone-modeles" aria-labelledby="pc-tab-modeles" data-anchors="modeles" hidden>
 <section class="section" data-tone="teal" id="modeles">
 <h2 class="section-heading">Tous les modèles, à explorer librement</h2>
-<p class="section-lead">Filtrez par profil et par budget. Chaque modèle reçoit une note sur 10 pour un profil donné : ce n’est pas une note de qualité, un excellent PC de jeu aura une mauvaise note « étudiant ».</p>
+<p class="section-lead">Filtrez par profil et par budget. Chaque modèle reçoit une note pour un profil donné : ce n’est pas une note de qualité, un excellent PC de jeu aura une mauvaise note « étudiant ».</p>
 <div id="pc-catalogue"><p>Chargement du catalogue…</p></div>
 </section>
-
-<div class="pcx" id="pc-comprendre" hidden></div>
-
+</section>
+<section class="pg-zone" role="tabpanel" id="pc-zone-questions" aria-labelledby="pc-tab-questions" data-anchors="questions faq lexique" hidden>
 <section class="section" data-tone="teal" id="faq">
 <h2 class="section-heading">Ce que tout le monde se demande</h2>
 <p class="section-lead">Les réponses courtes aux doutes qui reviennent le plus souvent avant un achat.</p>
@@ -155,22 +135,15 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <details class="pl-q"><summary>Windows, macOS ou ChromeOS&nbsp;?</summary><p>Regardez d’abord vos logiciels et vos autres appareils. Windows offre le plus large choix de machines et de jeux. macOS s’accorde avec l’iPhone et l’iPad. ChromeOS est simple et léger, mais très centré sur le web.</p></details>
 <details class="pl-q"><summary>L’autonomie annoncée est-elle réelle&nbsp;?</summary><p>Rarement : ces chiffres sont mesurés dans des conditions idéales (écran peu lumineux, tâches légères). La capacité de la batterie, en Wh, donne un repère ; les tests indépendants sont plus fiables que la boîte.</p></details>
 <details class="pl-q"><summary>Quel budget prévoir&nbsp;?</summary><p>Sous 800&nbsp;€ : bureautique et études légères. De 800 à 1&nbsp;200&nbsp;€ : un PC polyvalent avec 16&nbsp;Go et 512&nbsp;Go. De 1&nbsp;200 à 1&nbsp;800&nbsp;€ : un meilleur écran, plus de mémoire ou une carte graphique dédiée. Au-delà : réservé aux besoins exigeants.</p></details>
-<details class="pl-q"><summary>Je ne comprends pas la référence d’un PC. Que faire&nbsp;?</summary><p>Collez le lien de la fiche dans <a href="#analyse-modele">l’analyseur</a> : il identifie le modèle exact et vous dit s’il convient à votre usage.</p></details>
+<details class="pl-q"><summary>Je ne comprends pas la référence d’un PC. Que faire&nbsp;?</summary><p>Collez le lien de la fiche dans <a href="#analyse-modele">l’analyseur</a> (onglet Quiz) : il identifie le modèle exact et vous dit s’il convient à votre usage.</p></details>
 </div>
 </section>
-
 <section class="section" data-tone="orchid" id="lexique">
 <details class="pc-lex-wrap"><summary class="pc-lex-sum"><span>Le lexique en clair</span><span class="pc-lex-chev" aria-hidden="true">+</span></summary>
 <p class="section-lead">Les termes qui reviennent le plus souvent sur une fiche produit, expliqués simplement.</p>
 <div class="pc-lexique" id="pc-lexique"><p>Chargement du lexique…</p></div></details>
 <p><a class="hx-link" href="lexique-pc-portables.html">Ouvrir le lexique complet →</a></p>
 </section>
-
-<section class="section pl-endwrap" id="suite">
-<div class="pl-end hx-reveal">
-<div><h2>45 secondes pour trouver votre PC</h2><p>Quatre questions, aucune connaissance technique requise. Vous obtenez un profil, un modèle conseillé et une option moins chère.</p></div>
-<div class="pl-end-btns"><a class="pl-btn" href="#audit">Ma recommandation →</a><a class="pl-btn alt" href="#analyse-modele">Analyser un lien</a></div>
-</div>
 </section>
 </div>
 </div>
@@ -200,6 +173,9 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <script src="assets/js/theme.js" defer></script>
 <script src="assets/js/site-tools.js" defer></script>
 <script src="assets/js/pc-icons.js" defer></script>
+<script src="assets/js/quiz-cases.js" defer></script>
+<script src="assets/js/pc-quiz-logic.js" defer></script>
+<script src="assets/js/pc-quiz.js" defer></script>
 <script src="assets/js/pc-visuals.js" defer></script>
 <script src="assets/js/pc-comprendre.js" defer></script>
 <script src="assets/js/pc-guide-art.js" defer></script>

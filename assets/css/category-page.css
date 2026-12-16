@@ -425,3 +425,20 @@ body.site-redesign main .pj-weights li, body.site-redesign main .pj-weights > * 
 select.visually-hidden { width: 1px !important; min-width: 0 !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; }
 /* Thème sombre : la couleur d’action est claire, l’étiquette passe en texte sombre. */
 .dark-theme body.site-redesign main .pj-prof-item .pg-best-k, .dark-theme .pg-best-k { color: #18191d; }
+
+/* Onglets de rubriques (PC portables) : même barre que la page Smartphones */
+.pg-tabbar { position: sticky; top: var(--header-h, 68px); z-index: 20; margin-top: clamp(20px, 3vw, 32px); background: var(--paper); border-block: 1px solid var(--line-soft); }
+.pg-tabs { display: flex; gap: 6px; padding: 8px 0; overflow-x: auto; scrollbar-width: none; }
+.pg-tabs::-webkit-scrollbar { display: none; }
+.pg-tabs [role="tab"] { flex: none; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink);
+  font: 600 1rem/1.2 var(--sans); cursor: pointer; }
+.pg-tabs [role="tab"]:hover { background: var(--paper-3); }
+.pg-tabs [role="tab"][aria-selected="true"] { background: var(--action); color: #fff; }
+.dark-theme .pg-tabs [role="tab"][aria-selected="true"] { color: #18191d; }
+.pg-tabs [role="tab"]:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.pg-zone[hidden] { display: none; }
+.pg-zone > .section:first-child { padding-top: clamp(24px, 3vw, 40px); }
+@media (max-width: 640px) {
+  .pg-tabs { gap: 2px; }
+  .pg-tabs [role="tab"] { padding: 8px 12px; font-size: .9375rem; }
+}

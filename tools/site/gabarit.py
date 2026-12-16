@@ -11,7 +11,7 @@ SITE = 'https://guide-achat-new.vercel.app/'
 # Page → cible de « Ma recommandation » (le questionnaire de la catégorie, sinon le sélecteur de l’accueil).
 PAGES = {
     'index.html': '#essayer',
-    'pc-portables.html': '#audit',
+    'pc-portables.html': '#quiz',
     'projecteurs.html': '#profils',
     'montres.html': '#choisir',
     'smartphones.html': '#sg-parcours',

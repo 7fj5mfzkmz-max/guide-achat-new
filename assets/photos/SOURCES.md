@@ -2,7 +2,7 @@
 
 Photos libres de droits trouvées sur Wikimedia Commons (licence vérifiée sur la page de chaque fichier). Recadrées en 4:3, 1600 × 1200, WebP qualité 80 (ffmpeg). Les fichiers `couv-*.webp` sont des recadrages panoramiques 2:1 (jusqu’à 2400 × 1200, qualité 72) des mêmes photos, pour les ouvertures pleine largeur : même source, même licence que le fichier du même nom. Crédits publics : `a-propos.html#credits-visuels`. Les fichiers CC BY-SA restent sous CC BY-SA.
 
-Les fichiers `vignette-*.webp` (360 × 270) sont des réductions des photos de catégorie, pour le menu « Catégories » : même source, même licence. Les variantes `*-800.webp` (800 × 600) et `couv-*-1200.webp` (1200 × 600) sont des réductions pour les petits écrans, servies par `srcset` : même source, même licence. Elles illustrent des familles de produits et des usages, jamais un modèle du catalogue. Pour en ajouter une : même format, même source (CC0, domaine public ou CC BY / BY-SA), une ligne ici et une dans les crédits.
+Les fichiers `vignette-*.webp` (360 × 270) sont des réductions des photos de catégorie, pour le menu « Catégories » : même source, même licence. Les variantes `*-800.webp` (800 × 600) et `couv-*-1200.webp` (1200 × 600) sont des réductions pour les petits écrans, servies par `srcset` ; les `pc-*-96.webp` (96 × 96, recadrage carré) servent de vignettes dans le quiz PC : même source, même licence. Elles illustrent des familles de produits et des usages, jamais un modèle du catalogue. Pour en ajouter une : même format, même source (CC0, domaine public ou CC BY / BY-SA), une ligne ici et une dans les crédits.
 
 | Fichier | Source | Auteur | Licence |
 |---|---|---|---|

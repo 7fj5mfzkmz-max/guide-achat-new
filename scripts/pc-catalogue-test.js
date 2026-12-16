@@ -110,9 +110,11 @@ check('Prix avec centimes et système sans OS respectés dans les filtres', () =
   const vm = require('node:vm');
   const context = { Intl };
   vm.createContext(context);
-  vm.runInContext(source.match(/function osOf\(p\)\{[^\n]+/)[0] + '\n' + source.match(/function euro\(n\)\{[^\n]+/)[0], context);
-  assert.equal(context.osOf(byId.get('asus-v16-v3607nmq-tk036')), 'sans');
-  assert.equal(context.osOf(byId.get('hp-15-fd0154nf')), 'windows');
+  vm.runInContext(source.match(/function euro\(n\)\{[^\n]+/)[0], context);
+  /* Le critère « Système » du quiz : un PC vendu sans Windows ne coche pas la case Windows. */
+  const win = require('../assets/js/pc-quiz-logic.js').steps().find(s => s.id === 'systeme').options.find(o => o.id === 'windows');
+  assert.equal(win.test(byId.get('asus-v16-v3607nmq-tk036')), false);
+  assert.equal(win.test(byId.get('hp-15-fd0154nf')), true);
   assert.match(context.euro(799.95), /799,95/);
   assert.match(context.euro(800), /800/);
 });

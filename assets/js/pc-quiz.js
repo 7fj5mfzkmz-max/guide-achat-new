@@ -1,0 +1,204 @@
+/* Quiz PC portables (interface) : cases à cocher, résultats encadrés et « Le juste PC ».
+   Logique : assets/js/quiz-cases.js (moteur commun) et assets/js/pc-quiz-logic.js (critères PC), testés par scripts/pc-quiz-test.js.
+   Données : data/pc-portables.json. Rien ne fait défiler la page sans action explicite. */
+(function () {
+  'use strict';
+  var root = document.getElementById('pc-quiz');
+  if (!root || !window.QuizCases || !window.PcQuiz) return;
+  var P = window.PcQuiz, eng = null, open = { usage: true }, last = {};
+
+  var ICO = {
+    usage: '<circle cx="12" cy="7.6" r="3.4"/><path d="M4.8 20.4a7.7 7.7 0 0 1 14.4 0"/>',
+    budget: '<path d="M4 6a2 2 0 0 1 2-2h6l8 8a2 2 0 0 1 0 3l-5 5a2 2 0 0 1-3 0l-8-8z"/><circle cx="8.5" cy="8.5" r="1"/>',
+    poids: '<path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    autonomie: '<rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10.5v3M6.5 10v4M9.5 10v4M12.5 10v4"/>',
+    taille: '<rect x="3" y="5" width="18" height="12" rx="1.6"/><path d="M2 19h20"/>',
+    ecran: '<rect x="3" y="5" width="18" height="12" rx="1.6"/><path d="m8 14 4-5 3 3 2-2"/>',
+    memoire: '<rect x="3" y="8" width="18" height="8" rx="1.2"/><path d="M6 11h2M10 11h2M14 11h2M7 16v3M12 16v3M17 16v3"/>',
+    stockage: '<ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6M5 12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6"/>',
+    graphique: '<rect x="2.5" y="7" width="19" height="9" rx="1.5"/><circle cx="9" cy="11.5" r="2.6"/><circle cx="16" cy="11.5" r="2.6"/><path d="M5 16v3M8 16v3"/>',
+    systeme: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h5"/>'
+  };
+  function icon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICO[id] || '') + '</svg>'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function euro(n) { return n ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: n % 1 ? 2 : 0 }).format(n) : ''; }
+  function short(o) { return o.label.replace(/ \(.*\)$/, ''); }
+  function title(p) { var b = p.marque || '', n = p.nom || ''; return b && n.toLowerCase().indexOf(b.toLowerCase()) === 0 ? n : (b ? b + ' ' : '') + n; }
+
+  /* ---------- Squelette ---------- */
+  function build() {
+    root.innerHTML =
+      '<div class="qz-bar"><p class="qz-progress" id="pcq-progress" aria-live="polite"></p>' +
+      '<button type="button" class="qz-reset" id="pcq-reset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>Tout décocher</button></div>' +
+      '<div class="qz-grid"><ol class="qz-steps" id="pcq-steps">' + eng.steps.map(function (s) {
+        return '<li class="qz-step" id="pcq-step-' + s.id + '">' +
+          '<button type="button" class="qz-step-btn" id="pcq-btn-' + s.id + '" aria-expanded="false" aria-controls="pcq-panel-' + s.id + '">' +
+          '<span class="qz-ico">' + icon(s.id) + '</span><span class="qz-step-tt"><span class="qz-step-t">' + esc(s.titre) + '</span>' +
+          '<span class="qz-step-v" id="pcq-status-' + s.id + '"></span></span><span class="qz-chev" aria-hidden="true"></span></button>' +
+          '<div class="qz-panel" id="pcq-panel-' + s.id + '" role="group" aria-labelledby="pcq-btn-' + s.id + '" hidden>' +
+          '<p class="qz-q">' + esc(s.question) + (s.single ? '' : ' <span class="qz-q-n">Plusieurs réponses possibles</span>') + '</p>' +
+          '<ul class="qz-opts' + (s.id === 'usage' ? ' qz-opts-usage' : '') + (s.single ? ' qz-opts-single' : '') + '" id="pcq-opts-' + s.id + '"></ul>' +
+          '<p class="qz-explain" id="pcq-explain-' + s.id + '" aria-live="polite" hidden></p>' +
+          '<p class="qz-aide">' + esc(s.aide) + '</p></div></li>';
+      }).join('') + '</ol>' +
+      '<div class="qz-result" id="pcq-result" aria-live="polite"></div></div>' +
+      '<div class="qz-band" id="pcq-band" hidden><button type="button" class="qz-band-in" id="pcq-band-btn"><span class="qz-band-n" id="pcq-band-n"></span>' +
+      '<span class="qz-band-t" id="pcq-band-t"></span><span class="qz-band-go">Voir</span></button></div>';
+  }
+
+  /* ---------- Critères ---------- */
+  function renderSteps() {
+    eng.steps.forEach(function (s) {
+      var on = eng.chosenList(s.id), li = document.getElementById('pcq-step-' + s.id), isOpen = !!open[s.id];
+      li.classList.toggle('is-done', on.length > 0);
+      li.classList.toggle('is-open', isOpen);
+      document.getElementById('pcq-btn-' + s.id).setAttribute('aria-expanded', String(isOpen));
+      document.getElementById('pcq-panel-' + s.id).hidden = !isOpen;
+      document.getElementById('pcq-status-' + s.id).textContent = on.length ? on.map(short).join(' · ') : 'Peu importe';
+      document.getElementById('pcq-opts-' + s.id).innerHTML = s.options.map(function (o) {
+        var sel = eng.isOn(s.id, o.id), n = eng.availability(s.id, o.id).ok;
+        var m = /^(.*?) \((.*)\)$/.exec(o.label), lab = s.budget ? o.label.replace(/^Jusqu’à /, '') : (m ? m[1] : o.label);
+        var det = o.detail || (m ? m[2] : '');
+        return '<li><button type="button" class="qz-opt' + (sel ? ' is-on' : '') + '" data-step="' + s.id + '" data-opt="' + o.id + '" aria-pressed="' + sel + '">' +
+          (o.photo ? '<img class="qz-photo" src="assets/photos/' + o.photo + '-96.webp" alt="" width="40" height="40" loading="lazy" decoding="async">' : '<span class="qz-box" aria-hidden="true"></span>') +
+          '<span class="qz-lab">' + esc(lab) + (det ? ' <span class="qz-det">' + esc(det) + '</span>' : '') + '</span>' +
+          '<span class="qz-count" title="' + n + ' modèle' + (n > 1 ? 's' : '') + ' du catalogue">' + n + '</span></button></li>';
+      }).join('');
+      var ex = document.getElementById('pcq-explain-' + s.id), o = last[s.id] && eng.option(s.id, last[s.id]);
+      ex.innerHTML = o && o.adv ? '<b>' + esc(short(o)) + '</b> · ' + esc(o.adv) + (o.comp ? ' <span>Compromis : ' + esc(o.comp) + '</span>' : '') : '';
+      ex.hidden = !ex.innerHTML;
+    });
+  }
+
+  /* ---------- Résultats ---------- */
+  function priceHtml(p) {
+    var v = eng.price(p);
+    return (v ? '<span class="qz-price">' + euro(v) + '</span>' : '<span class="qz-price is-nd">Prix à vérifier</span>') +
+      (eng.overBudget(p) ? '<span class="qz-over">Au-dessus de votre budget</span>' : '');
+  }
+  function scoreTxt(f) { return f.total ? String(f.points).replace('.', ',') + ' critère' + (f.points > 1 ? 's' : '') + ' sur ' + f.total : ''; }
+  function fitList(f) {
+    return '<ul class="qz-fit">' + f.rows.map(function (r) {
+      var k = r.match === true ? 'ok' : r.match === null ? 'nd' : 'ko';
+      return '<li class="is-' + k + '"><span class="qz-fit-m" aria-hidden="true">' + { ok: '✓', ko: '✗', nd: '?' }[k] + '</span><span class="visually-hidden">' +
+        { ok: 'Respecté', ko: 'Non respecté', nd: 'Non renseigné' }[k] + ' : </span>' + esc(r.step.titre) + ' <small>' + esc(eng.chosenList(r.step.id).map(short).join(' ou ')) + '</small></li>';
+    }).join('') + '</ul>';
+  }
+  function usages() { return eng.chosenList('usage').map(function (o) { return o.id; }); }
+  /* Le juste PC : besoin (repère) face au niveau du PC, composant par composant. */
+  function justeHtml(p) {
+    var j = P.justePc(p, usages());
+    if (!j) return '<div class="qz-juste is-wait"><p class="qz-juste-h">Le juste PC</p><p>Cochez un usage : on vous montre ce que ce PC a en trop, ou en moins, pour vous.</p></div>';
+    return '<div class="qz-juste"><p class="qz-juste-h">Le juste PC <span>ce dont vous avez besoin, face à ce qu’il apporte</span></p><ul>' + j.rows.map(function (r) {
+      var pct = r.v === null ? 0 : Math.min(100, Math.round((r.id === 'poids' ? r.v : r.v) / r.max * 100));
+      var need = Math.min(100, Math.round(r.need / r.max * 100));
+      return '<li class="is-' + r.st + '"><span class="qz-j-l">' + esc(r.label) + '</span>' +
+        '<span class="qz-j-bar" aria-hidden="true"><i style="width:' + pct + '%"></i><b style="left:' + need + '%"></b></span>' +
+        '<span class="qz-j-st">' + { juste: 'Juste', trop: 'En trop', court: 'Trop juste', inconnu: 'Inconnu' }[r.st] + '</span>' +
+        '<span class="qz-j-t">' + esc(r.txt) + '</span></li>';
+    }).join('') + '</ul><p class="qz-juste-v">' + esc(j.verdict) + '</p>' +
+      '<p class="qz-fine">Le trait vertical marque le besoin de votre usage (repère du guide) ; la barre, ce qu’apporte le PC.</p></div>';
+  }
+  function trop(p) {
+    var j = P.justePc(p, usages()); if (!j) return '';
+    var t = j.rows.filter(function (r) { return r.st === 'trop'; }).map(function (r) { return r.label.toLowerCase(); });
+    var c = j.rows.filter(function (r) { return r.st === 'court'; }).map(function (r) { return r.label.toLowerCase(); });
+    return t.length || c.length ? '<p class="qz-mini">' + (t.length ? '<span class="is-trop">En trop : ' + esc(t.join(', ')) + '</span>' : '') +
+      (c.length ? '<span class="is-court">Trop juste : ' + esc(c.join(', ')) + '</span>' : '') + '</p>' : '<p class="qz-mini"><span class="is-juste">Taillé pour vous</span></p>';
+  }
+  function fiche(p) {
+    var car = p.caracteristiques || {}, L = [['processeur', 'Processeur'], ['ram', 'Mémoire'], ['stockage', 'Stockage'], ['ecran', 'Écran'], ['gpu', 'Carte graphique'], ['poids', 'Poids'], ['autonomie', 'Autonomie'], ['os', 'Système'], ['chargeur', 'Chargeur']];
+    var dl = L.filter(function (a) { return car[a[0]]; }).map(function (a) { return '<div><dt>' + a[1] + '</dt><dd>' + esc(car[a[0]]) + '</dd></div>'; }).join('');
+    var li = function (a) { return (a || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join(''); };
+    var links = [];
+    if (p.idealo_url) links.push('<a class="hx-link" href="' + esc(p.idealo_url) + '" target="_blank" rel="noopener">Comparer les prix (Idealo)</a>');
+    if (p.marchand_url) links.push('<a class="hx-link" href="' + esc(p.marchand_url) + '" target="_blank" rel="noopener">Voir la configuration chez le marchand</a>');
+    return '<details class="qz-more"><summary>Voir sa fiche</summary>' + (dl ? '<dl class="qz-dl">' + dl + '</dl>' : '') +
+      ((p.points_forts || []).length ? '<p class="qz-sub">Points forts</p><ul>' + li(p.points_forts) + '</ul>' : '') +
+      ((p.points_faibles || []).length ? '<p class="qz-sub">Limites</p><ul>' + li(p.points_faibles) + '</ul>' : '') +
+      (p.prix_note ? '<p class="qz-fine">' + esc(p.prix_note) + '</p>' : '') + (links.length ? '<p class="qz-links">' + links.join('') + '</p>' : '') + '</details>';
+  }
+  var best = null, bestFit = null;
+  function renderResult() {
+    var box = document.getElementById('pcq-result');
+    if (!eng.criteria().length) {
+      best = null;
+      box.innerHTML = '<div class="qz-wait"><p class="qz-sub" id="pcq-result-title">Vos résultats</p><p>Cochez au moins une case : les cinq PC les plus proches de votre demande s’affichent ici, et « Le juste PC » vous dit ce que le premier a en trop ou en moins.</p></div>';
+      band(); return;
+    }
+    var recos = eng.recommend(5), all = eng.results().length;
+    best = recos[0]; bestFit = eng.fit(best);
+    var tie = recos.slice(1).some(function (q) { return eng.fit(q).points === bestFit.points; });
+    box.innerHTML = '<p class="qz-sub" id="pcq-result-title">Vos résultats</p>' +
+      '<p class="qz-why">' + (all ? all + ' modèle' + (all > 1 ? 's cochent' : ' coche') + ' toutes vos cases.' : 'Aucun modèle ne coche toutes vos cases : voici les plus proches.') + '</p>' +
+      '<article class="qz-rc is-best"><p class="qz-rc-k">Meilleur choix</p><h3 class="qz-rc-name">' + esc(title(best)) + '</h3>' +
+      '<p class="qz-rc-meta">' + priceHtml(best) + '<span class="qz-score">' + scoreTxt(bestFit) + '</span></p>' + fitList(bestFit) +
+      (tie ? '<p class="qz-fine">À égalité de cases avec d’autres modèles : il passe devant grâce à son adéquation à votre usage.</p>' : '') +
+      justeHtml(best) + fiche(best) + '</article>' +
+      (recos.length > 1 ? '<p class="qz-sub qz-others">Autres options, du moins cher au plus cher</p><ol class="qz-list">' + recos.slice(1).map(function (q) {
+        var f = eng.fit(q);
+        return '<li><article class="qz-rc"><h3 class="qz-rc-name">' + esc(title(q)) + '</h3><p class="qz-rc-meta">' + priceHtml(q) +
+          '<span class="qz-score">' + scoreTxt(f) + '</span></p>' + fitList(f) + trop(q) + fiche(q) + '</article></li>';
+      }).join('') + '</ol>' : '') +
+      '<p class="qz-fine">Le premier coche le plus de cases, quel que soit son prix ; à égalité, l’usage coché le mieux servi passe devant. Une donnée absente de la fiche compte pour moitié.</p>';
+    band();
+  }
+  /* Barre du bas (mobile surtout) : visible pendant que l’on coche, masquée quand les résultats sont à l’écran. */
+  var resultVisible = false, stepsVisible = true;
+  function band() {
+    var b = document.getElementById('pcq-band'), panel = root.closest('[role="tabpanel"]');
+    if (!b) return;
+    var show = !!best && stepsVisible && !resultVisible && !(panel && panel.hidden);
+    b.hidden = !show;
+    if (!show) return;
+    document.getElementById('pcq-band-n').textContent = scoreTxt(bestFit).replace(/ critères? sur /, '/');
+    document.getElementById('pcq-band-t').textContent = 'Meilleur choix : ' + title(best);
+  }
+  function progress() {
+    var n = eng.criteria().length;
+    document.getElementById('pcq-progress').innerHTML = n ? '<b>' + n + '</b> case' + (n > 1 ? 's' : '') + ' cochée' + (n > 1 ? 's' : '') + ' · résultats mis à jour' : 'Aucune case cochée';
+    document.getElementById('pcq-reset').hidden = !n;
+  }
+  function render() { renderSteps(); renderResult(); progress(); }
+
+  function onClick(e) {
+    var t = e.target.closest('button');
+    if (!t) return;
+    if (t.classList.contains('qz-step-btn')) { var id = t.id.replace('pcq-btn-', ''); open[id] = !open[id]; renderSteps(); return; }
+    if (t.dataset.opt) {
+      var s = t.dataset.step, o = t.dataset.opt;
+      eng.toggle(s, o);
+      last[s] = eng.isOn(s, o) ? o : null;
+      render();
+      var again = document.querySelector('#pcq-opts-' + s + ' [data-opt="' + o + '"]');
+      if (again) again.focus({ preventScroll: true });
+      if (s === 'usage') document.dispatchEvent(new CustomEvent('pc:profile', { detail: { id: usages()[0] || null } }));
+      return;
+    }
+    if (t.id === 'pcq-reset') { eng.reset(); last = {}; render(); document.dispatchEvent(new CustomEvent('pc:profile', { detail: { id: null } })); return; }
+    if (t.id === 'pcq-band-btn') {
+      var r = document.getElementById('pcq-result'), rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      r.scrollIntoView({ block: 'start', behavior: rm ? 'auto' : 'smooth' });
+      var h = document.getElementById('pcq-result-title'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    }
+  }
+
+  function start(data) {
+    eng = new window.QuizCases.Engine(data.produits || [], P.steps(), { tiebreak: P.tiebreak, price: P.price });
+    build(); render();
+    root.addEventListener('click', onClick);
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (x) {
+          if (x.target.id === 'pcq-result') resultVisible = x.isIntersecting;
+          if (x.target.id === 'pcq-steps') stepsVisible = x.isIntersecting;
+        });
+        band();
+      }, { rootMargin: '-100px 0px -80px' });
+      io.observe(document.getElementById('pcq-result')); io.observe(document.getElementById('pcq-steps'));
+    }
+    document.addEventListener('pg:tab', band);
+  }
+  fetch('data/pc-portables.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(start).catch(function () { root.innerHTML = '<p class="qz-wait">Le catalogue n’a pas pu être chargé. Rechargez la page.</p>'; });
+})();

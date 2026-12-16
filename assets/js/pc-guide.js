@@ -113,7 +113,7 @@ function setupCriteria(){
   '<header class="pg-ph"><h3 id="pg-h-'+c.k+'" tabindex="-1">'+c.n+'</h3><span class="pg-ph-n">Critère '+(i+1)+' sur '+COMP.length+'</span><span class="pg-imp-tag">Important pour vous</span></header>'+
   '<div class="pg-top"><div class="pg-art">'+(ART[c.k]||'')+'</div><div class="pg-copy"><p class="pg-why">'+c.why+'</p><p class="pg-tip"><b>Le bon réglage</b>'+c.tip+'</p></div></div>'+
   '<div class="pg-more pcx">'+d+'</div>'+
-  '<nav class="pg-step" aria-label="Après « '+c.n+' »">'+(prev?'<button type="button" class="pg-btn alt" data-comp="'+prev.k+'">← '+prev.n+'</button>':'<span></span>')+(next?'<button type="button" class="pg-btn" data-comp="'+next.k+'">'+next.n+' →</button>':'<a class="pg-btn" href="#audit">Passer au questionnaire →</a>')+'</nav></article>'}).join('');
+  '<nav class="pg-step" aria-label="Après « '+c.n+' »">'+(prev?'<button type="button" class="pg-btn alt" data-comp="'+prev.k+'">← '+prev.n+'</button>':'<span></span>')+(next?'<button type="button" class="pg-btn" data-comp="'+next.k+'">'+next.n+' →</button>':'<a class="pg-btn" href="#quiz">Passer au quiz →</a>')+'</nav></article>'}).join('');
  var list='<ol class="pg-list" id="pg-list">'+COMP.map(function(c,i){return '<li class="pg-li" data-li="'+c.k+'"><button type="button" class="pg-row" data-comp="'+c.k+'" aria-pressed="false" aria-controls="pg-p-'+c.k+'" style="--i:'+i+'"><span class="pg-row-no">0'+(i+1)+'</span><span class="pg-row-ico">'+c.ico+'</span><span class="pg-row-t"><b>'+c.n+'</b><small>'+c.hook+'</small></span><span class="pg-row-chev" aria-hidden="true">+</span></button></li>'}).join('')+'</ol>';
  var prog='<div class="pg-prog" id="pg-prog" aria-live="polite"><p><b id="pg-prog-n">0</b> / '+COMP.length+' critères vus <span id="pg-prog-msg"></span></p><i><b id="pg-prog-bar"></b></i></div>';
  host.innerHTML='<p class="pg-imp" id="pg-imp" hidden></p>'+prog+'<div class="pg-wrap"><div class="pg-cmpcol"><div class="pg-cmp" id="pg-cmp" role="group" aria-label="Boussole des critères : choisissez un composant"><svg class="pg-ring" viewBox="0 0 400 400" aria-hidden="true" focusable="false"><circle cx="200" cy="200" r="152"/><circle cx="200" cy="200" r="100" class="in"/>'+ticks+spokes+'</svg>'+nodes+'<div class="pg-hub"><span class="pg-hublbl">Cœur de la machine</span>'+hub+'</div></div><p class="pg-hint">Touchez un point : le critère s’affiche avec sa démo. Touchez-le à nouveau pour le replier.</p></div>'+list+'<div class="pg-panels" id="pg-panels">'+panels+'</div></div>';
@@ -133,7 +133,7 @@ var rng=document.getElementById('pg-rng'),box=PANELS.querySelector('.pg-ecr');
  if(mq.addEventListener)mq.addEventListener('change',place);else if(mq.addListener)mq.addListener(place);
  place();
  function progress(){var n=Object.keys(seen).length,done=n===COMP.length;document.getElementById('pg-prog-n').textContent=n;document.getElementById('pg-prog-bar').style.width=(n/COMP.length*100)+'%';
-  var m=document.getElementById('pg-prog-msg'),nx=COMP.filter(function(c){return !seen[c.k]})[0];m.innerHTML=done?'Bravo, vous avez fait le tour ! <a class="pg-prog-go" href="#audit">Trouver mon PC →</a>':'Suivant : <button type="button" class="hx-link pg-prog-next" data-comp="'+nx.k+'">'+nx.n+' →</button>';
+  var m=document.getElementById('pg-prog-msg'),nx=COMP.filter(function(c){return !seen[c.k]})[0];m.innerHTML=done?'Bravo, vous avez fait le tour ! <a class="pg-prog-go" href="#quiz">Trouver mon PC →</a>':'Suivant : <button type="button" class="hx-link pg-prog-next" data-comp="'+nx.k+'">'+nx.n+' →</button>';
   document.getElementById('pg-prog').classList.toggle('is-done',done)}
  function pick(k,scroll){
   var c=byK(k);if(!c)return;
@@ -146,7 +146,8 @@ var rng=document.getElementById('pg-rng'),box=PANELS.querySelector('.pg-ecr');
   /* la démo se redessine (révélation) à chaque ouverture du critère */
   var dsc=p.querySelector('.pg-sc');if(dsc){dsc.classList.remove('pg-drawn');void dsc.offsetWidth;dsc.classList.add('pg-drawn')}
   if(scroll){if(mq.matches){var li=LIST.querySelector('[data-li="'+k+'"]');li.scrollIntoView({behavior:'smooth',block:'start'})}var h=p.querySelector('h3');if(h)h.focus({preventScroll:true})}
-  try{history.replaceState(null,'','#critere-'+k)}catch(_){}
+  /* l’adresse ne change que sur un choix de l’utilisateur (sinon l’ouverture par défaut changerait d’onglet) */
+  if(scroll!==false){try{history.replaceState(null,'','#critere-'+k)}catch(_){}}
  }
  /* Replier : toucher à nouveau le point actif referme le panneau ouvert. */
  function foldAll(){
@@ -240,20 +241,7 @@ function setupMotion(){
  set(!rm);b.addEventListener('click',function(){set(root.dataset.motion!=='on')});
  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('pg-offscreen',!e.isIntersecting)})},{rootMargin:'120px'});document.querySelectorAll('.pg-art,.pg-cmp,.pg-tv').forEach(function(n){io.observe(n)})}
 }
-/* ---------- cartes « profil » : un toucher répond à la première question du questionnaire ---------- */
-function setupProfiles(){
- document.querySelectorAll('.pl-profile [data-usage]').forEach(function(a){a.addEventListener('click',function(e){
-  var card=document.querySelector('.pc-audit-card[data-family="usage"]'),audit=document.getElementById('audit');if(!card||!audit)return;
-  e.preventDefault();
-  var opt=card.querySelector('[data-value="'+a.dataset.usage+'"]');
-  if(!card.classList.contains('is-open')){var h=card.querySelector('.pc-audit-head');if(h)h.click()}
-  if(opt)opt.click();
-  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,res=document.getElementById('pc-audit-result');
-  (res||audit).scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
-  try{history.replaceState(null,'','#audit')}catch(_){}
- })});
-}
 /* ---------- « pourquoi ? » : un lien data-why ouvre le critère de la boussole ---------- */
 document.addEventListener('click',function(e){var b=e.target.closest('[data-why]');if(b&&window.pcShowCriterion){e.preventDefault();window.pcShowCriterion(b.dataset.why)}});
-setupNomenclature();setupCriteria();setupMotion();setupProfiles();
+setupNomenclature();setupCriteria();setupMotion();
 })();

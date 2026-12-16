@@ -1,5 +1,5 @@
 'use strict';
-/* Parcours du guide visuel de pc-portables.html : hero, nomenclature, boussole des critères, démos, pause des animations. */
+/* Parcours du guide visuel de pc-portables.html (onglet Comprendre) : hero, nomenclature, boussole des critères, démos, onglets, pause des animations. */
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (_) { console.error('Playwright introuvable (npm install).'); process.exit(1); }
 const ROOT = path.resolve(process.env.SITE_ROOT || path.join(__dirname, '..'));
@@ -13,7 +13,7 @@ async function check(l, fn) { try { await fn(); console.log('OK    ' + l); } cat
   for (const [name, vp] of [['bureau', { width: 1280, height: 900 }], ['mobile', { width: 390, height: 800 }]]) {
     const page = await (await browser.newContext({ locale: 'fr-FR', viewport: vp })).newPage();
     const errs = []; page.on('pageerror', e => errs.push(e.message));
-    await page.goto(base + '/pc-portables.html', { waitUntil: 'networkidle' });
+    await page.goto(base + '/pc-portables.html#comprendre', { waitUntil: 'networkidle' });
     await check(name + ' : hero lisible, un seul h1, aucun résidu (mode détails, picker, liens « comprendre »)', async () => {
       if (await page.locator('h1').count() !== 1) throw new Error('h1');
       for (const s of ['#pc-detail-toggle', '.pc-audit-more', '.pcc-card', '.pcb', '#choisir-usage']) if (await page.locator(s).count()) throw new Error('résidu ' + s);
@@ -67,16 +67,18 @@ async function check(l, fn) { try { await fn(); console.log('OK    ' + l); } cat
     await check(name + ' : section facultative annoncée, liens de transition', async () => {
       const lead = await page.locator('#criteres .section-lead').innerText();
       if (!/facultatif/i.test(lead)) throw new Error('texte de pont absent');
-      if (!await page.locator('#essentiel .pl-next a[href="#criteres"]').count()) throw new Error('transition essentiel → critères');
+      if (!await page.locator('#essentiel .pl-next a[href="#modeles"]').count()) throw new Error('transition essentiel → catalogue');
     });
     await check(name + ' : ancre #critere-xxx ouvre le bon critère (au chargement et après)', async () => {
       await page.evaluate(() => { location.hash = '#critere-gpu'; });
       await page.waitForTimeout(500);
       if (await page.locator('.pg-panel:not([hidden])').getAttribute('data-k') !== 'gpu') throw new Error('hashchange');
     });
-    await check(name + ' : « Important pour vous » selon le profil', async () => {
-      await page.locator('.pl-profile [data-usage="jeu"]').click();
-      await page.waitForTimeout(600);
+    await check(name + ' : « Important pour vous » suit l’usage coché dans le quiz', async () => {
+      await page.locator('#pc-tab-quiz').click();
+      await page.locator('#pcq-opts-usage [data-opt="gamer"]').click();
+      await page.locator('#pc-tab-comprendre').click();
+      await page.waitForTimeout(300);
       const chips = await page.locator('#pg-imp .pg-imp-chip').allInnerTexts();
       if (chips.length < 2 || chips.length > 3) throw new Error('chips : ' + chips.join('|'));
       if (!chips.some(t => /carte graphique/i.test(t))) throw new Error('joueur sans carte graphique : ' + chips.join('|'));
@@ -89,29 +91,17 @@ async function check(l, fn) { try { await fn(); console.log('OK    ' + l); } cat
       const n = +(await page.locator('#pg-prog-n').innerText());
       if (n !== 7) throw new Error('compteur : ' + n + ' (attendu 7)');
     });
-    await check(name + ' : profil — un toucher répond à la première question', async () => {
-      await page.locator('.pl-profile [data-usage="jeu"]').click();
-      const t = await page.locator('.pc-audit-card[data-family="usage"] .pc-audit-state').innerText();
-      if (!/choisi|jouer/i.test(t) && await page.locator('.pc-audit-card[data-family="usage"].is-done').count() !== 1) throw new Error('question non répondue : ' + t);
-    });
-    await check(name + ' : ordre des sections (recommandation d’abord) et ancres', async () => {
-      const ids = await page.evaluate(() => [...document.querySelectorAll('main .section[id]')].map(s => s.id));
-      const want = ['audit', 'profils', 'essentiel', 'criteres', 'piege', 'modeles', 'faq', 'lexique', 'suite'];
-      if (JSON.stringify(ids) !== JSON.stringify(want)) throw new Error(ids.join(','));
-      const hrefs = await page.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href').slice(1)).filter(h => h && !document.getElementById(h) && !/^critere-/.test(h)));
+    await check(name + ' : quatre onglets, ancres anciennes et nouvelles valides', async () => {
+      const tabs = await page.locator('.pg-tabs [role="tab"]').allInnerTexts();
+      if (JSON.stringify(tabs.map(t => t.trim())) !== JSON.stringify(['Quiz', 'Comprendre', 'Modèles', 'Questions'])) throw new Error(tabs.join(','));
+      if (await page.locator('.pg-tabbar').evaluate(n => getComputedStyle(n).position) !== 'sticky') throw new Error('barre non collante');
+      const tabsIds = ['quiz', 'comprendre', 'modeles', 'questions'];
+      const hrefs = await page.evaluate(ids => [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href').slice(1)).filter(h => h && !document.getElementById(h) && !/^critere-/.test(h) && ids.indexOf(h) < 0), tabsIds);
       if (hrefs.length) throw new Error('ancres cassées : ' + hrefs.join(','));
-    });
-    await check(name + ' : menu Sections collant (aria-expanded, navigation)', async () => {
-      const btn = page.locator('#pl-sections-btn'), nav = page.locator('#pl-sections');
-      if (name === 'mobile') {
-        if (await btn.getAttribute('aria-expanded') !== 'false') throw new Error('état initial');
-        await btn.click();
-        if (await btn.getAttribute('aria-expanded') !== 'true') throw new Error('non déplié');
-        await page.locator('#pl-sections-list a[href="#faq"]').click();
-        await page.waitForTimeout(700);
-        if (await btn.getAttribute('aria-expanded') !== 'false') throw new Error('non replié après choix');
-      } else if (!await page.locator('#pl-sections-list a[href="#faq"]').isVisible()) throw new Error('liens invisibles sur bureau');
-      if (await nav.evaluate(n => getComputedStyle(n).position) !== 'sticky') throw new Error('menu non collant');
+      await page.evaluate(() => { location.hash = '#faq'; });
+      await page.waitForTimeout(400);
+      if (await page.locator('#pc-zone-questions').isHidden()) throw new Error('#faq n’ouvre pas l’onglet Questions');
+      await page.locator('#pc-tab-comprendre').click();
     });
     await check(name + ' : pause des animations (bouton, WCAG 2.2.2)', async () => {
       const b = page.locator('#pg-motion'), root = page.locator('.pg');
@@ -120,8 +110,8 @@ async function check(l, fn) { try { await fn(); console.log('OK    ' + l); } cat
       if (before === after) throw new Error('état inchangé');
       if (await b.getAttribute('aria-pressed') !== String(after === 'off')) throw new Error('aria-pressed');
     });
-    await check(name + ' : questionnaire et catalogue toujours présents', async () => {
-      if (await page.locator('.pc-audit-card').count() !== 4) throw new Error('questions');
+    await check(name + ' : quiz et catalogue toujours présents', async () => {
+      if (await page.locator('#pc-quiz .qz-step').count() !== 10) throw new Error('critères du quiz');
       if (!await page.locator('#pc-cat-top').count()) throw new Error('catalogue');
     });
     await check(name + ' : aucune erreur JavaScript', async () => { if (errs.length) throw new Error(errs.join(' | ')); });
