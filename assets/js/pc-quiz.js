@@ -76,13 +76,18 @@
     return (v ? '<span class="qz-price">' + euro(v) + '</span>' : '<span class="qz-price is-nd">Prix à vérifier</span>') +
       (eng.overBudget(p) ? '<span class="qz-over">Au-dessus de votre budget</span>' : '');
   }
-  function scoreTxt(f) { return f.total ? String(f.points).replace('.', ',') + ' critère' + (f.points > 1 ? 's' : '') + ' sur ' + f.total : ''; }
+  /* Score lisible : des entiers seulement. Une case « inconnue » n’est ni cochée ni manquée : on la signale à part. */
+  function scoreTxt(f) {
+    if (!f.total) return '';
+    var t = f.ok + ' sur ' + f.total + ' respectée' + (f.ok > 1 ? 's' : '');
+    return f.unknown ? t + ' · ' + f.unknown + ' non renseignée' + (f.unknown > 1 ? 's' : '') : t;
+  }
   function fitList(f) {
     return '<ul class="qz-fit">' + f.rows.map(function (r) {
       var k = r.match === true ? 'ok' : r.match === null ? 'nd' : 'ko';
       return '<li class="is-' + k + '"><span class="qz-fit-m" aria-hidden="true">' + { ok: '✓', ko: '✗', nd: '?' }[k] + '</span><span class="visually-hidden">' +
         { ok: 'Respecté', ko: 'Non respecté', nd: 'Non renseigné' }[k] + ' : </span>' + esc(r.step.titre) + ' <small>' + esc(eng.chosenList(r.step.id).map(short).join(' ou ')) + '</small></li>';
-    }).join('') + '</ul>';
+    }).join('') + '</ul><p class="qz-legend">✓ respecté · ✗ non respecté · ? non renseigné dans la fiche (compte pour moitié)</p>';
   }
   function usages() { return eng.chosenList('usage').map(function (o) { return o.id; }); }
   /* Le juste PC : besoin (repère) face au niveau du PC, composant par composant. */
@@ -99,12 +104,21 @@
     }).join('') + '</ul><p class="qz-juste-v">' + esc(j.verdict) + '</p>' +
       '<p class="qz-fine">Le trait vertical marque le besoin de votre usage (repère du guide) ; la barre, ce qu’apporte le PC.</p></div>';
   }
+  /* Bilan « Le juste PC » sous chaque modèle (la liste ✓ / ✗ / ? des critères est déjà au-dessus). */
   function trop(p) {
-    var j = P.justePc(p, usages()); if (!j) return '';
-    var t = j.rows.filter(function (r) { return r.st === 'trop'; }).map(function (r) { return r.label.toLowerCase(); });
-    var c = j.rows.filter(function (r) { return r.st === 'court'; }).map(function (r) { return r.label.toLowerCase(); });
-    return t.length || c.length ? '<p class="qz-mini">' + (t.length ? '<span class="is-trop">En trop : ' + esc(t.join(', ')) + '</span>' : '') +
-      (c.length ? '<span class="is-court">Trop juste : ' + esc(c.join(', ')) + '</span>' : '') + '</p>' : '<p class="qz-mini"><span class="is-juste">Taillé pour vous</span></p>';
+    var f = eng.fit(p), j = P.justePc(p, usages()), parts = [];
+    if (j) {
+      var t = j.rows.filter(function (r) { return r.st === 'trop'; }).map(function (r) { return r.label.toLowerCase(); });
+      var c = j.rows.filter(function (r) { return r.st === 'court'; }).map(function (r) { return r.label.toLowerCase(); });
+      if (t.length) parts.push('<span class="is-trop">En trop : ' + esc(t.join(', ')) + '</span>');
+      if (c.length) parts.push('<span class="is-court">Trop juste : ' + esc(c.join(', ')) + '</span>');
+    }
+    /* Pas de « taillé pour vous » tant qu’une case manque ou n’est pas renseignée : la liste ci-dessus le dit déjà. */
+    if (!parts.length) {
+      if (!f.miss && !f.unknown) parts.push('<span class="is-juste">Taillé pour vous : coche toutes vos cases</span>');
+      else return '';
+    }
+    return '<p class="qz-mini">' + parts.join('') + '</p>';
   }
   function fiche(p) {
     var car = p.caracteristiques || {}, L = [['processeur', 'Processeur'], ['ram', 'Mémoire'], ['stockage', 'Stockage'], ['ecran', 'Écran'], ['gpu', 'Carte graphique'], ['poids', 'Poids'], ['autonomie', 'Autonomie'], ['os', 'Système'], ['chargeur', 'Chargeur']];
@@ -132,7 +146,7 @@
     box.innerHTML = '<p class="qz-sub" id="pcq-result-title">Vos résultats</p>' +
       '<p class="qz-why">' + (all ? all + ' modèle' + (all > 1 ? 's cochent' : ' coche') + ' toutes vos cases.' : 'Aucun modèle ne coche toutes vos cases : voici les plus proches.') + '</p>' +
       '<article class="qz-rc is-best"><p class="qz-rc-k">Meilleur choix</p><h3 class="qz-rc-name">' + esc(title(best)) + '</h3>' +
-      '<p class="qz-rc-meta">' + priceHtml(best) + '<span class="qz-score">' + scoreTxt(bestFit) + '</span></p>' + fitList(bestFit) +
+      '<p class="qz-rc-meta">' + priceHtml(best) + '<span class="qz-score">' + scoreTxt(bestFit) + '</span></p>' + fitList(bestFit) + trop(best) +
       (tie ? '<p class="qz-fine">À égalité de cases avec d’autres modèles : il passe devant grâce à son adéquation à votre usage.</p>' : '') +
       justeHtml(best) + fiche(best) + '</article>' +
       (recos.length > 1 ? '<p class="qz-sub qz-others">Autres options, du moins cher au plus cher</p><ol class="qz-list">' + recos.slice(1).map(function (q) {
@@ -151,7 +165,7 @@
     var show = !!best && stepsVisible && !resultVisible && !(panel && panel.hidden);
     b.hidden = !show;
     if (!show) return;
-    document.getElementById('pcq-band-n').textContent = scoreTxt(bestFit).replace(/ critères? sur /, '/');
+    document.getElementById('pcq-band-n').textContent = bestFit.ok + '/' + bestFit.total;
     document.getElementById('pcq-band-t').textContent = 'Meilleur choix : ' + title(best);
   }
   function progress() {

@@ -138,3 +138,6 @@
   .qz-dl div { grid-template-columns: 96px minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .qz-chev, .qz-opt { transition: none; } }
+.qz-legend { margin: 8px 0 0; font: 400 .8125rem/1.4 var(--sans); color: var(--ink-mute); }
+.qz-mini .is-ko { background: #fee2e2; color: #991b1b; }
+.qz-mini .is-nd { background: #fef3c7; color: #854d0e; }
