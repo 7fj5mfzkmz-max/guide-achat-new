@@ -340,9 +340,10 @@ function renderCatalogue(){
 }
 function loadCatalogue(){
   var root=document.getElementById('pc-catalogue'); if(!root||root.dataset.ready)return; root.dataset.ready='1';
-  fetch('data/pc-portables.json').then(r=>r.json()).then(function(data){
+  fetch('data/pc-portables.json',{cache:'no-cache'}).then(r=>r.json()).then(function(data){
     catalogueItems=data.produits||data.products||[];
-    root.innerHTML='<div id="pc-cat-top"></div><p class="pc-price-note">Prix indicatifs relevés en octobre 2026. Vérifiez toujours le prix et la configuration exacte chez le marchand.</p>';
+    var dv=((data.catalogue_meta||{}).derniere_verification||'').split('-'),MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],quand=dv.length>1?(dv[2]?Number(dv[2])+' ':'')+MO[Number(dv[1])-1]+' '+dv[0]:'';
+    root.innerHTML='<div id="pc-cat-top"></div><p class="pc-price-note">Prix indicatifs'+(quand?' relevés jusqu’au '+quand:'')+'. Vérifiez toujours le prix et la configuration exacte chez le marchand.</p>';
     if(!document.getElementById('pc-drawer')){
       document.body.insertAdjacentHTML('beforeend','<dialog id="pc-drawer" class="pcd"><div class="pcd-head"><h3 class="pcd-title"></h3><button type="button" class="pcd-close" aria-label="Fermer">×</button></div><p class="pcd-sub"></p><div id="pcd-grid" class="pcd-grid pc-catalogue"></div></dialog>');
       var dl=document.getElementById('pc-drawer');

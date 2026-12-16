@@ -84,7 +84,7 @@
       var card = document.querySelector(a.getAttribute('href'));
       if (card && card.hidden) { ['mw-f-type', 'mw-f-os', 'mw-f-usage'].forEach(function (id) { $(id).value = ''; }); filtrer(); }
     });
-    fetch('data/montres.json').then(function (r) { return r.json(); }).then(function (d) { DATA = d; afficher(); })
+    fetch('data/montres.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { DATA = d; afficher(); })
       .catch(function () { $('mw-result').innerHTML = '<p class="pj-warn">Les données n’ont pas pu être chargées. Les fiches restent consultables plus bas.</p>'; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

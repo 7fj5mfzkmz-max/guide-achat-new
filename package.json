@@ -17,7 +17,7 @@
     "pc:test": "node scripts/pc-portables-test.js",
     "analyzer:ui-test": "node scripts/ui-flow-test.js",
     "analyzer:live-test": "node scripts/live-sources-test.js",
-    "test": "npm run gabarit:test && npm run smartphones:test && npm run smartphones:donnees && npm run kit:check && npm run chips:test && npm run sensors:test && npm run analyzer:test && npm run analyzer:routing-test && npm run analyzer:extract-test && npm run network:test && npm run analyzer:identification-test && npm run fixtures:test && npm run analyzer:v113-test && npm run references:test && npm run pages:test && npm run pc:test && npm run pc:amazon-test && npm run projecteurs:test && npm run pc:catalogue-test && node scripts/recommendation-readiness-test.js && node scripts/resolver-contract-test.js && npm run batteries:test && npm run montres:test && node scripts/search-rank-test.js && node scripts/mesure-echecs.js",
+    "test": "npm run gabarit:test && npm run catalogue:verifier && npm run smartphones:test && npm run smartphones:donnees && npm run kit:check && npm run chips:test && npm run sensors:test && npm run analyzer:test && npm run analyzer:routing-test && npm run analyzer:extract-test && npm run network:test && npm run analyzer:identification-test && npm run fixtures:test && npm run analyzer:v113-test && npm run references:test && npm run pages:test && npm run pc:test && npm run pc:amazon-test && npm run projecteurs:test && npm run pc:catalogue-test && node scripts/recommendation-readiness-test.js && node scripts/resolver-contract-test.js && npm run batteries:test && npm run montres:test && node scripts/search-rank-test.js && node scripts/mesure-echecs.js",
     "test:ui": "npm run analyzer:ui-test && npm run quiz:ui-test && npm run a11y:test && npm run pc:ui-test && npm run batteries:ui-test && npm run i18n:test",
     "test:full": "npm test && npm run test:ui && npm run analyzer:live-test",
     "pc:catalogue-test": "node scripts/pc-catalogue-test.js",
@@ -41,7 +41,9 @@
     "montres:build": "python3 tools/montres/construire.py",
     "smartphones:donnees": "node scripts/smartphones-tests-data-test.js",
     "quiz:ui-test": "node scripts/quiz-ui-test.js",
-    "a11y:test": "node scripts/a11y-regression-test.js"
+    "a11y:test": "node scripts/a11y-regression-test.js",
+    "catalogue": "node tools/catalogue.js",
+    "catalogue:verifier": "node tools/catalogue.js --verifier"
   },
   "engines": {
     "node": ">=20"

@@ -1,4 +1,5 @@
 /* Pages catégorie : comportements communs (PC portables, montres, batteries, écouteurs, projecteurs).
+   - chiffres clés lus dans les données (data-compte), pour qu’un catalogue mis à jour se voie sans retoucher la page
    - choix en cases : les listes déroulantes des formulaires « sur mesure » deviennent des cases à toucher, comme le quiz Smartphones
    - chiffres clés : compteur à l'apparition (sauf mouvement réduit / mode économe)
    - menu « Sections » collant : liste repliable sur mobile, rangée de liens sur bureau */
@@ -14,6 +15,20 @@ function setupCounters(){
   function f(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/900),to=el.hasAttribute('data-end')?+el.getAttribute('data-end'):end;el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+m[2];if(k<1)requestAnimationFrame(f)}
   requestAnimationFrame(f)})},{threshold:.6});
  els.forEach(function(el){io.observe(el)});
+}
+/* ---------- chiffres lus dans les données : <b data-compte="data/x.json produits"> reste juste quand le catalogue change ---------- */
+function setupComptes(){
+ var els=[].slice.call(document.querySelectorAll('[data-compte]'));if(!els.length||!window.fetch)return;
+ var cache={};
+ els.forEach(function(el){
+  var parts=el.getAttribute('data-compte').split(' '),url=parts[0],chemin=(parts[1]||'').split('.').filter(Boolean);
+  (cache[url]=cache[url]||fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(url);return r.json();})).then(function(d){
+   var v=chemin.reduce(function(o,k){return o==null?o:o[k];},d);
+   var n=Array.isArray(v)?v.length:(v&&typeof v==='object')?Object.keys(v).length:(typeof v==='number'?v:null);
+   if(n===null)return;
+   el.setAttribute('data-end',n);el.textContent=String(n);
+  }).catch(function(){});
+ });
 }
 /* ---------- choix en cases : chaque liste déroulante d'un formulaire « sur mesure » devient une rangée de cases ----------
    La liste reste dans la page (les scripts de chaque page la lisent) ; les cases la pilotent et envoient « change ». */
@@ -47,5 +62,5 @@ function setupSections(){
  }
  mark('analyser-modele');
 }
-setupCounters();setupSections();setupChoicePills();
+setupComptes();setupCounters();setupSections();setupChoicePills();
 })();

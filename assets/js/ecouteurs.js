@@ -194,7 +194,7 @@
   }
 
   fillArt();
-  fetch('data/ecouteurs.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(setup).catch(function (e) {
+  fetch('data/ecouteurs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(setup).catch(function (e) {
     var m = $('eb-error'); if (m) { m.hidden = false; m.textContent = 'Les données n’ont pas pu être chargées (' + e.message + '). Rechargez la page.'; }
   });
 })();

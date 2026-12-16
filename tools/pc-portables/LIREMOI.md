@@ -1,19 +1,23 @@
 # PC portables — données et génération
 
-Générateur des données PC portables.
-
 ## Fichier à modifier
 
-`construire.py` — source de référence : liste des modèles, prix, caractéristiques et scores. Les règles d'identification des titres/marques sont dans `category-kit/pc-portables.js` (à la racine du dépôt).
+`data/sources/pc-portables.csv` — une ligne par modèle (prix, caractéristiques, points forts et faibles, sources).
+Mode d’emploi complet : `docs/CATALOGUE.md`.
 
-## Sorties
+## Générer
 
-Lancez depuis la racine du dépôt : `python3 tools/pc-portables/construire.py`
+```bash
+npm run catalogue -- pc          # ou : python3 tools/pc-portables/construire.py
+```
 
-- `data/pc-portables.json` — catalogue chargé par `assets/js/pc-visuals.js` ;
-- `data/lexique-pc-portables.json` — données du lexique ;
-- `lexique-pc-portables.html` — lexique (généré à partir du gabarit `lexique.html`).
+- `data/pc-portables.json` — catalogue chargé par la page (quiz, modèles) ;
+- `data/lexique-pc-portables.json` — lexique.
 
-## Lecture des scores et des données
+`construire.py` lit le tableur, le vérifie (cases obligatoires, nombres, valeurs permises, bornes) et calcule les scores
+de profil. Les règles d’identification des titres/marques sont dans `category-kit/pc-portables.js`.
 
-Les scores vont de 1 à 9 et mesurent l'adéquation à un profil, pas la qualité absolue du PC. Chaque donnée non confirmée doit rester inconnue plutôt que d'être inventée. Consultez les champs `spec_provenance` pour distinguer les autonomies annoncées, mesurées ou estimées.
+## Lecture des scores
+
+Les scores vont de 1 à 9 et mesurent l'adéquation à un profil, pas la qualité absolue du PC. Une donnée non confirmée
+reste vide plutôt que d'être inventée. Les champs `spec_provenance` distinguent autonomie annoncée, mesurée ou estimée.

@@ -11,7 +11,7 @@
   var byId = {}, DATA = null;
 
   function load() {
-    return fetch('data/projecteurs.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return fetch('data/projecteurs.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
 
   /* Ordre du bilan vidéo : podium, puis victoires, puis duels disputés. */

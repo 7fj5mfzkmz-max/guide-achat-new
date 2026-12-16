@@ -1530,7 +1530,7 @@
       if (e.target.closest('[data-reset]')) restartQuiz();
     });
     onFirstTab('sg-tab-presentation', function () { setupComprendre(); refreshProofs(); });
-    var getJson = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    var getJson = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
     Promise.all([getJson('data/smartphones-tests.json'), getJson('data/smartphones-autonomie.json').catch(function () { return null; })])
       .then(function (res) {
         var d = res[0];
