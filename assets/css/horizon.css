@@ -267,3 +267,13 @@ html.dark-theme body.site-redesign {
 @media (max-width: 760px) { .sg .sg-tabs [role=tab] { padding-inline: 12px; } }
 .site-redesign .site-footer .footer-logo, .site-redesign .site-footer .footer-logo:hover { color: #843b2a; }
 .dark-theme .site-redesign .site-footer .footer-logo, .dark-theme .site-redesign .site-footer .footer-logo:hover { color: #f3bea5; }
+
+/* Mobile : marges latérales de 24 px (au lieu de 16 à 18 px) sur toutes les pages. */
+@media (max-width: 720px) {
+  :root, body.site-redesign { --frame: calc(100vw - 48px); }
+  body.site-redesign .header-inner { width: calc(100% - 48px); }
+  body.site-redesign .sg-wrap, body.site-redesign .pl-sections-in, body.site-redesign .footer-inner { width: calc(100% - 48px); }
+  body.site-redesign .container-wide { width: calc(100% - 48px); }
+  body.site-redesign .pg-cover > div:first-child { padding-inline: 24px; }
+  body.site-redesign .pg-cover > div:first-child > :not(.pg-cover-img) { margin-inline: 0; }
+}

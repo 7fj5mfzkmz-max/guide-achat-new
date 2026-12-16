@@ -164,7 +164,7 @@
   .pl-sections-btn { display: flex; }
   #pl-sections-list { display: none; position: absolute; left: calc(-1 * clamp(16px, 3vw, 44px)); right: calc(-1 * clamp(16px, 3vw, 44px)); top: 100%; flex-direction: column; gap: 0; overflow: visible; background: var(--paper-2); border: 1px solid var(--ink); border-top: 0; box-shadow: var(--shadow); }
   .pl-sections.is-open #pl-sections-list { display: flex; animation: pcFoldIn .2s var(--ease); }
-  #pl-sections-list a { min-height: 50px; padding: 0 clamp(16px, 4vw, 24px); border-bottom: 1px solid var(--line-soft); border-left: 3px solid transparent; font-size: 13px; }
+  #pl-sections-list a { min-height: 50px; padding: 0 24px; border-bottom: 1px solid var(--line-soft); border-left: 3px solid transparent; font-size: 13px; }
   #pl-sections-list a[aria-current="true"] { border-bottom-color: var(--line-soft); border-left-color: var(--accent); background: var(--accent-soft); }
 }
 .pl-next { margin: 14px 0 0; max-width: 78ch; font-size: 15px; color: var(--ink-soft); }
@@ -328,13 +328,13 @@
 @media (max-width: 760px) {
   .pg-cover > div:first-child {
     min-height: 0;
-    padding: 0 clamp(16px, 4vw, 24px) 40px;
+    padding: 0 24px 40px;
     gap: 18px;
   }
   .pg-cover > div:first-child::before { display: none; }
   .pg-cover-img {
     position: relative; inset: auto; z-index: auto;
-    width: calc(100% + 2 * clamp(16px, 4vw, 24px)); margin-inline: calc(-1 * clamp(16px, 4vw, 24px));
+    width: calc(100% + 2 * 24px); margin-inline: calc(-1 * 24px);
     height: auto; aspect-ratio: 3 / 2; max-width: none !important;
   }
   .pg-cover > div:first-child > .breadcrumb { margin-top: 22px; }
