@@ -1,0 +1,27 @@
+/* Lumière de fond des pages catégorie : deux nappes chaudes qui dérivent lentement derrière le contenu.
+   Même effet que la page Smartphones (smartphones.css), en version pour les autres catégories.
+   Animé seulement quand la zone est visible, sans mouvement réduit et hors mode économe ; sinon figé. */
+.pg-lava-host { position: relative; isolation: isolate; }
+.pg-lava { position: absolute; z-index: -1; pointer-events: none; overflow: clip; top: 0; left: 50%; width: 100vw; height: min(100%, 760px); transform: translateX(-50%);
+  background: linear-gradient(180deg, rgb(194 125 82 / .07), transparent 60%); }
+.pg-lava::before, .pg-lava::after { content: ''; position: absolute; width: min(85vw, 680px); height: min(93vw, 490px);
+  top: -12%; right: -5%; border-radius: 47% 53% 37% 63% / 62% 40% 60% 38%;
+  background: radial-gradient(ellipse at 60% 42%, #e8b28e52, #dfaa8c2b 51%, #e8c5a514 72%, transparent); transform: rotate(-17deg); }
+.pg-lava::after { top: 28%; left: -12%; border-radius: 64% 36% 61% 39% / 40% 58% 42% 60%;
+  background: radial-gradient(ellipse at 45% 45%, #d1a1833b, #e4ba9824 54%, transparent 76%); transform: rotate(25deg); }
+.dark-theme .pg-lava { opacity: .46; }
+.pg-lava:not(.is-running)::before, .pg-lava:not(.is-running)::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.fx-lite) .pg-lava::before { animation: pg-lava-drift 16s ease-in-out infinite alternate; }
+  html:not(.fx-lite) .pg-lava::after { animation: pg-lava-rise 21s -6s ease-in-out infinite alternate; }
+}
+@keyframes pg-lava-drift { to { transform: translate3d(-32%, 34%, 0) rotate(34deg); } }
+@keyframes pg-lava-rise { to { transform: translate3d(35%, -29%, 0) rotate(-35deg); } }
+
+/* Bouton pause, dans la rangée des boutons de la couverture (affiché seulement si l’animation est permise) */
+.pg-lava-motion { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--paper-2); color: var(--ink); font: 600 .875rem/1 var(--sans); cursor: pointer; }
+.pg-lava-motion[hidden] { display: none; }
+.pg-lava-motion::before { content: ''; width: 4px; height: 12px; border-inline: 3px solid currentColor; box-sizing: content-box; }
+.pg-lava-motion.is-paused::before { width: 0; height: 0; border: 6px solid transparent; border-left: 9px solid currentColor; border-right: 0; }
+.pg-lava-motion:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }

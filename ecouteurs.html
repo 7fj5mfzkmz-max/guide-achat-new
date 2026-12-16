@@ -24,6 +24,7 @@
 <meta name="description" content="Écouteurs et casques Bluetooth testés : notes, mesures et passages cités pour trois modèles, dix critères expliqués en animations et lecture selon cinq usages, sans note inventée."/>
 <link rel="stylesheet" href="assets/css/design-system.css">
 <link rel="stylesheet" href="assets/css/category-page.css">
+<link rel="stylesheet" href="assets/css/lava.css">
 <link rel="stylesheet" href="assets/css/projecteurs.css">
 <link rel="stylesheet" href="assets/css/ecouteurs.css">
 <script>document.documentElement.classList.add("hx-js")</script>
@@ -70,7 +71,7 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Écouteurs Bluetooth</nav>
 <h1>Des écouteurs choisis <mark>pour ce que vous en faites</mark></h1>
 <p class="pg-lead">Le Top 10 des écouteurs premium, le comparatif sous 50 $ et le test des micros d’une chaîne indépendante, plus trois modèles notés en détail. Chaque critère est expliqué en animation, puis lu selon cinq usages : réduction de bruit, autonomie, codec, ajustement…</p>
-<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#classements">Voir les classements →</a><a class="pg-skip" href="#usages">Choisir selon mon usage ↓</a></div>
+<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#classements">Voir les classements →</a><a class="pg-skip" href="#usages">Choisir selon mon usage ↓</a><button type="button" class="pg-lava-motion" hidden>Mettre la lumière en pause</button></div>
 </div>
 <div class="pj-stage eb-stage" id="eb-hero-art"></div>
 <div class="pg-strip"><div><b data-compte="data/ecouteurs.json produits">24</b><span>modèles cités</span></div><div><b data-compte="data/ecouteurs.json classements">3</b><span>classements</span></div><div><b data-compte="data/ecouteurs.json criteres">10</b><span>critères expliqués</span></div></div>
@@ -78,7 +79,8 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 </div>
 <p class="pj-error pj-warn container-wide" id="eb-error" hidden></p>
 
-<div class="container-wide">
+<div class="container-wide pg-lava-host">
+<div class="pg-lava" aria-hidden="true"></div>
 <section class="section" data-tone="amber" id="classements">
 <h2 class="section-heading">Ce que classe la source</h2>
 <p class="section-lead">Trois classements de la chaîne Picky Audio, repris tels qu’écrits : rangs, points forts, limites et libellés. Un rang n’a de sens que dans sa liste.</p>

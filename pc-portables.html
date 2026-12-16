@@ -24,6 +24,7 @@
 <meta name="description" content="Quel PC portable choisir ? Un guide visuel et sans jargon : les 7 critères qui comptent expliqués en dessins, quatre questions pour trouver votre profil (étudiant, pro, créateur, joueur) et 71 modèles repérés."/>
 <link rel="stylesheet" href="assets/css/design-system.css">
 <link rel="stylesheet" href="assets/css/category-page.css">
+<link rel="stylesheet" href="assets/css/lava.css">
 <link rel="stylesheet" href="assets/css/pc-page.css">
 <link rel="stylesheet" href="assets/css/pc-guide.css">
 <link rel="stylesheet" href="assets/css/pc-landing.css">
@@ -67,7 +68,7 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / PC portables</nav>
 <h1>Quel PC portable est fait <mark>pour vous</mark>&nbsp;?</h1>
 <p class="pg-lead">Pas besoin d’être expert. Ce guide traduit les fiches techniques en dessins et en phrases simples, puis vous propose des modèles selon ce que vous faites vraiment de votre PC, et selon votre budget.</p>
-<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#quiz">Trouver mon PC →</a><a class="pg-skip" href="#comprendre">Comprendre d’abord ↓</a></div>
+<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#quiz">Trouver mon PC →</a><a class="pg-skip" href="#comprendre">Comprendre d’abord ↓</a><button type="button" class="pg-lava-motion" hidden>Mettre la lumière en pause</button></div>
 </div>
 </header>
 <div class="pg-strip"><div><b>10</b><span>critères à cocher</span></div><div><b>7</b><span>critères expliqués</span></div><div><b data-compte="data/pc-portables.json produits">71</b><span>modèles repérés</span></div></div>
@@ -79,7 +80,8 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <button type="button" role="tab" id="pc-tab-modeles" data-hash="modeles" aria-controls="pc-zone-modeles" aria-selected="false" tabindex="-1">Modèles</button>
 <button type="button" role="tab" id="pc-tab-questions" data-hash="questions" aria-controls="pc-zone-questions" aria-selected="false" tabindex="-1">Questions</button>
 </div></div></div>
-<div class="container-wide hx-body">
+<div class="container-wide pg-lava-host hx-body">
+<div class="pg-lava" aria-hidden="true"></div>
 <section class="pg-zone section" role="tabpanel" id="pc-zone-quiz" aria-labelledby="pc-tab-quiz" data-anchors="quiz audit profils analyse-modele">
 <h2 class="section-heading">Votre PC en quelques cases</h2>
 <p class="section-lead">Cochez ce qui compte pour vous, dans l’ordre que vous voulez. Les cinq PC les plus proches s’affichent à chaque case, et « Le juste PC » vous dit ce que le premier a en trop ou en moins.</p>

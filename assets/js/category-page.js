@@ -17,6 +17,24 @@ function setupCounters(){
   requestAnimationFrame(f)})},{threshold:.6});
  els.forEach(function(el){io.observe(el)});
 }
+/* ---------- lumière de fond (.pg-lava) : animée quand la zone est visible, figée sinon, pausable ----------
+   Même comportement que la page Smartphones. Le bouton n’apparaît que si l’animation est permise. */
+function setupLava(){
+ var lavas=[].slice.call(document.querySelectorAll('.pg-lava'));if(!lavas.length||!('IntersectionObserver' in window)||document.documentElement.classList.contains('fx-lite'))return;
+ var btn=document.querySelector('.pg-lava-motion'),media=window.matchMedia('(prefers-reduced-motion: reduce)'),visible=new Set(),paused=false;
+ try{paused=localStorage.getItem('pg-lava-paused')==='1';}catch(_){}
+ function sync(el){var run=visible.has(el)&&!document.hidden&&!media.matches&&!paused;if(el.classList.contains('is-running')===run)return;el.classList.toggle('is-running',run);}
+ function refresh(){
+  if(btn){btn.hidden=media.matches;btn.classList.toggle('is-paused',paused);btn.setAttribute('aria-pressed',String(paused));btn.textContent=paused?'Reprendre la lumière':'Mettre la lumière en pause';}
+  visible.forEach(sync);
+ }
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)visible.add(e.target);else visible.delete(e.target);sync(e.target);});});
+ lavas.forEach(function(l){io.observe(l);});
+ document.addEventListener('visibilitychange',refresh);
+ if(media.addEventListener)media.addEventListener('change',refresh);else media.addListener(refresh);
+ if(btn)btn.addEventListener('click',function(){paused=!paused;try{localStorage.setItem('pg-lava-paused',paused?'1':'0');}catch(_){}refresh();});
+ refresh();
+}
 /* ---------- onglets de rubriques (.pg-tabs) : une rubrique à la fois, comme la page Smartphones ----------
    Chaque panneau liste dans data-anchors les ancres qu’il contient (« critere- » vaut pour #critere-ram…) :
    un lien ou une adresse vers l’une d’elles ouvre d’abord le bon onglet. */
@@ -111,5 +129,5 @@ function setupSections(){
  }
  mark('analyser-modele');
 }
-setupComptes();setupCounters();setupSections();setupChoicePills();setupTabs();
+setupComptes();setupCounters();setupSections();setupChoicePills();setupTabs();setupLava();
 })();

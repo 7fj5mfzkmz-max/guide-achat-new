@@ -24,6 +24,7 @@
 <meta name="description" content="Montres de sport, montres connectées, bracelets et montres classiques : pouls, GPS, sommeil, VO2 max et tension mesurés contre des références médicales. Questionnaire, 33 modèles et règles d’achat, sans note inventée."/>
 <link rel="stylesheet" href="assets/css/design-system.css">
 <link rel="stylesheet" href="assets/css/category-page.css">
+<link rel="stylesheet" href="assets/css/lava.css">
 <link rel="stylesheet" href="assets/css/projecteurs.css">
 <link rel="stylesheet" href="assets/css/montres.css">
 <script>document.documentElement.classList.add("hx-js")</script>
@@ -70,14 +71,15 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Montres</nav>
 <h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>
 <p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide vient d’un test comparé à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre ce qui tient la route.</p>
-<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a></div>
+<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a><button type="button" class="pg-lava-motion" hidden>Mettre la lumière en pause</button></div>
 </div>
 <div class="pj-stage mw-stage"><svg class="mw-art" viewBox="0 0 400 320" role="img" aria-label="Une montre dont le cadran affiche un tracé de pouls"><path class="mw-strap" d="M160 20h80l-10 70h-60zM170 230h60l10 70h-80z"/><rect class="mw-case" x="120" y="80" width="160" height="160" rx="44"/><rect class="mw-crown" x="280" y="138" width="14" height="44" rx="5"/><rect class="mw-face" x="138" y="98" width="124" height="124" rx="32"/><text class="mw-bpm" x="200" y="146" text-anchor="middle">r = 1,00</text><polyline class="mw-pulse" points="146,182 168,182 178,166 188,198 198,150 208,192 216,182 254,182"/><circle class="mw-dot" cx="200" cy="208" r="4"/></svg><span class="pj-chip pj-chip-a">Pouls · ECG</span><span class="pj-chip pj-chip-c">Sommeil · EEG</span></div>
 <div class="pg-strip"><div><b>33</b><span>modèles cités</span></div><div><b>8</b><span>montres sur un marathon</span></div><div><b>10</b><span>tests vidéo</span></div></div>
 </header>
 </div>
 
-<div class="container-wide">
+<div class="container-wide pg-lava-host">
+<div class="pg-lava" aria-hidden="true"></div>
 <section class="section" data-tone="blue" id="choisir">
 <h2 class="section-heading">Quelle montre pour vous ?</h2>
 <p class="section-lead">Trois questions. Le guide trie les modèles selon le rang que leur donnent les tests, puis par prix. Un modèle sans prix relevé n’apparaît qu’avec « Sans limite ».</p>

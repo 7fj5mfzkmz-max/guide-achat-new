@@ -24,6 +24,7 @@
 <meta name="description" content="Projecteurs sous 500 $ : lumens réellement mesurés, contraste, bruit, système et tournoi côte à côte de 14 modèles. Classement, lecture par usage et fiches sans promesses gonflées."/>
 <link rel="stylesheet" href="assets/css/design-system.css">
 <link rel="stylesheet" href="assets/css/category-page.css">
+<link rel="stylesheet" href="assets/css/lava.css">
 <link rel="stylesheet" href="assets/css/projecteurs.css">
 <script>document.documentElement.classList.add("hx-js")</script>
 <noscript><style>.hx-js .hx-reveal{opacity:1!important;transform:none!important}</style></noscript>
@@ -69,7 +70,7 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Projecteurs</nav>
 <h1>Un projecteur à petit prix, <mark>sans promesses gonflées</mark></h1>
 <p class="pg-lead">Sous 500 dollars, presque toutes les fiches annoncent deux fois trop de lumens. Ce guide reprend les mesures de laboratoire et le tournoi côte à côte d’un test indépendant : classement, chiffres réels et lecture selon votre usage.</p>
-<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#classement">Voir le classement →</a><a class="pg-skip" href="#profils">Choisir selon mon usage ↓</a></div>
+<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#classement">Voir le classement →</a><a class="pg-skip" href="#profils">Choisir selon mon usage ↓</a><button type="button" class="pg-lava-motion" hidden>Mettre la lumière en pause</button></div>
 </div>
 <div class="pj-stage" id="pj-hero-art" aria-hidden="false"></div>
 <div class="pg-strip"><div><b data-compte="data/projecteurs.json produits">14</b><span>modèles comparés</span></div><div><b>6</b><span>mesurés en labo</span></div><div><b data-compte="data/projecteurs.json tournoi.duels">13</b><span>duels relevés</span></div></div>
@@ -77,7 +78,8 @@ l=p==="auto"?d():p;if(l!=="fr"&&l!=="en"&&l!=="es")l="fr";r.setAttribute("data-l
 </div>
 <p class="pj-error pj-warn container-wide" id="pj-error" hidden></p>
 
-<div class="container-wide">
+<div class="container-wide pg-lava-host">
+<div class="pg-lava" aria-hidden="true"></div>
 <section class="section" data-tone="amber" id="classement">
 <h2 class="section-heading">Le podium du test</h2>
 <p class="section-lead">Le classement final annoncé par la vidéo, puis tous les modèles dans l’ordre du bilan : podium, puis victoires en duel.</p>
