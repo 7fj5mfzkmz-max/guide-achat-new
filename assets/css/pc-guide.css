@@ -237,3 +237,38 @@
 .pg-wdkey i:first-child {margin-left:0}
 .pg-wdkey i.s {background:var(--jaune)}
 .pg-wdkey i.d {background:var(--rouge-t)}
+
+/* Démonstrations en clair (comme la page Smartphones). Les scènes, dessinées pour un fond nuit, sont inversées
+   en gardant leurs teintes ; seule la démo de l’écran garde le noir, puisqu’elle montre justement le noir des dalles. */
+body.site-redesign .pg-dm .pg-tv, body.site-redesign .pg-wd { background: #f6f1e8; border-color: var(--line-soft); border-radius: 14px; }
+body.site-redesign .pg-dm .pg-tv svg, body.site-redesign .pg-wd svg, body.site-redesign .pg-lay svg { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
+body.site-redesign .pg-ecr .pg-tv { border-radius: 14px; border-color: var(--line-soft); }
+.dark-theme body.site-redesign .pg-dm .pg-tv, .dark-theme body.site-redesign .pg-wd { background: var(--paper-3); }
+.dark-theme body.site-redesign .pg-dm .pg-tv svg, .dark-theme body.site-redesign .pg-wd svg, .dark-theme body.site-redesign .pg-lay svg { filter: none; }
+body.site-redesign .pg-lay { background: #f6f1e8; border: 1px solid var(--line-soft); border-radius: 12px; }
+body.site-redesign :is(.pg-wdref, .pg-wdspecs span) { border-color: var(--line-soft); background: var(--paper-2); color: var(--ink); border-radius: 10px; }
+body.site-redesign .pg-wdlbl, body.site-redesign .pg-wdkey { color: var(--ink-mute); }
+body.site-redesign .pg-wdref b, body.site-redesign .pg-wdspecs b { color: var(--action); }
+body.site-redesign .pg-wdref b.same { color: var(--ink); }
+body.site-redesign .pg-wdref em.ok { color: #166534; }
+body.site-redesign .pg-wdspecs span.is-diff { border-color: var(--action); background: color-mix(in srgb, var(--accent-soft) 70%, var(--paper-2)); color: var(--ink); }
+.dark-theme body.site-redesign .pg-lay { background: var(--paper-3); }
+.dark-theme body.site-redesign .pg-wdref em.ok { color: #7cd698; }
+body.site-redesign .pg-art { border: 1px solid var(--line-soft); border-radius: 12px; }
+/* Illustrations dessinées pour un fond nuit (toutes sauf carte graphique, déjà claire, et écran, dont la nuit est le sujet). */
+body.site-redesign :is(#pg-p-cpu, #pg-p-ram, #pg-p-sto, #pg-p-bat, #pg-p-poids) .pg-art { background: #f6f1e8; }
+body.site-redesign :is(#pg-p-cpu, #pg-p-ram, #pg-p-sto, #pg-p-bat, #pg-p-poids) .pg-art svg { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
+.dark-theme body.site-redesign :is(#pg-p-cpu, #pg-p-ram, #pg-p-sto, #pg-p-bat, #pg-p-poids) .pg-art { background: var(--paper-3); }
+.dark-theme body.site-redesign :is(#pg-p-cpu, #pg-p-ram, #pg-p-sto, #pg-p-bat, #pg-p-poids) .pg-art svg { filter: none; }
+/* Cadres adoucis, comme les cartes Comprendre de la page Smartphones */
+body.site-redesign .pg-panel { border: 1px solid var(--line-soft); border-radius: 16px; }
+body.site-redesign :is(.pg-node, .pg-hubbtn) { border-color: var(--line); border-radius: 12px; }
+body.site-redesign :is(.pg-node, .pg-hubbtn)[aria-pressed="true"] { border-color: var(--action); background: var(--accent); color: var(--accent-ink, #111318); }
+body.site-redesign .pg-seg button { border-color: var(--line); border-radius: 999px; }
+body.site-redesign .pg-seg button:is([aria-pressed="true"], .is-on) { border-color: var(--action); background: var(--accent); color: var(--accent-ink, #111318); }
+body.site-redesign .pg-switch { border-color: var(--line); border-radius: 999px; }
+body.site-redesign .pg-tip { border: 0; border-radius: 12px; }
+body.site-redesign .pg-dots i { border-radius: 50%; border-color: var(--line); }
+body.site-redesign .pg-li { border-color: var(--line-soft); border-radius: 16px; overflow: hidden; }
+body.site-redesign .pg-li.is-open { border-color: var(--action); }
+body.site-redesign .pg-li .pg-panel { border: 0; border-radius: 0; box-shadow: none; }
