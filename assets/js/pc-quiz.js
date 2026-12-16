@@ -21,9 +21,10 @@
   };
   /* Petits dessins pour le poids et la taille d’écran (un par réponse). */
   var VIS = {
-    'poids-leger': '<path d="M20 4C11 4 6 9 6 16v4"/><path d="M6 20c0-6 5-10 14-10"/><path d="M6 14l-3 3"/>',
-    'poids-moyen': '<path d="M6 8h12l2 12H4z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
-    'poids-lourd': '<path d="M8 8a4 4 0 1 1 8 0"/><path d="M6 10h12l2 10H4z"/>',
+    /* plume (léger), mallette (moyen), haltère (lourd) */
+    'poids-leger': '<path d="M20.2 3.8C13 3.5 7.5 7 6.5 14.5L5 19l4.5-1.5C17 16.5 20.5 11 20.2 3.8z"/><path d="M5 19 14 10"/>',
+    'poids-moyen': '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    'poids-lourd': '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
     'taille-petit': '<rect x="6" y="7" width="12" height="8" rx="1"/><path d="M4 18h16"/>',
     'taille-moyen': '<rect x="4" y="6" width="16" height="10" rx="1.2"/><path d="M2 19h20"/>',
     'taille-grand': '<rect x="2" y="4" width="20" height="13" rx="1.4"/><path d="M1 20h22"/>'
