@@ -124,7 +124,7 @@ def head_tags(page, title, description):
             '<link rel="manifest" href="site.webmanifest"/>\n')
     if page == '404.html':
         return tags + '<meta name="robots" content="noindex"/>'
-    # Partage (Open Graph, X) : titre et description de la page, image commune.
+    # Partage (Open Graph, X) : titre, description et image de la page (tools/site/images-partage.js).
     return tags + (f'<link rel="canonical" href="{url}"/>\n'
                    '<meta property="og:type" content="website"/>\n'
                    '<meta property="og:site_name" content="Guide·Achat"/>\n'
@@ -132,10 +132,22 @@ def head_tags(page, title, description):
                    f'<meta property="og:url" content="{url}"/>\n'
                    f'<meta property="og:title" content="{attr(title)}"/>\n'
                    f'<meta property="og:description" content="{attr(description)}"/>\n'
-                   f'<meta property="og:image" content="{SITE}assets/brand/partage.png"/>\n'
+                   f'<meta property="og:image" content="{SITE}assets/brand/partage-{page[:-5]}.jpg"/>\n'
                    '<meta property="og:image:width" content="1200"/>\n'
                    '<meta property="og:image:height" content="630"/>\n'
-                   '<meta name="twitter:card" content="summary_large_image"/>')
+                   '<meta name="twitter:card" content="summary_large_image"/>' + breadcrumb(page, url))
+
+
+def breadcrumb(page, url):
+    """Fil d’Ariane en données structurées (Accueil > page), lu par les moteurs de recherche."""
+    names = dict(CATEGORIES + OUTILS, **{'a-propos.html': 'À propos'})
+    if page not in names:
+        return ''
+    import json
+    data = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': 1, 'name': 'Accueil', 'item': SITE},
+        {'@type': 'ListItem', 'position': 2, 'name': names[page], 'item': url}]}
+    return '\n<script type="application/ld+json" id="ld-fil">' + json.dumps(data, ensure_ascii=False) + '</script>'
 
 
 def one(pattern, repl, text, page, what):
@@ -152,6 +164,7 @@ def apply(page, text):
     head = re.sub(r'<meta[^>]*name="(?:theme-color|color-scheme)"[^>]*>\n?', '', head)
     head = re.sub(r'<link[^>]*rel="(?:icon|apple-touch-icon|canonical|manifest)"[^>]*>\n?', '', head)
     head = re.sub(r'<meta[^>]*(?:property="og:|name="twitter:|name="robots")[^>]*>\n?', '', head)
+    head = re.sub(r'<script type="application/ld\+json" id="ld-fil">.*?</script>\n?', '', head)
     title = re.search(r'<title>(.*?)</title>', head, re.S).group(1).strip()
     desc = re.search(r'<meta name="description" content="([^"]*)"', head)
     head = one(r'(?<=</title>)', '\n' + head_tags(page, title, desc.group(1) if desc else ''), head, page, '<title>')
@@ -170,8 +183,13 @@ def apply(page, text):
 
 def sitemap():
     import datetime
-    day = datetime.date.today().isoformat()
-    urls = ''.join(f'  <url><loc>{SITE}{"" if p == "index.html" else p}</loc><lastmod>{day}</lastmod></url>\n'
+    import subprocess
+    today = datetime.date.today().isoformat()
+
+    def day(p):  # date du dernier commit de la page : la date ne bouge que si la page change
+        out = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', p], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return out or today
+    urls = ''.join(f'  <url><loc>{SITE}{"" if p == "index.html" else p}</loc><lastmod>{day(p)}</lastmod></url>\n'
                    for p in PAGES if p != '404.html')
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n'
 

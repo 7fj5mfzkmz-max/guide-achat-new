@@ -152,8 +152,8 @@ def build():
     n_src = len(D['sources'])
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]}
     top = base[:base.index('<main')]
-    top = re.sub(r'<title>.*?</title>', '<title>Bien choisir une montre connectée ou de sport : mesures et tests : Guide·Achat</title>', top, count=1)
-    top = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Montres de sport, montres connectées, bracelets et montres classiques : pouls, GPS, sommeil, VO2 max et tension mesurés contre des références médicales. Questionnaire, 33 modèles et règles d’achat, sans note inventée."/>', top, count=1)
+    top = re.sub(r'<title>.*?</title>', '<title>Quelle montre connectée choisir · Guide·Achat</title>', top, count=1)
+    top = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Montres connectées, de sport et bracelets : pouls, GPS, sommeil et VO2 max comparés à des références médicales. Questionnaire et 33 modèles."/>', top, count=1)
     top = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', top, count=1, flags=re.S)
     top = top.replace('assets/css/ecouteurs.css', 'assets/css/montres.css')
     top = re.sub(r'<div class="header-meta">.*?</div></div>', f'<div class="header-meta"><div class="header-meta-inner"><span>Montres — Guide des mesures</span><span>{n_mod} modèles · Édition 2026</span></div></div>', top, count=1, flags=re.S)
@@ -186,14 +186,15 @@ def build():
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Montres</nav>
 <h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>
 <p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide vient d’un test comparé à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre ce qui tient la route.</p>
-<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a></div>
+<div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a><button type="button" class="pg-lava-motion" hidden>Mettre la lumière en pause</button></div>
 </div>
 <div class="pj-stage mw-stage">{hero_art}</div>
 <div class="pg-strip"><div><b>{n_mod}</b><span>modèles cités</span></div><div><b>8</b><span>montres sur un marathon</span></div><div><b>{n_src}</b><span>tests vidéo</span></div></div>
 </header>
 </div>
 
-<div class="container-wide">
+<div class="container-wide pg-lava-host">
+<div class="pg-lava" aria-hidden="true"></div>
 <section class="section" data-tone="blue" id="choisir">
 {heading(1, 'choisir', 'Sur mesure', 'Quelle montre pour vous ?')}
 <p class="section-lead">Trois questions. Le guide trie les modèles selon le rang que leur donnent les tests, puis par prix. Un modèle sans prix relevé n’apparaît qu’avec « Sans limite ».</p>
