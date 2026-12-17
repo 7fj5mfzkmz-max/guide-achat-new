@@ -160,6 +160,9 @@
 
     var lastFocus = null;
     if (searchResults) searchResults.setAttribute("aria-live", "polite");
+    /* Raccourci affiché selon le système : ⌘ K sur Mac, Ctrl K ailleurs. */
+    var kbd = searchButton && searchButton.querySelector(".header-kbd");
+    if (kbd && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) kbd.textContent = "⌘ K";
     function setSearch(open) {
       if (!searchPanel) return;
       if (open === !searchPanel.hidden) return;
@@ -209,6 +212,21 @@
     /* En-tête, menus, recherche et pied sont communs à toutes les pages : on ne les indexe pas. */
     var CHROME = ".site-header, .search-panel, .category-menu, .site-footer, nav, form, script, style";
 
+    var BLOCKS = "p,li,div,h1,h2,h3,h4,h5,h6,dt,dd,td,th,tr,summary,section,article,header,footer,figcaption,label,legend,option,output,small,strong,b,span,a,br";
+    function textOf(node) {
+      if (!node) return "";
+      var copy = node.cloneNode(true);
+      /* Commandes et décor (boutons, icônes, éléments masqués) : pas du contenu à citer. */
+      copy.querySelectorAll("button, select, svg, [aria-hidden=\"true\"], [hidden], script, style").forEach(function (el) { el.remove(); });
+      copy.querySelectorAll(BLOCKS).forEach(function (el) { el.insertAdjacentText("afterend", " "); });
+      return cleanText(copy.textContent);
+    }
+    function shortTitle(t) {
+      t = cleanText(t);
+      if (t.length <= 72) return t;
+      var cut = t.slice(0, 72); return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+    }
+
     function addRecord(record) {
       if (!record || !record.title) return;
       record.title = cleanText(record.title);
@@ -224,12 +242,12 @@
       var seen = {};
       doc.querySelectorAll("h1, h2, h3, h4, .faq-item summary").forEach(function (heading) {
         if (heading.closest(CHROME)) return;
-        var title = cleanText(heading.textContent);
+        var title = textOf(heading);
         if (!title || seen[title]) return;
         seen[title] = true;
         var section = heading.closest("section");
-        var container = section || heading.closest("article") || heading.closest(".cat-card") || heading.parentElement;
-        var text = cleanText(container ? container.textContent : heading.textContent);
+        var container = heading.closest("details, article, .pg-panel") || section || heading.closest(".cat-card") || heading.parentElement;
+        var text = textOf(container || heading);
         var id = section && section.id ? section.id : (heading.closest("[id]") ? heading.closest("[id]").id : "");
         addRecord({ title:title, text:text.slice(0,1200), page:page.label, url:page.url+(id ? "#"+id : ""), type:"content" });
       });
@@ -237,11 +255,12 @@
       // short queries such as 5G, IP68, OIS, 4K and Hz discoverable.
       doc.querySelectorAll("main [id]").forEach(function (node) {
         if (node.closest(CHROME) || node.matches("input, select, button, [hidden]") || node.querySelector("form")) return;
-        var text = cleanText(node.textContent);
+        var text = textOf(node);
         if (!text || text.length < 18) return;
-        var titleNode = node.querySelector("strong, h3, span") || node;
-        var title = cleanText(titleNode.textContent);
+        var titleNode = node.querySelector("h3, h4, strong, span") || node;
+        var title = textOf(titleNode);
         if (!title || title.length > 120) title = text.slice(0,80);
+        title = shortTitle(title);
         var idNode = node.closest("[id]");
         var id = idNode ? idNode.id : "";
         var key = title + "|" + id;
@@ -358,14 +377,45 @@
       return score;
     }
 
+    /* Une lettre repliée par lettre (minuscule, sans accent) : les positions restent celles du texte d'origine. */
+    function fold(text) {
+      return text.split("").map(function (c) { return (c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() || c).charAt(0); }).join("");
+    }
+    function highlighted(text, terms, max) {
+      var folded = fold(text), first = -1;
+      terms.forEach(function (t) { var i = folded.indexOf(t); if (i !== -1 && (first === -1 || i < first)) first = i; });
+      var start = 0;
+      if (first > 70) { start = text.lastIndexOf(" ", first - 50) + 1; }
+      var end = Math.min(text.length, start + max);
+      if (end < text.length) { var sp = text.lastIndexOf(" ", end); if (sp > start) end = sp; }
+      var part = text.slice(start, end), fpart = folded.slice(start, end);
+      var frag = document.createDocumentFragment(), pos = 0;
+      if (start > 0) frag.appendChild(document.createTextNode("… "));
+      while (pos < part.length) {
+        var next = -1, len = 0;
+        terms.forEach(function (t) { var i = fpart.indexOf(t, pos); if (i !== -1 && (next === -1 || i < next || (i === next && t.length > len))) { next = i; len = t.length; } });
+        if (next === -1) { frag.appendChild(document.createTextNode(part.slice(pos))); break; }
+        if (next > pos) frag.appendChild(document.createTextNode(part.slice(pos, next)));
+        var m = document.createElement("mark"); m.textContent = part.slice(next, next + len); frag.appendChild(m);
+        pos = next + len;
+      }
+      if (end < text.length) frag.appendChild(document.createTextNode(" …"));
+      return frag;
+    }
+    var searchIdle = searchResults ? searchResults.innerHTML : "";
+    if (searchResults) searchResults.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]");
+      if (!b || !searchInput) return;
+      searchInput.value = b.getAttribute("data-q");
+      searchInput.focus();
+      loadIndex(); renderResults(searchInput.value);
+    });
+
     function renderResults(query) {
       if (!searchResults) return;
       searchResults.innerHTML = "";
       var q = cleanText(query);
-      if (!q) {
-        searchResults.innerHTML = '<p class="search-empty">Tapez un modèle, une marque, une caractéristique ou un usage.</p>';
-        return;
-      }
+      if (!q) { searchResults.innerHTML = searchIdle; return; }
       if (!index.length) { searchResults.innerHTML = '<p class="search-empty">Chargement de l’index…</p>'; return; }
       var ranked = index.map(function (item) {
         return { item: item, score: scoreRecord(item, q) };
@@ -375,9 +425,11 @@
       var unique = [];
       var seen = {};
       ranked.forEach(function (entry) {
-        var key = entry.item.url + "|" + entry.item.title;
-        if (!seen[key] && unique.length < 12) { seen[key] = true; unique.push(entry.item); }
+        var key = entry.item.page + "|" + entry.item.title;
+        if (!seen[key]) { seen[key] = true; unique.push(entry.item); }
       });
+      var total = unique.length;
+      unique = unique.slice(0, 12);
 
       if (!unique.length) {
         var terms = expandTerms(q).base;
@@ -393,9 +445,15 @@
           ? "Aucun résultat exact. Essayez : " + suggestions.join(", ") + "."
           : "Aucun résultat. Essayez un terme plus général ou une autre formulation.";
         searchResults.appendChild(message);
+        searchResults.insertAdjacentHTML("beforeend", searchIdle);
         return;
       }
 
+      var terms = expandTerms(q).base.filter(function (t) { return !isStopword(t); }).map(fold);
+      var count = document.createElement("p");
+      count.className = "search-count";
+      count.textContent = total > 12 ? "Les 12 plus proches sur " + total + " résultats" : total + (total > 1 ? " résultats" : " résultat");
+      searchResults.appendChild(count);
       unique.forEach(function (item) {
         var link = document.createElement("a");
         link.className = "search-result";
@@ -404,9 +462,13 @@
         page.className = "search-result-page";
         page.textContent = item.page;
         var title = document.createElement("strong");
-        title.textContent = item.title;
-        var excerpt = document.createElement("p");
-        excerpt.textContent = item.text.slice(0, 260) + (item.text.length > 260 ? "…" : "");
+        title.className = "search-result-title";
+        title.appendChild(highlighted(item.title, terms, 200));
+        var excerpt = document.createElement("span");
+        excerpt.className = "search-result-text";
+        var head = item.title.replace(/…$/, "");
+        var body = item.text.indexOf(head) === 0 ? item.text.slice(head.length).trim() : item.text;
+        excerpt.appendChild(highlighted(body || item.text, terms, 170));
         link.appendChild(page); link.appendChild(title); link.appendChild(excerpt);
         link.addEventListener("click", function () { setSearch(false); });
         searchResults.appendChild(link);

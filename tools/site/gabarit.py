@@ -72,18 +72,23 @@ def header(page):
             f'{navigation}\n'
             f'<a class="header-cta" href="{PAGES[page]}">Ma recommandation</a>\n'
             '<div aria-label="Outils du guide" class="header-tools">'
-            f'<button aria-controls="search-panel" aria-expanded="false" aria-label="Ouvrir la recherche" class="header-tool header-tool-search" id="search-toggle" type="button">{ICO["search"]}<span class="header-tool-label">Rechercher</span></button>'
+            f'<button aria-controls="search-panel" aria-expanded="false" class="header-tool header-tool-search" id="search-toggle" type="button">{ICO["search"]}<span class="header-tool-label">Rechercher</span><kbd class="header-kbd" aria-hidden="true">Ctrl K</kbd></button>'
             f'<button aria-label="Activer le thème sombre" aria-pressed="false" class="header-tool header-tool-theme" id="theme-toggle" type="button">{ICO["moon"]}{ICO["sun"]}</button>'
             '</div>\n</div>\n</header>')
 
 
+# Pistes de recherche proposées quand le champ est vide : des notions que le guide explique vraiment.
+ESSAIS = ['autonomie', '16 Go', 'IP68', 'OLED', 'USB-C', 'GPS']
 SEARCH = ('<section aria-label="Recherche" class="search-panel" hidden id="search-panel"><button aria-label="Fermer la recherche" class="search-panel-backdrop" type="button"></button>'
-          '<div aria-labelledby="search-panel-title" aria-modal="true" class="search-panel-sheet" role="dialog"><div class="search-panel-head"><div>'
-          '<span class="drawer-kicker" translate="no">Guide·Achat</span><p class="drawer-title" id="search-panel-title">Rechercher</p></div>'
+          '<div aria-labelledby="search-panel-title" aria-modal="true" class="search-panel-sheet" role="dialog"><div class="search-panel-head">'
+          '<p class="drawer-title" id="search-panel-title">Rechercher</p>'
           f'<button aria-label="Fermer la recherche" class="drawer-close" id="search-close" type="button">{ICO["close"]}</button></div>'
-          f'<label class="drawer-search-field" for="site-search-input">{ICO["search"]}<input autocomplete="off" id="site-search-input" placeholder="Rechercher dans le guide…" type="search"/></label>'
-          '<div class="site-search-results" id="site-search-results"><p class="search-empty">Recherchez une caractéristique, un usage ou un modèle.</p>'
-          '<p class="search-quick-t">Ou parcourez un guide</p><ul class="search-quick">' + ''.join(f'<li><a href="{h}">{t}</a></li>' for h, t in CATEGORIES) + '</ul></div></div></section>')
+          f'<label class="drawer-search-field" for="site-search-input">{ICO["search"]}<input autocomplete="off" enterkeyhint="search" id="site-search-input" placeholder="Un modèle, un critère, un usage…" type="search"/></label>'
+          '<div class="site-search-results" id="site-search-results">'
+          '<p class="search-quick-t">Essayez</p><div class="search-try">' + ''.join(f'<button type="button" data-q="{q}">{q}</button>' for q in ESSAIS) + '</div>'
+          '<p class="search-quick-t">Ou ouvrez un guide</p><ul class="search-quick">'
+          + ''.join(f'<li><a href="{h}"><img src="assets/photos/vignette-{h[:-5]}.webp" alt="" width="48" height="36" loading="lazy" decoding="async">{t}</a></li>' for h, t in CATEGORIES)
+          + '</ul></div></div></section>')
 
 
 def links(items, page):
