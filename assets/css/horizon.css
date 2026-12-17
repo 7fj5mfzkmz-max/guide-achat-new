@@ -110,12 +110,12 @@ html.dark-theme body.site-redesign {
 @media(max-width:360px){.site-redesign .header-inner{width:calc(100% - 14px)}.header-inner .header-tool{width:34px;min-width:32px}}
 
 /* Photographies de catégorie */
-[data-cat="montres"],.device-watch {--photo:url(../editorial/montre.webp)}
+[data-cat="montres"],.device-watch {--photo:url(../photos/montres-800.webp)}
 [data-cat="ecouteurs"] {--photo:url(../photos/ecouteurs-800.webp)}
 [data-cat="batteries"] {--photo:url(../photos/batteries-externes-800.webp)}
-[data-cat="projecteurs"] {--photo:url(../editorial/projection.webp)}
-.device-phone {--photo:url(../editorial/telephones.webp)}
-.device-pc {--photo:url(../editorial/portable.webp)}
+[data-cat="projecteurs"] {--photo:url(../photos/projecteurs-800.webp)}
+.device-phone {--photo:url(../photos/smartphones-800.webp)}
+.device-pc {--photo:url(../photos/pc-portables-800.webp)}
 /* Guides et sommaires */
 .site-redesign .header-meta {display:none}
 .site-redesign .pl-sections {top:var(--header-h);border-block:1px solid var(--line-soft)}

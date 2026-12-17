@@ -158,7 +158,7 @@ def build():
     top = top.replace('assets/css/ecouteurs.css', 'assets/css/montres.css')
     top = re.sub(r'<div class="header-meta">.*?</div></div>', f'<div class="header-meta"><div class="header-meta-inner"><span>Montres — Guide des mesures</span><span>{n_mod} modèles · Édition 2026</span></div></div>', top, count=1, flags=re.S)
     end = base[base.index('<footer'):]
-    end = end.replace('<script src="assets/js/ecouteurs-scoring.js"></script>\n', '').replace('assets/js/ecouteurs.js', 'assets/js/montres.js')
+    end = end.replace('<script defer src="assets/js/ecouteurs-scoring.js"></script>\n', '').replace('assets/js/ecouteurs.js', 'assets/js/montres.js')
 
     cards = ''.join(card(p) for p in produits if p['type'] != 'classique')
     classics = ''.join(card(p) for p in produits if p['type'] == 'classique')
