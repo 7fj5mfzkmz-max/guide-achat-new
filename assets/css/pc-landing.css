@@ -19,7 +19,7 @@
 @keyframes plPop { 0% { transform: scale(.97); } 60% { transform: scale(1.015); } 100% { transform: none; } }
 
 /* points de la roue : « vu » = pastille jaune cochée ; non vus = discret clignotement d'invitation */
-.pg-node, .pg-hubbtn { position: relative; }
+.pg-hubbtn { position: relative; } /* .pg-node est déjà en absolute : ne pas l’écraser (il sortait du cercle) */
 .pg-node.is-seen::after, .pg-hubbtn.is-seen::after {
   content: '✓';
   position: absolute; top: -8px; right: -8px;
