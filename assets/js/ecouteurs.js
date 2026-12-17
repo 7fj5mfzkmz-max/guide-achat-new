@@ -112,12 +112,15 @@
     var cls = v >= 7.5 ? ' is-hi' : v <= 4.5 ? ' is-lo' : '';
     return '<span class="eb-cell' + cls + '">' + score(v) + '</span>';
   }
+  /* Rôles ARIA des tableaux construits en div : lignes et cellules. */
+  function ariaRows(el) { [].forEach.call(el.children, function (r) { var h = /head/.test(r.className); r.setAttribute('role', 'row'); [].forEach.call(r.children, function (c) { c.setAttribute('role', h ? 'columnheader' : 'cell'); }); }); }
   function renderMatrix() {
     var models = byRank(), keys = Object.keys(S.CRITERES);
     var head = '<div class="eb-mrow eb-mhead"><span>Critère</span>' + models.map(function (p) { return '<span>' + esc(p.nom) + '</span>'; }).join('') + '</div>';
     $('eb-matrix').innerHTML = head + keys.map(function (k) {
       return '<div class="eb-mrow"><span class="eb-mlabel">' + esc(S.CRITERES[k]) + '</span>' + models.map(function (p) { return cell(p.scores[k]); }).join('') + '</div>';
     }).join('');
+    ariaRows($('eb-matrix'));
   }
 
   /* ——— Classements de la source ——— */
@@ -136,6 +139,7 @@
         }).join('');
     }
     $('eb-rank').innerHTML = '<p class="pj-lead-note">Vidéo ' + c.video + ' · ' + esc(c.intro) + '</p><div class="eb-rt" role="table" aria-label="' + esc(c.titre) + '">' + rows + '</div>';
+    ariaRows($('eb-rank').querySelector('.eb-rt'));
     $('eb-rank-verdict').innerHTML = '<strong>Analyse de la source</strong><span>' + esc(c.verdict) + '</span>';
   }
   function renderRankSection() {

@@ -34,6 +34,8 @@
     $('pj-podium').parentNode.classList.add('pj-js');
   }
 
+  /* Rôles ARIA des tableaux construits en div : lignes et cellules. */
+  function ariaRows(el) { [].forEach.call(el.children, function (r) { var h = /head/.test(r.className); r.setAttribute('role', 'row'); [].forEach.call(r.children, function (c) { c.setAttribute('role', h ? 'columnheader' : 'cell'); }); }); }
   function renderRanking() {
     var rows = ranked(DATA.produits).map(function (m, i) {
       var c = m.caracteristiques;
@@ -44,6 +46,7 @@
         '<div>' + (m.mesure_en_labo ? '<span class="pj-badge is-lab">Labo + duels</span>' : '<span class="pj-badge">Duels seuls</span>') + '</div></div>';
     }).join('');
     $('pj-ranking').innerHTML = '<div class="pj-row pj-row-head"><span>#</span><span>Modèle</span><span>Lumens ANSI</span><span>Contraste</span><span>Duels</span><span>Source</span></div>' + rows;
+    ariaRows($('pj-ranking'));
   }
 
   /* ——— Mesures : barres animées ——— */

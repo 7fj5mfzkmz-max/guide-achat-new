@@ -111,8 +111,8 @@ html.dark-theme body.site-redesign {
 
 /* Photographies de catégorie */
 [data-cat="montres"],.device-watch {--photo:url(../editorial/montre.webp)}
-[data-cat="ecouteurs"] {--photo:url(../editorial/ecouteurs-photo.webp)}
-[data-cat="batteries"] {--photo:url(../editorial/batteries-photo.webp)}
+[data-cat="ecouteurs"] {--photo:url(../photos/ecouteurs-800.webp)}
+[data-cat="batteries"] {--photo:url(../photos/batteries-externes-800.webp)}
 [data-cat="projecteurs"] {--photo:url(../editorial/projection.webp)}
 .device-phone {--photo:url(../editorial/telephones.webp)}
 .device-pc {--photo:url(../editorial/portable.webp)}
@@ -150,11 +150,18 @@ html.dark-theme body.site-redesign {
 .pg .section-heading {font:660 clamp(1.9rem,3.45vw,3.15rem)/1.09 var(--head);letter-spacing:-.045em}
 .site-redesign main :is(.sp-card,.model-analyzer-card,.pg-link,.pj-why,.mw-form,.mw-table-wrap,.pg-stage,.mw-km,.pj-card,.be-card,.eb-card,.mw-card,.pg-card,.pl-card,.pg-faq details,.pg-compare,.pg-audit) {border-radius:16px;border-color:var(--line-soft);box-shadow:var(--shadow)}
 .site-redesign main :is(select,input[type=text],input[type=url],input[type=search]) {border-radius:15px;border:1px solid var(--line)}
-.site-redesign .analyseur-page .page-simple-hero {background:var(--paper-3);color:var(--ink);border-radius:18px;margin-top:12px;padding:clamp(22px,3vw,42px)}
-.site-redesign .analyseur-page .page-simple-hero :is(.breadcrumb,.breadcrumb a,.pg-lead) {color:var(--ink-soft)}
-.site-redesign .analyseur-page .page-simple-hero .pg-lead {max-width:70ch}
+/* Pages simples (Analyseur, À propos, 404) : carte claire, plus de bandeau sombre pleine largeur. */
+.site-redesign .page-simple-hero {background:var(--paper-3);color:var(--ink);border-radius:18px;margin:12px 0 clamp(28px,4vw,48px);padding:clamp(22px,3vw,42px)}
+.site-redesign .pg-hero.page-simple-hero > div:first-child {background:none;color:inherit;margin-inline:0;padding:0}
+.site-redesign .page-simple-hero h1 {color:var(--ink)}
+.site-redesign .page-simple-hero :is(.breadcrumb,.breadcrumb a,.pg-lead) {color:var(--ink-soft)}
+.site-redesign .page-simple-hero .pg-lead {max-width:70ch}
+.site-redesign .page-simple-hero .btn:not(.btn-secondary) {background:var(--action)}
+.site-redesign .page-simple-hero .btn.btn-secondary {color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.site-redesign .page-simple-hero .nf-links {border-top-color:var(--line)}
+.site-redesign .page-simple-hero .nf-links a {color:var(--ink);text-decoration-color:var(--action)}
+.site-redesign .page-simple-hero :focus-visible {outline-color:var(--action)}
 .site-redesign .analyseur-page .smartphone-analyzer-section {padding-top:26px;margin-top:0;border:0}
-.site-redesign .analyseur-page .page-simple-hero :focus-visible {outline-color:var(--action)}
 .site-redesign .analyzer-switch a:not([aria-current]) {background:var(--paper-2);color:var(--ink)}
 /* Smartphones */
 .smartphones-page .sg {--r:18px;--rule:var(--line);--head:Inter,Arial,sans-serif;--sans:var(--head);--serif:var(--head);font-family:var(--sans)}

@@ -1,6 +1,6 @@
 /* Traduction du site : le français reste la source ; l'anglais américain et l'espagnol d'Espagne sont des dictionnaires
    (assets/i18n/en.json, es.json) appliqués à l'affichage, y compris au contenu construit par les scripts.
-   Langue : choix mémorisé (guide-achat-lang) ou détection automatique d'après le navigateur. Le changement recharge la page. */
+   Langue : français par défaut (le site est écrit en français, Google doit l'indexer ainsi) ; choix mémorisé (guide-achat-lang), dont « automatique » qui suit le navigateur. Le changement recharge la page. */
 (function () {
   'use strict';
   var KEY = 'guide-achat-lang';
@@ -10,7 +10,7 @@
   var root = document.documentElement;
   var lang = root.getAttribute('data-lang') || 'fr';
   var pref = 'auto';
-  try { pref = localStorage.getItem(KEY) || 'auto'; } catch (e) {}
+  try { pref = localStorage.getItem(KEY) || 'fr'; } catch (e) {}
   var dict = null, exact = {}, patterns = [];
 
   /* ——— Formats propres à la langue ——— */
@@ -164,7 +164,7 @@
     var bar = document.querySelector('.header-tools');
     var wrap = document.createElement('div'); wrap.className = 'lang-switch'; wrap.setAttribute('translate', 'no');
     var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'header-tool header-tool-lang'; btn.id = 'lang-toggle';
-    btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'lang-menu'); btn.setAttribute('aria-label', TITLE[lang] + ' : ' + LANGS[lang].name);
+    btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'lang-menu'); btn.setAttribute('aria-label', LANGS[lang].code + ' · ' + TITLE[lang] + ' : ' + LANGS[lang].name);
     btn.innerHTML = ico() + '<span class="lang-code">' + LANGS[lang].code + '</span>';
     var menu = document.createElement('ul'); menu.className = 'lang-menu'; menu.id = 'lang-menu'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', TITLE[lang]);
     var opts = [['auto', AUTO[lang]], ['fr', LANGS.fr.name], ['en', LANGS.en.name], ['es', LANGS.es.name]];
