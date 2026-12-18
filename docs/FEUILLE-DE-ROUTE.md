@@ -35,7 +35,7 @@ Les écarts de performance de ±3 points sont du bruit de mesure.
 
 ### 1. Indispensable avant d'annoncer le site
 
-- **Mentions légales** (obligatoires en France, loi LCEN) : nom ou raison sociale de l'éditeur, contact, directeur de publication, hébergeur (Vercel Inc., États-Unis ; adresse exacte à recopier depuis les pages légales de Vercel). Ces informations sont à vous : je n'en invente pas. Une section dans `a-propos.html` suffit.
+- **Mentions légales** (obligatoires en France, loi LCEN) : nom ou raison sociale de l'éditeur, contact, directeur de publication, hébergeur. **Fait** : section « Mentions légales » et « Confidentialité » dans `a-propos.html` (version particulier non professionnel). Ces informations sont à vous : je n'en invente pas. Une section dans `a-propos.html` suffit.
 - **Confidentialité** : le site ne pose aucun cookie et ne mesure pas l'audience ; il garde seulement des préférences dans le navigateur (langue, thème, pause de l'animation). L'analyseur envoie l'adresse collée au serveur pour la lire. À écrire en quatre lignes dans la même section.
 - **Traductions EN / ES** : beaucoup de textes ont changé depuis la dernière passe DeepL (21 novembre). Tant qu'elle n'est pas refaite, le français par défaut évite d'afficher des pages à moitié traduites.
 - **Domaine** : si vous prenez un nom de domaine, changer `SITE` dans `tools/site/gabarit.py`, relancer `python3 tools/site/gabarit.py` et `node tools/catalogue.js`, mettre `robots.txt` à jour, puis déclarer le domaine dans Vercel.

@@ -36,6 +36,7 @@ OUTILS = [
 GUIDE = [
     ('a-propos.html', 'À propos et méthode'),
     ('a-propos.html#credits-visuels', 'Crédits des visuels'),
+    ('a-propos.html#mentions-legales', 'Mentions légales et confidentialité'),
     ('https://github.com/7fj5mfzkmz-max/guide-achat-new/issues', 'Signaler une erreur'),
 ]
 
