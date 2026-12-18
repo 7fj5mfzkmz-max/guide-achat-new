@@ -18,6 +18,7 @@ Guide·Achat : site statique (HTML, CSS, JavaScript) avec un petit backend Node 
 - En-tête, recherche et pied de page communs : `tools/site/gabarit.py` (`npm run gabarit`). Ne pas les modifier à la main dans chaque page.
 
 ## Commandes
+- Les tests tournent aussi sur GitHub à chaque envoi (`.github/workflows/tests.yml`, onglet Actions) : ne mettre `main` à jour que si la branche a sa coche verte. Guide pour le propriétaire du site : `docs/CONTINUER-SEUL.md`.
 - Tests complets : `npm test` (lourd). Ciblé : `npm run smartphones:test`, `npm run smartphones:donnees`, `npm run gabarit:test`.
 - Régénérer les données de tests : `python3 tools/donnees/construire-tests.py`.
 
