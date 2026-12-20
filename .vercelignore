@@ -1,0 +1,14 @@
+# Fichiers de travail : utiles au dépôt, inutiles (et parfois volumineux) pour les visiteurs.
+# Le site, les données (data/) et l'analyseur (api/, server/, phone-analyzer/, category-kit/, sources/) restent publiés.
+tools/
+scripts/
+tests/
+docs/
+backups/
+candidats/
+netlify/
+.github/
+.agents/
+.claude/
+*.md
+!assets/**/*.md

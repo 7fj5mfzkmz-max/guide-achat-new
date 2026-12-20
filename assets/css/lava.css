@@ -25,3 +25,6 @@
 .pg-lava-motion::before { content: ''; width: 4px; height: 12px; border-inline: 3px solid currentColor; box-sizing: content-box; }
 .pg-lava-motion.is-paused::before { width: 0; height: 0; border: 6px solid transparent; border-left: 9px solid currentColor; border-right: 0; }
 .pg-lava-motion:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+/* Commande discrète : elle reste accessible (WCAG 2.2.2) sans concurrencer les boutons d'action de la couverture. */
+.pg-lava-motion { min-height: 36px; padding: 0 10px; border-color: transparent; background: transparent; color: inherit; font-size: .85rem; font-weight: 500; opacity: .82; box-shadow: none; }
+.pg-lava-motion:hover { opacity: 1; border-color: currentColor; background: transparent; }

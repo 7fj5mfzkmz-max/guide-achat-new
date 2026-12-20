@@ -6,7 +6,7 @@ Site statique (HTML/CSS/JS) + petit backend Node pour l'analyse de liens marchan
 
 ```
 /                      Pages du site (les URL ne changent pas)
-  index.html  montres.html
+  index.html  smartphones.html  montres.html
   pc-portables.html  batteries-externes.html  ecouteurs.html  projecteurs.html
   analyseur.html  a-propos.html
   (comparateur, lexique, lexique-pc-portables, capture et diagnostic sont retirés :
@@ -16,7 +16,7 @@ assets/
   brand/               Logo, favicon et règles de la marque (voir assets/brand/LISEZMOI.md)
   css/                 Toutes les feuilles de style (voir assets/css/README.md)
   js/                  Tout le JavaScript du site (interface, quiz, comparateur, visuels PC…)
-  deco/  phones/  pc-photo/   Images
+  photos/  fonts/  i18n/      Photos (provenance : photos/SOURCES.md), police, traductions
 
 data/                  Données : smartphones.json, pc-portables.json, lexique-pc-portables.json, phone-references.json
 

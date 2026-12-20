@@ -156,7 +156,6 @@ def build():
     top = re.sub(r'<meta name="description"[^>]*>', '<meta name="description" content="Montres connectées, de sport et bracelets : pouls, GPS, sommeil et VO2 max comparés à des références médicales. Questionnaire et 33 modèles."/>', top, count=1)
     top = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', top, count=1, flags=re.S)
     top = top.replace('assets/css/ecouteurs.css', 'assets/css/montres.css')
-    top = re.sub(r'<div class="header-meta">.*?</div></div>', f'<div class="header-meta"><div class="header-meta-inner"><span>Montres — Guide des mesures</span><span>{n_mod} modèles · Édition 2026</span></div></div>', top, count=1, flags=re.S)
     end = base[base.index('<footer'):]
     end = end.replace('<script defer src="assets/js/ecouteurs-scoring.js"></script>\n', '').replace('assets/js/ecouteurs.js', 'assets/js/montres.js')
 
