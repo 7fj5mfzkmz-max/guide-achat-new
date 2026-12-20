@@ -31,14 +31,18 @@ Les écarts de performance de ±3 points sont du bruit de mesure.
 - **Chargement** : scripts en `defer` sur 7 pages.
 - **Bugs** : photo de fond Écouteurs en 404 ; cercle des critères PC (Batterie et Poids hors du cercle) ; le générateur Montres écrasait l'effet lumière.
 
+## Fait depuis (17–20 décembre)
+
+Mentions légales et confidentialité ; garde-fou de tests sur GitHub ; guide `docs/CONTINUER-SEUL.md` ; recherche relue et testée ; une couleur et un thème complet par catégorie ; titres et introductions réécrits ; 29 Ko de CSS mort retirés ; dépôt allégé (Netlify, sauvegardes, scripts ponctuels) ; analyseur plus fiable quand un marchand bloque sa page ; programme de relevé Jarrod's Tech (`tools/pc-portables/jarrods/`).
+
 ## À faire ensuite
 
-### 1. Indispensable avant d'annoncer le site
+### 1. Avant d'annoncer le site
 
-- **Mentions légales** (obligatoires en France, loi LCEN) : nom ou raison sociale de l'éditeur, contact, directeur de publication, hébergeur. **Fait** : section « Mentions légales » et « Confidentialité » dans `a-propos.html` (version particulier non professionnel). Ces informations sont à vous : je n'en invente pas. Une section dans `a-propos.html` suffit.
-- **Confidentialité** : le site ne pose aucun cookie et ne mesure pas l'audience ; il garde seulement des préférences dans le navigateur (langue, thème, pause de l'animation). L'analyseur envoie l'adresse collée au serveur pour la lire. À écrire en quatre lignes dans la même section.
-- **Traductions EN / ES** : beaucoup de textes ont changé depuis la dernière passe DeepL (21 novembre). Tant qu'elle n'est pas refaite, le français par défaut évite d'afficher des pages à moitié traduites.
-- **Domaine** : si vous prenez un nom de domaine, changer `SITE` dans `tools/site/gabarit.py`, relancer `python3 tools/site/gabarit.py` et `node tools/catalogue.js`, mettre `robots.txt` à jour, puis déclarer le domaine dans Vercel.
+- **Traductions EN / ES** : repasser DeepL sur les textes changés depuis le 21 novembre (`npm run i18n:sync` les liste). En attendant, le site s'affiche en français.
+- **Catalogue PC** : lancer le relevé Jarrod's Tech sur votre ordinateur (`npm run pc:jarrods`), relire les propositions, appliquer.
+- **Branches GitHub** : l'environnement de Claude ne peut pas supprimer de branches ; commandes prêtes dans `docs/CONTINUER-SEUL.md`.
+- **Recette** : ouvrir chaque page en production sur un vrai téléphone.
 
 ### 2. Photos réelles (en cours)
 

@@ -95,3 +95,19 @@ La partie « Confidentialité » décrit ce que fait le code aujourd'hui (aucun 
 - **GitHub** (dépôt `7fj5mfzkmz-max/guide-achat-new`) : le code et l'historique. Tout y est, rien n'est perdu.
 - **Vercel** : la publication. Relié à GitHub, il publie `main` tout seul.
 - **Codex / ChatGPT** : pour les modifications. Il suit `AGENTS.md`.
+
+## Nettoyer les branches GitHub (à faire une fois, depuis votre ordinateur)
+
+Les branches déjà intégrées à `main` peuvent être supprimées sans rien perdre ; les autres sont d'abord archivées en étiquette (tag). Dans le dossier du dépôt :
+
+```bash
+git fetch --prune origin
+# 1. Archiver les 7 branches non fusionnées (rien n'est perdu)
+for b in claude/great-ride-nyngul archive/dev-codex dev feat/smartphone-catalogue-candidat fix/smartphone-v1-1-reliability fix/smartphone-v1-hero feat/smartphone-redesign; do
+  git push origin "refs/remotes/origin/$b:refs/tags/archives/${b//\//-}"
+done
+# 2. Supprimer les branches (fusionnées + archivées) ; il reste main et claude/finition
+git push origin --delete claude/lava-categories claude/icones-poids claude/marges-mobile claude/pc-clarte claude/pc-refonte claude/categories-style claude/quiz-cases claude/polish-hero-photos claude/codex-theme-clair-photos codex/refonte-theme-clair style/claude claude/great-ride-nyngul archive/dev-codex dev feat/smartphone-catalogue-candidat fix/smartphone-v1-1-reliability fix/smartphone-v1-hero feat/smartphone-redesign
+```
+
+Ou sur GitHub : onglet **Branches**, icône corbeille à côté de chaque branche. Une étiquette d'archive se restaure en branche avec `git push origin refs/tags/archives/<nom>:refs/heads/<nom>`.
