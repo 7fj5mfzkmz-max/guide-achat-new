@@ -10,7 +10,7 @@ Site statique (HTML/CSS/JS) + petit backend Node pour l'analyse de liens marchan
   pc-portables.html  batteries-externes.html  ecouteurs.html  projecteurs.html
   analyseur.html  a-propos.html
   (comparateur, lexique, lexique-pc-portables, capture et diagnostic sont retirés :
-   redirections permanentes dans vercel.json et netlify.toml)
+   redirections permanentes dans vercel.json)
 
 assets/
   brand/               Logo, favicon et règles de la marque (voir assets/brand/LISEZMOI.md)
@@ -24,7 +24,7 @@ phone-analyzer/        Moteur d'analyse (partagé navigateur + serveur)
 category-kit/          Profils par catégorie (partagé navigateur + serveur)
 sources/               Connecteurs de données (GSMArena, Kimovil, PhonesData, catalogue)
 server/                Backend Node (résolution des liens)
-api/  netlify/         Points d'entrée Vercel / Netlify (doivent rester à ces emplacements)
+api/                   Point d'entrée Vercel de l'analyseur (doit rester à cet emplacement)
 
 scripts/  tests/       Tests (npm run kit:check, analyzer:test, …)
 tools/                 Outils de génération (non déployés)

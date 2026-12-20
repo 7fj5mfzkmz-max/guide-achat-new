@@ -6,7 +6,6 @@ tests/
 docs/
 backups/
 candidats/
-netlify/
 .github/
 .agents/
 .claude/

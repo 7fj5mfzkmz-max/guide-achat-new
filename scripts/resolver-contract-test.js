@@ -25,16 +25,18 @@ async function deadlineTest(withAbort) {
   assert.equal(cleared, 1);
   assert.equal(aborted, withAbort);
 }
-async function netlifyTest() {
+async function vercelTest() {
+  // Point d'entrée Vercel (api/resolve.js) : la catégorie stricte est transmise, un mauvais rayon répond 409.
   const calls = [];
-  const exports = {};
   const resolve = async (value, options) => { calls.push(options); return { ok: false, reason: 'wrong-category' }; };
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'netlify/functions/resolve.js'), 'utf8'), {
-    exports, process: { env: {} }, require: () => ({ resolve, resolveModel: resolve })
+  const module = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'api/resolve.js'), 'utf8'), {
+    module, exports: module.exports, process: { env: { NODE_ENV: 'test' } }, console, require: () => ({ resolve, resolveModel: resolve })
   });
   for (const input of [{ model: 'MacBook Air' }, { url: 'https://example.org/laptop' }]) {
-    const result = await exports.handler({ httpMethod: 'POST', body: JSON.stringify({ ...input, category: 'smartphones', strict: true }) });
-    assert.equal(result.statusCode, 409);
+    const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
+    await module.exports({ method: 'POST', body: JSON.stringify({ ...input, category: 'smartphones', strict: true }) }, res);
+    assert.equal(res.statusCode, 409);
     assert.equal(calls.at(-1).strict, true);
     assert.equal(calls.at(-1).category, 'smartphones');
   }
@@ -42,6 +44,6 @@ async function netlifyTest() {
 (async () => {
   await deadlineTest(true);
   await deadlineTest(false);
-  await netlifyTest();
-  console.log('OK : recherche bornée avec/sans AbortController, secours catalogue et catégorie stricte Netlify.');
+  await vercelTest();
+  console.log('OK : recherche bornée avec/sans AbortController, secours catalogue et catégorie stricte (Vercel).');
 })().catch(error => { console.error(error); process.exitCode = 1; });

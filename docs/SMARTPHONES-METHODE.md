@@ -40,7 +40,7 @@ le choix du testeur selon l'usage, sans note ni classement entre les choix.
 
 ## Couche de recommandation expérimentale (`?pertinence=1`)
 
-Une seconde couche, **non active par défaut**, répond à « qu’est-ce qui compte le plus pour moi ? » sans toucher aux moteurs ci-dessus (`smartphones-notes.js`, `smartphones-trouver.js`, `smartphones-scoring.js` restent identiques). Spécification : `docs/smartphone-redesign-plan.md` §10–12 ; preuves : `docs/SMARTPHONES-IMPORT-PREUVES.md` ; validation du prototype : `docs/SMARTPHONES-PERTINENCE-VALIDATION.md`.
+Une seconde couche, **non active par défaut**, répond à « qu’est-ce qui compte le plus pour moi ? » sans toucher aux moteurs ci-dessus (`smartphones-notes.js`, `smartphones-trouver.js`, `smartphones-scoring.js` restent identiques). Spécification : `docs/smartphone-redesign-plan.md` §10–12 ; preuves : `docs/archives/SMARTPHONES-IMPORT-PREUVES.md` ; validation du prototype : `docs/archives/SMARTPHONES-PERTINENCE-VALIDATION.md`.
 
 - **R, C, U.** R (0-100) est la pertinence pour les priorités choisies, calculée à partir des caractéristiques annoncées (ancres fixes) ; C est le soutien des preuves, calculé à part ; U est l’intervalle [Rmin, Rmax] des inconnues et des désaccords. Un critère inconnu n’est jamais compté comme un défaut.
 - **Statuts.** *Confirmé* : incertitude ≤ 12, soutien des sources déclarées ≥ 50, critères importants pour la priorité sourcés (soutien ≥ 0,5), prime de prix justifiée (κ = 8). *Provisoire* : documenté à moitié au moins mais pas assez ; affiché et étiqueté, jamais dans les trois choix. *Écarté* : un modèle moins cher et fiable fait presque aussi bien, ou moins de 3 ans de mises à jour pour « rapport qualité-prix ».
