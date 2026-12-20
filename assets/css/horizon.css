@@ -145,7 +145,7 @@ html.dark-theme body.site-redesign {
 .pg .pg-hero .pj-stage > * {display:none}
 
 .pg .section-heading {font:660 clamp(1.9rem,3.45vw,3.15rem)/1.09 var(--head);letter-spacing:-.045em}
-.site-redesign main :is(.sp-card,.model-analyzer-card,.pg-link,.pj-why,.mw-form,.mw-table-wrap,.pg-stage,.mw-km,.pj-card,.be-card,.eb-card,.mw-card,.pg-card,.pl-card,.pg-faq details,.pg-compare,.pg-audit) {border-radius:16px;border-color:var(--line-soft);box-shadow:var(--shadow)}
+.site-redesign main :is(.pj-lcard,.sp-card,.model-analyzer-card,.pg-link,.pj-why,.mw-form,.mw-table-wrap,.pg-stage,.mw-km,.pj-card,.be-card,.eb-card,.mw-card,.pg-card,.pl-card,.pg-faq details,.pg-compare,.pg-audit) {border-radius:16px;border-color:var(--line-soft);box-shadow:var(--shadow)}
 .site-redesign main :is(select,input[type=text],input[type=url],input[type=search]) {border-radius:15px;border:1px solid var(--line)}
 /* Pages simples (Analyseur, À propos, 404) : carte claire, plus de bandeau sombre pleine largeur. */
 .site-redesign .page-simple-hero {background:var(--paper-3);color:var(--ink);border-radius:18px;margin:12px 0 clamp(28px,4vw,48px);padding:clamp(22px,3vw,42px)}
@@ -367,3 +367,7 @@ html.dark-theme .pg[data-cat] .pg-tabs [role="tab"][aria-selected="true"], html.
 .search-quick a::before {margin:0 -6px 0 -4px}
 .footer-nav a[href$=".html"]:is([href^="smartphones"],[href^="pc-portables"],[href^="batteries"],[href^="ecouteurs"],[href^="projecteurs"],[href^="montres"])::before {
   content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cat);margin-right:8px;vertical-align:.1em}
+
+/* Couverture photo : l'encadré du héros ne faisait que répéter la même photo juste en dessous. */
+.pg .pg-cover .pj-stage {display:none}
+.site-redesign main .pj-lcard {border-width:1px;background:var(--paper-2)}
