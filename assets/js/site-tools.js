@@ -219,12 +219,14 @@
       /* Commandes et décor (boutons, icônes, éléments masqués) : pas du contenu à citer. */
       copy.querySelectorAll("button, select, svg, [aria-hidden=\"true\"], [hidden], script, style").forEach(function (el) { el.remove(); });
       copy.querySelectorAll(BLOCKS).forEach(function (el) { el.insertAdjacentText("afterend", " "); });
-      return cleanText(copy.textContent);
+      /* L’espace ajouté après un élément en ligne ne doit pas précéder une ponctuation (« 16 Go , »). */
+      return cleanText(copy.textContent).replace(/\s+([,.)…])/g, "$1").replace(/\(\s+/g, "(");
     }
     function shortTitle(t) {
       t = cleanText(t);
       if (t.length <= 72) return t;
-      var cut = t.slice(0, 72); return cut.slice(0, cut.lastIndexOf(" ")) + "…";
+      var cut = t.slice(0, 72), sp = cut.lastIndexOf(" ");
+      return (sp > 30 ? cut.slice(0, sp) : cut) + "…";
     }
 
     function addRecord(record) {
