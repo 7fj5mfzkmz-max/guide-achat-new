@@ -339,11 +339,11 @@ html.dark-theme {
   --c-ear-ink:#f58bbd; --c-proj-ink:#4fd6d6; --c-watch-ink:#fbbf4a;
 }
 .smartphones-page, a[href^="smartphones.html"] {--cat:var(--c-phone);--cat-ink:var(--c-phone-ink)}
-[data-cat="pc"], a[href^="pc-portables.html"] {--cat:var(--c-pc);--cat-ink:var(--c-pc-ink)}
-[data-cat="batteries"], a[href^="batteries-externes.html"] {--cat:var(--c-batt);--cat-ink:var(--c-batt-ink)}
-[data-cat="ecouteurs"], a[href^="ecouteurs.html"] {--cat:var(--c-ear);--cat-ink:var(--c-ear-ink)}
-[data-cat="projecteurs"], a[href^="projecteurs.html"] {--cat:var(--c-proj);--cat-ink:var(--c-proj-ink)}
-[data-cat="montres"], a[href^="montres.html"] {--cat:var(--c-watch);--cat-ink:var(--c-watch-ink)}
+body:has(.pg[data-cat="pc"]), [data-cat="pc"], a[href^="pc-portables.html"] {--cat:var(--c-pc);--cat-ink:var(--c-pc-ink)}
+body:has(.pg[data-cat="batteries"]), [data-cat="batteries"], a[href^="batteries-externes.html"] {--cat:var(--c-batt);--cat-ink:var(--c-batt-ink)}
+body:has(.pg[data-cat="ecouteurs"]), [data-cat="ecouteurs"], a[href^="ecouteurs.html"] {--cat:var(--c-ear);--cat-ink:var(--c-ear-ink)}
+body:has(.pg[data-cat="projecteurs"]), [data-cat="projecteurs"], a[href^="projecteurs.html"] {--cat:var(--c-proj);--cat-ink:var(--c-proj-ink)}
+body:has(.pg[data-cat="montres"]), [data-cat="montres"], a[href^="montres.html"] {--cat:var(--c-watch);--cat-ink:var(--c-watch-ink)}
 
 /* Dans la page du guide */
 /* Couverture : photo assombrie sur ordinateur (teinte claire), papier clair sur mobile (teinte foncée). */
@@ -371,3 +371,36 @@ html.dark-theme .pg[data-cat] .pg-tabs [role="tab"][aria-selected="true"], html.
 /* Couverture photo : l'encadré du héros ne faisait que répéter la même photo juste en dessous. */
 .pg .pg-cover .pj-stage {display:none}
 .site-redesign main .pj-lcard {border-width:1px;background:var(--paper-2)}
+
+/* ——— Thème complet de la page de catégorie ———
+   Les jetons du site (papier, cartes, lignes, action) prennent la teinte de la catégorie : fond, cartes,
+   boutons, sélections, onglets, bandeaux et pied suivent. Le logo garde la couleur de la marque. */
+:root {--c-phone-deep:#1e40af;--c-pc-deep:#4c2fae;--c-batt-deep:#166534;--c-ear-deep:#9d174d;--c-proj-deep:#115e59;--c-watch-deep:#92400e}
+body.smartphones-page {--cat-deep:var(--c-phone-deep)} body:has(.pg[data-cat="pc"]) {--cat-deep:var(--c-pc-deep)}
+body:has(.pg[data-cat="batteries"]) {--cat-deep:var(--c-batt-deep)} body:has(.pg[data-cat="ecouteurs"]) {--cat-deep:var(--c-ear-deep)}
+body:has(.pg[data-cat="projecteurs"]) {--cat-deep:var(--c-proj-deep)} body:has(.pg[data-cat="montres"]) {--cat-deep:var(--c-watch-deep)}
+html:not(.dark-theme) body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) {
+  --paper: color-mix(in srgb, var(--cat) 6%, #fffcf8);
+  --paper-2: color-mix(in srgb, var(--cat) 2.5%, #fff);
+  --paper-3: color-mix(in srgb, var(--cat) 11%, #fffcf8);
+  --line-soft: color-mix(in srgb, var(--cat) 16%, #e6e8ed);
+  --line: color-mix(in srgb, var(--cat) 24%, #c9cdd5);
+  --accent: color-mix(in srgb, var(--cat) 22%, #fff);
+  --accent-soft: color-mix(in srgb, var(--cat) 12%, #fff);
+  --action: var(--cat-deep); --button: var(--cat-deep); --rouge: var(--cat-deep); --rouge-t: var(--cat-deep);
+}
+html.dark-theme body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) {
+  --paper: color-mix(in srgb, var(--cat) 9%, #18191d);
+  --paper-2: color-mix(in srgb, var(--cat) 8%, #212328);
+  --paper-3: color-mix(in srgb, var(--cat) 14%, #292b31);
+  --line-soft: color-mix(in srgb, var(--cat) 22%, #383b42);
+  --accent-soft: color-mix(in srgb, var(--cat) 32%, #25262b);
+  --action: var(--cat-ink); --button: var(--cat-deep); --rouge: var(--cat-ink); --rouge-t: var(--cat-ink);
+}
+body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) {background:var(--paper)}
+/* Sélections des questionnaires et pastilles : la couleur de la catégorie, pas le rouille. */
+body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) main :is([aria-pressed="true"], [aria-checked="true"], input:checked + span) {
+  border-color: var(--cat-ink); }
+body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) main :is(a:not([class]), .hx-link) {text-decoration-color: var(--cat)}
+body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) .footer-cta {background: color-mix(in srgb, var(--cat) 14%, var(--paper))}
+body.site-redesign:is(.smartphones-page, :has(.pg[data-cat])) :focus-visible {outline-color: var(--cat-ink)}

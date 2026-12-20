@@ -183,8 +183,8 @@ def build():
 <header class="pg-hero pg-cover" id="debut">
 <div><img class="pg-cover-img" src="assets/photos/couv-montres-1200.webp" srcset="assets/photos/couv-montres-1200.webp 1200w, assets/photos/couv-montres.webp 2400w" sizes="100vw" alt="" width="2400" height="1200" fetchpriority="high" decoding="async">
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="index.html">Accueil</a> / Montres</nav>
-<h1>Une montre choisie <mark>pour ce qu’elle mesure vraiment</mark></h1>
-<p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide vient d’un test comparé à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre ce qui tient la route.</p>
+<h1>Votre montre compte vos pas. <mark>Nous, on compte ses erreurs.</mark></h1>
+<p class="pg-lead">Pouls, GPS, sommeil, VO2 max, tension : chaque chiffre de ce guide a été confronté à une ceinture ECG, un EEG, un laboratoire ou un tensiomètre de bras. Dites-nous ce qui compte pour vous, on vous montre les montres qui tiennent la mesure.</p>
 <div class="pg-cta"><a class="pg-btn pg-btn-main" href="#choisir">Trouver ma montre →</a><a class="pg-skip" href="#mesures">Voir les mesures ↓</a><button type="button" class="pg-lava-motion" hidden>Mettre la lumière en pause</button></div>
 </div>
 <div class="pj-stage mw-stage">{hero_art}</div>
