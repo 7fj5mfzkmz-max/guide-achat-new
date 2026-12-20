@@ -16,3 +16,6 @@ graphify-out/
 # Configuration locale de l’agent et hooks Impeccable non activés pour l’équipe
 .claude/settings.local.json
 .codex/
+
+# Copies HTML locales des pages Jarrod's Tech (preuve du relevé, non republiée)
+tools/pc-portables/jarrods/instantanes/

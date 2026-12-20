@@ -40,6 +40,10 @@ Le séparateur « , » ou « ; » et la virgule décimale (« 13,6 ») sont acce
 
 Les scores de profil (1 à 9) sont **calculés** par `tools/pc-portables/construire.py` : on ne les saisit pas.
 
+## PC portables : mesures de Jarrod's Tech
+
+Autonomie mesurée, poids, puissance de la carte graphique : `tools/pc-portables/jarrods/` les relève sur jarrods.tech avec leur source et leur date, puis propose de compléter le catalogue (`npm run pc:jarrods`, puis `npm run pc:jarrods:proposer`). Mode d'emploi : `tools/pc-portables/jarrods/LISEZMOI.md`.
+
 ## Pourquoi les mises à jour apparaissent tout de suite
 
 - Les fichiers `data/*.json` sont servis sans cache long (Vercel : `must-revalidate`, voir `vercel.json`)

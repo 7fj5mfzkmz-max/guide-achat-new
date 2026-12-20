@@ -55,6 +55,9 @@ Codex lit d'abord `AGENTS.md` (règles du projet). Copier la consigne, remplacer
 **2. Modifier le catalogue PC**
 > Sur une nouvelle branche, dans `data/sources/pc-portables.csv`, [change le prix du modèle « id » à X € / ajoute ce modèle : …, source : lien]. Ne remplis aucune case dont tu n'as pas la source : laisse-la vide. Mets `date_verification` à la date du jour. Lance `npm run catalogue`, puis `npm test`, puis pousse la branche. Montre-moi la ligne modifiée.
 
+**2 bis. Compléter le catalogue PC avec les mesures de Jarrod's Tech** (sur votre ordinateur : le site refuse les serveurs)
+> Lance `npm run pc:jarrods` (je ferai la vérification du site dans la fenêtre si elle apparaît), puis `npm run pc:jarrods:proposer`. Montre-moi les lignes « catalogue » et « nouveau » du fichier de propositions. Si je valide, lance `npm run pc:jarrods:proposer -- --appliquer`, puis `npm run catalogue` et `npm test`. N'ajoute aucun nouveau modèle sans prix français daté.
+
 **3. Vérifier une source avant de l'utiliser**
 > Ouvre [lien] et dis-moi exactement ce que la page affirme sur [modèle / caractéristique], avec la date de la page. N'en tire aucune modification du site.
 
