@@ -328,3 +328,47 @@ html.dark-theme body.site-redesign {
 @media (max-width:560px){
   .site-redesign .search-panel-sheet {width:100vw;border-radius:0;border-left:0}
 }
+
+/* ——— Couleur de catégorie : l'identité de chaque guide. Le rouille (--action) reste la couleur des actions. ———
+   --cat : pastilles et lumière ; --cat-ink : texte et fonds pleins (contraste ≥ 4,5:1 sur le papier). */
+:root {
+  --c-phone:#2563eb; --c-phone-ink:#1d4ed8;
+  --c-pc:#7c5ce0;    --c-pc-ink:#5b3bc4;
+  --c-batt:#16a34a;  --c-batt-ink:#15803d;
+  --c-ear:#db2777;   --c-ear-ink:#be185d;
+  --c-proj:#0f9a9a;  --c-proj-ink:#0e7c7c;
+  --c-watch:#d97706; --c-watch-ink:#b45309;
+}
+html.dark-theme {
+  --c-phone-ink:#8fb0ff; --c-pc-ink:#b6a4ff; --c-batt-ink:#5ee08f;
+  --c-ear-ink:#f58bbd; --c-proj-ink:#4fd6d6; --c-watch-ink:#fbbf4a;
+}
+.smartphones-page, a[href^="smartphones.html"] {--cat:var(--c-phone);--cat-ink:var(--c-phone-ink)}
+[data-cat="pc"], a[href^="pc-portables.html"] {--cat:var(--c-pc);--cat-ink:var(--c-pc-ink)}
+[data-cat="batteries"], a[href^="batteries-externes.html"] {--cat:var(--c-batt);--cat-ink:var(--c-batt-ink)}
+[data-cat="ecouteurs"], a[href^="ecouteurs.html"] {--cat:var(--c-ear);--cat-ink:var(--c-ear-ink)}
+[data-cat="projecteurs"], a[href^="projecteurs.html"] {--cat:var(--c-proj);--cat-ink:var(--c-proj-ink)}
+[data-cat="montres"], a[href^="montres.html"] {--cat:var(--c-watch);--cat-ink:var(--c-watch-ink)}
+
+/* Dans la page du guide */
+/* Couverture : photo assombrie sur ordinateur (teinte claire), papier clair sur mobile (teinte foncée). */
+:root {--c-phone-light:#9dbbff;--c-pc-light:#c3b5ff;--c-batt-light:#7ee8a6;--c-ear-light:#ff9cc9;--c-proj-light:#6fe3e3;--c-watch-light:#ffcb6b}
+.smartphones-page {--cat-light:var(--c-phone-light)} [data-cat="pc"] {--cat-light:var(--c-pc-light)} [data-cat="batteries"] {--cat-light:var(--c-batt-light)}
+[data-cat="ecouteurs"] {--cat-light:var(--c-ear-light)} [data-cat="projecteurs"] {--cat-light:var(--c-proj-light)} [data-cat="montres"] {--cat-light:var(--c-watch-light)}
+.pg[data-cat] .pg-hero h1 mark, .smartphones-page .sg #sg-title span {color:var(--cat-light)}
+@media (max-width:720px){.pg[data-cat] .pg-hero h1 mark, .smartphones-page .sg #sg-title span {color:var(--cat-ink)}}
+.pg[data-cat] .pg-strip b {color:var(--cat-ink)}
+.pg[data-cat] .pg-tabs [role="tab"][aria-selected="true"], .smartphones-page .sg-tabs [role="tab"][aria-selected="true"] {background:var(--cat-ink);color:#fff}
+html.dark-theme .pg[data-cat] .pg-tabs [role="tab"][aria-selected="true"], html.dark-theme .smartphones-page .sg-tabs [role="tab"][aria-selected="true"] {color:#111318}
+.pg[data-cat] .pg-lava::before {background:radial-gradient(ellipse at 60% 42%, color-mix(in srgb,var(--cat) 30%,transparent), color-mix(in srgb,var(--cat) 15%,transparent) 51%, color-mix(in srgb,var(--cat) 6%,transparent) 72%, transparent)}
+.pg[data-cat] .pg-lava::after {background:radial-gradient(ellipse at 45% 45%, color-mix(in srgb,var(--cat) 22%,transparent), color-mix(in srgb,var(--cat) 10%,transparent) 54%, transparent 76%)}
+
+/* Repères vers les guides : une pastille de la couleur de la catégorie */
+.home .photo-guide h3 {justify-content:flex-start}
+.home .photo-guide h3::after {margin-left:auto}
+:is(.home .photo-guide h3, .category-menu-item .cm-txt strong, .search-quick a)::before {
+  content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--cat,transparent);margin-right:8px;display:inline-block;vertical-align:.08em}
+.site-redesign .search-quick img {order:-1}
+.search-quick a::before {margin:0 -6px 0 -4px}
+.footer-nav a[href$=".html"]:is([href^="smartphones"],[href^="pc-portables"],[href^="batteries"],[href^="ecouteurs"],[href^="projecteurs"],[href^="montres"])::before {
+  content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cat);margin-right:8px;vertical-align:.1em}
