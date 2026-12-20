@@ -19,14 +19,14 @@ function check(label, fn) {
 
 function inBand(p, a, b) { const x = Number(p.prix_indicatif); return x >= a && x < b; }
 
-check('71 produits, ids uniques, méta cohérente', () => {
-  assert.equal(produits.length, 71, 'produits : ' + produits.length);
-  assert.equal(new Set(produits.map(p => p.id)).size, 71, 'ids en double');
-  assert.equal(data.catalogue_meta.count, 71);
+check('68 produits, ids uniques, méta cohérente', () => {
+  assert.equal(produits.length, 68, 'produits : ' + produits.length);
+  assert.equal(new Set(produits.map(p => p.id)).size, 68, 'ids en double');
+  assert.equal(data.catalogue_meta.count, 68);
 });
 
-check('Effectifs par tranche : 17 / 20 / 21 / 13', () => {
-  const bands = [[0, 800, 17], [800, 1200, 20], [1200, 1800, 21], [1800, 1e9, 13]];
+check('Effectifs par tranche : 17 / 19 / 19 / 13 (3 modèles dépassés retirés en décembre)', () => {
+  const bands = [[0, 800, 17], [800, 1200, 19], [1200, 1800, 19], [1800, 1e9, 13]];
   for (const [a, b, n] of bands) {
     const c = produits.filter(p => inBand(p, a, b)).length;
     assert.equal(c, n, 'tranche [' + a + ',' + b + '[ : ' + c + ' au lieu de ' + n);
@@ -37,7 +37,6 @@ check('Fiches portées depuis le JSON : valeurs documentées conservées', () =>
   const expected = {
     'asus-vivobook-15-x1504va': { prix: 800, ram: 16, ssd: 512 },
     'dell-inspiron-15-3535': { prix: 492, ram: 16, ssd: 512 },
-    'hp-victus-15-fa3005nf': { prix: 1249, ram: 16, ssd: 512 },
     'thinkpad-e14-gen-6-ultra5': { prix: 970, ram: 16, ssd: 512 },
   };
   for (const [id, exp] of Object.entries(expected)) {
@@ -49,16 +48,12 @@ check('Fiches portées depuis le JSON : valeurs documentées conservées', () =>
     assert.ok(p.fabricant_url, id + ' : fabricant_url perdu');
     assert.ok(p.spec_provenance.sources.length >= 2, id + ' : sources');
   }
-  const victus = byId.get('hp-victus-15-fa3005nf');
-  assert.equal(victus.compatibilite.graphique.niveau, 3, 'Victus : niveau GPU d’origine');
-  assert.equal(victus.compatibilite.graphique.dedie, true, 'Victus : GPU dédiée');
-  assert.equal(victus.scores.gaming, 6, 'Victus : score gaming d’origine');
 });
 
-check('16 nouveaux modèles présents, 4 par tranche', () => {
+check('Modèles de l’import d’octobre présents, chacun dans sa tranche (Medion RTX 4050 retiré en décembre)', () => {
   const newIds = {
     'lenovo-ideapad-slim-3x': [0, 800], 'hp-15-fd0005sf': [0, 800], 'hp-250r-g9': [0, 800], 'acer-aspire-14-ai': [0, 800],
-    'samsung-galaxy-book-5-pro': [800, 1200], 'hp-pavilion-plus-14-ew1001nf': [800, 1200], 'medion-erazer-crawler-e40': [800, 1200], 'honor-magicbook-16': [800, 1200],
+    'samsung-galaxy-book-5-pro': [800, 1200], 'hp-pavilion-plus-14-ew1001nf': [800, 1200], 'honor-magicbook-16': [800, 1200],
     'gigabyte-gaming-a16-i7': [1200, 1800], 'gigabyte-aero-x16-5060': [1200, 1800], 'gigabyte-gaming-a16-ultra9': [1200, 1800], 'gigabyte-gaming-a16-ryzen': [1200, 1800],
     'msi-vector-16hx-ai': [1800, 1e9], 'asus-rog-zephyrus-g16': [1800, 1e9], 'asus-rog-strix-g18': [1800, 1e9], 'apple-macbook-pro-14-m5-pro': [1800, 1e9],
   };

@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '../..');
 const PAGES = [
   ['index', 'accueil', 'Quel appareil <em>choisir&nbsp;?</em>', 'Des guides indépendants, selon vos usages et votre budget.'],
   ['smartphones', 'smartphones', 'Quel smartphone <em>choisir&nbsp;?</em>', 'Un questionnaire, des modèles comparés, sans jargon.'],
-  ['pc-portables', 'pc-portables', 'Quel PC portable <em>choisir&nbsp;?</em>', '10 critères à cocher, 71 modèles, le juste PC pour vous.'],
+  ['pc-portables', 'pc-portables', 'Quel PC portable <em>choisir&nbsp;?</em>', '10 critères à cocher, le juste PC pour vous.'],
   ['montres', 'montres', 'Quelle montre <em>choisir&nbsp;?</em>', 'Ce que les montres connectées mesurent vraiment.'],
   ['ecouteurs', 'ecouteurs', 'Quels écouteurs <em>choisir&nbsp;?</em>', 'Des écouteurs choisis pour ce que vous en faites.'],
   ['batteries-externes', 'batteries-externes', 'Quelle batterie externe <em>choisir&nbsp;?</em>', 'La bonne capacité et la bonne puissance.'],

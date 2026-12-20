@@ -2890,91 +2890,6 @@
       }
     },
     {
-      "id": "surface-laptop-7",
-      "nom": "Microsoft Surface Laptop 7 (13,8\")",
-      "marque": "Microsoft",
-      "prix_indicatif": 1500,
-      "prix_note": "Les Numériques : départ 1 499,99 € en X Elite. FranceMetrics cite aussi 1 649,99 €.",
-      "caracteristiques": {
-        "processeur": "Qualcomm Snapdragon X Elite",
-        "ram": "16 Go",
-        "stockage": "512 Go SSD",
-        "ecran": "13,8\"",
-        "gpu": "Adreno intégré",
-        "poids": "1,34 kg",
-        "autonomie": "non chiffrée dans le relevé",
-        "os": "Windows 11"
-      },
-      "points_forts": [
-        "1,34 kg",
-        "Snapdragon X Elite"
-      ],
-      "points_faibles": [
-        "16 Go / 512 Go",
-        "Génération précédente face au Laptop 8"
-      ],
-      "profil_adapte": [
-        "professionnel",
-        "etudiant"
-      ],
-      "scores": {
-        "performance": 7,
-        "autonomie": 8,
-        "ecran": 5,
-        "prix": 5,
-        "gaming": 5,
-        "mobilite": 8,
-        "memoire": 6
-      },
-      "idealo_url": "https://www.idealo.fr/prechcat.html?q=Microsoft+Surface+Laptop+7+%2813%2C8%22%29",
-      "fabricant_url": null,
-      "date_verification": "2026-10",
-      "profil_scores": {
-        "etudiant": 6,
-        "professionnel": 7,
-        "gamer": 6,
-        "createur": 6
-      },
-      "compatibilite": {
-        "ecran": {
-          "technologie": null,
-          "diagonale_pouces": 13.8,
-          "frequence_max_hz": null,
-          "definition": null,
-          "luminosite_nits": null
-        },
-        "performance": {
-          "cpu": "Qualcomm Snapdragon X Elite",
-          "niveau": 5,
-          "ram_go": 16,
-          "stockage_go": 512
-        },
-        "graphique": {
-          "gpu": "Adreno intégré",
-          "niveau": 2,
-          "dedie": false
-        },
-        "batterie": {
-          "autonomie_heures": null,
-          "autonomie_source": null
-        },
-        "mobilite": {
-          "poids_kg": 1.34
-        }
-      },
-      "os": "windows",
-      "ready_for_recommendation": true,
-      "spec_provenance": {
-        "sources": [
-          "Les Numériques oct. 2026",
-          "FranceMetrics 2026-10-09"
-        ],
-        "autonomie": "estimation_de_categorie",
-        "prix": "indicatif_octobre_2026",
-        "autonomie_detail": "Pas d’heure sourcée : le score d’autonomie suit la catégorie (Arm, ultraportable, polyvalent, gamer), à remplacer par une mesure."
-      }
-    },
-    {
       "id": "msi-katana-15",
       "nom": "MSI Katana 15 HX",
       "marque": "MSI",
@@ -3571,94 +3486,6 @@
         "autonomie": "non_documentee",
         "prix": "indicatif_octobre_2026",
         "autonomie_detail": "Batterie 41 Wh documentée ; aucune autonomie horaire sourcée pour cette configuration."
-      }
-    },
-    {
-      "id": "hp-victus-15-fa3005nf",
-      "nom": "HP Victus 15-fa3005nf",
-      "marque": "HP",
-      "prix_indicatif": 1249,
-      "prix_note": "1 249 € relevés sur la boutique HP France (oct. 2026) ; prix de lancement 1 599 € (juillet 2026, comparez-malin).",
-      "caracteristiques": {
-        "processeur": "Intel Core 5 205H (8 cœurs, 12 threads, jusqu’à 4,8 GHz)",
-        "ram": "16 Go DDR4 3200",
-        "stockage": "512 Go SSD PCIe 4.0",
-        "ecran": "15,6\" FHD (1920 × 1080) IPS, 144 Hz, anti-reflets",
-        "gpu": "NVIDIA GeForce RTX 3050 6 Go (dédiée)",
-        "poids": "non cité dans le relevé",
-        "autonomie": "non chiffrée dans le relevé",
-        "os": "Windows 11"
-      },
-      "points_forts": [
-        "Écran 144 Hz",
-        "Carte graphique dédiée RTX 3050 6 Go",
-        "Refroidissement pensé gaming"
-      ],
-      "points_faibles": [
-        "Prix élevé pour une RTX 3050",
-        "Carte graphique datée pour les jeux lourds",
-        "Poids et autonomie non documentés par HP"
-      ],
-      "profil_adapte": [
-        "professionnel",
-        "gamer"
-      ],
-      "scores": {
-        "performance": 6,
-        "autonomie": 4,
-        "ecran": 7,
-        "prix": 5,
-        "gaming": 6,
-        "mobilite": 5,
-        "memoire": 6
-      },
-      "idealo_url": "https://www.idealo.fr/prechcat.html?q=HP+Victus+15-fa3005nf",
-      "fabricant_url": "https://www.hp.com/fr-fr/shop/products/laptops/victus-gaming-laptop-15-fa3005nf-e37v9ea-abf",
-      "date_verification": "2026-10",
-      "profil_scores": {
-        "etudiant": 5,
-        "professionnel": 6,
-        "gamer": 6,
-        "createur": 6
-      },
-      "compatibilite": {
-        "ecran": {
-          "technologie": "IPS",
-          "diagonale_pouces": 15.6,
-          "frequence_max_hz": 144,
-          "definition": "FHD",
-          "luminosite_nits": null
-        },
-        "performance": {
-          "cpu": "Intel Core 5 205H",
-          "niveau": 4,
-          "ram_go": 16,
-          "stockage_go": 512
-        },
-        "graphique": {
-          "gpu": "NVIDIA GeForce RTX 3050 6 Go (dédiée)",
-          "niveau": 3,
-          "dedie": true
-        },
-        "batterie": {
-          "autonomie_heures": null,
-          "autonomie_source": null
-        },
-        "mobilite": {
-          "poids_kg": null
-        }
-      },
-      "os": "windows",
-      "ready_for_recommendation": true,
-      "spec_provenance": {
-        "sources": [
-          "HP.com France (fiche produit, oct. 2026)",
-          "comparez-malin.fr (oct. 2026)"
-        ],
-        "autonomie": "non_documentee",
-        "prix": "indicatif_octobre_2026",
-        "mobilite": "poids_absent_score_neutre_5",
-        "autonomie_detail": "Aucune autonomie sourcée par HP pour cette référence."
       }
     },
     {
@@ -4262,92 +4089,6 @@
       "spec_provenance": {
         "sources": [
           "Clubic oct. 2026 — https://www.clubic.com/pc-portable/comparatif/moins-1000-euros"
-        ],
-        "autonomie": "estimation_de_categorie",
-        "prix": "indicatif_octobre_2026",
-        "mobilite": "poids_absent_score_neutre_5",
-        "autonomie_detail": "Pas d’heure sourcée : le score d’autonomie suit la catégorie (Arm, ultraportable, polyvalent, gamer), à remplacer par une mesure."
-      }
-    },
-    {
-      "id": "medion-erazer-crawler-e40",
-      "nom": "Medion Erazer Crawler E40",
-      "marque": "Medion",
-      "prix_indicatif": 1000,
-      "prix_note": "Medion Erazer Crawler E40 : 999,99 € (Clubic, oct. 2026) — i5-13500H, 16 Go, RTX 4050.",
-      "caracteristiques": {
-        "processeur": "Intel Core i5-13500H",
-        "ram": "16 Go",
-        "stockage": "non documenté",
-        "ecran": "À lire sur la fiche marchand",
-        "gpu": "NVIDIA GeForce RTX 4050",
-        "poids": "non cité dans le relevé",
-        "autonomie": "non chiffrée dans le relevé",
-        "os": "non précisé dans le relevé"
-      },
-      "points_forts": [
-        "GPU dédié RTX 4050 sous 1 000 €",
-        "Refroidissement pensé gaming"
-      ],
-      "points_faibles": [
-        "RTX 4050 : génération précédente, juste pour les jeux lourds",
-        "Stockage non détaillé dans le relevé",
-        "Écran non détaillé dans le relevé"
-      ],
-      "profil_adapte": [
-        "gamer",
-        "createur"
-      ],
-      "scores": {
-        "performance": 6,
-        "autonomie": 4,
-        "ecran": 5,
-        "prix": 6,
-        "gaming": 6,
-        "mobilite": 5,
-        "memoire": 6
-      },
-      "idealo_url": "https://www.idealo.fr/prechcat.html?q=Medion+Erazer+Crawler+E40",
-      "fabricant_url": null,
-      "date_verification": "2026-10",
-      "profil_scores": {
-        "etudiant": 5,
-        "professionnel": 5,
-        "gamer": 6,
-        "createur": 6
-      },
-      "compatibilite": {
-        "ecran": {
-          "technologie": null,
-          "diagonale_pouces": null,
-          "frequence_max_hz": null,
-          "definition": null,
-          "luminosite_nits": null
-        },
-        "performance": {
-          "cpu": "Intel Core i5-13500H",
-          "niveau": 4,
-          "ram_go": 16,
-          "stockage_go": null
-        },
-        "graphique": {
-          "gpu": "NVIDIA GeForce RTX 4050",
-          "niveau": 3,
-          "dedie": true
-        },
-        "batterie": {
-          "autonomie_heures": null,
-          "autonomie_source": null
-        },
-        "mobilite": {
-          "poids_kg": null
-        }
-      },
-      "os": "inconnu",
-      "ready_for_recommendation": true,
-      "spec_provenance": {
-        "sources": [
-          "Clubic oct. 2026"
         ],
         "autonomie": "estimation_de_categorie",
         "prix": "indicatif_octobre_2026",
@@ -6223,7 +5964,7 @@
   "catalogue_meta": {
     "derniere_verification": "2026-10-23",
     "detail_verification": "Ajout le 23 octobre 2026 de 11 références LDLC sous 2 600 €, chargeur inclus confirmé. Quatre références sans chargeur exclues de la sélection initiale. Les 60 fiches antérieures conservent leurs relevés et leurs caractéristiques.",
-    "count": 71,
+    "count": 68,
     "note": "Les scores classent une compatibilité avec un profil. Ils sont plafonnés à 9. Ce ne sont pas des notes de laboratoire.",
     "sources": [
       "LDLC (références exactes, 23 octobre 2026)",

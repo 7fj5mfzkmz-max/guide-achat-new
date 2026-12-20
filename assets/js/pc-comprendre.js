@@ -68,7 +68,7 @@ var CRIT = [
       'Puce intégrée, sauf CAO ou 3D : une carte dédiée alourdit sans bénéfice.',
       'Carte dédiée pour les effets accélérés, la 3D et le rendu ; une puce intégrée récente suffit en montage léger.',
       'Carte dédiée récente : elle détermine la fluidité et le niveau de détail.'],
-    read: ['Intégrée ou dédiée, et le modèle exact', 'Mémoire vidéo (VRAM) : 8 Go minimum pour les jeux récents', 'Puissance électrique allouée (TGP, en watts) : deux PC équipés de la même puce peuvent différer sensiblement', 'Commutation automatique entre puce intégrée et dédiée pour préserver l’autonomie'],
+    read: ['Intégrée ou dédiée, et le modèle exact', 'Mémoire vidéo (VRAM) : 8 Go minimum pour les jeux récents', 'Puissance électrique allouée (TGP, en watts) : une RTX 5070 de portable tourne entre 50 et 115 W selon le modèle, une RTX 5080 entre 80 et 175 W. À puce égale, plus de watts donne plus d’images par seconde (fourchettes relevées par Jarrod’s Tech)', 'Commutation automatique entre puce intégrée et dédiée pour préserver l’autonomie'],
     trap: 'Une carte dédiée n’améliore pas la bureautique ; elle ajoute poids, chaleur et consommation. Ne la payez que si l’un de vos usages l’exploite.' },
   { id: 'mobilite', name: 'Mobilité ou puissance', sub: 'Un arbitrage physique',
     prio: [3, 3, 1, 1],
