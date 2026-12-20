@@ -17,7 +17,10 @@
     if (/boulanger\./.test(host)) return "boulanger";
     if (/rakuten\./.test(host)) return "rakuten";
     if (/idealo\./.test(host)) return "idealo";
-    return /samsung|apple|xiaomi|google|oneplus|asus|motorola|sony|honor|oppo|realme|nothing|huawei/.test(host) ? "manufacturer" : "other";
+    if (/backmarket\./.test(host)) return "backmarket";
+    if (/(^|\.)e\.leclerc$|leclerc\./.test(host)) return "leclerc";
+    if (/(^|\.)ldlc\./.test(host)) return "ldlc";
+    return /samsung|apple|xiaomi|google|oneplus|asus|motorola|sony|honor|oppo|realme|nothing|huawei|lenovo|(^|\.)hp\.|dell\.|acer\.|msi\.|microsoft\.|(^|\.)lg\.|razer\.|gigabyte\.|framework\./.test(host) ? "manufacturer" : "other";
   }
 
   function params(url) {
@@ -53,6 +56,8 @@
   function slugHint(pathname) {
     var best = "", bestWords = 0;
     decode(pathname).replace(/\.(?:html?|php|aspx?)$/i, "").split("/").filter(Boolean).forEach(function (seg) {
+      seg = seg.split("__")[0]; /* Darty : …_256go_noir__MD123 → le code produit n'est pas un nom */
+      seg = seg.replace(/[-_](?:\d{8}|\d{12,14})$/, ""); /* E.Leclerc : EAN collé en fin de nom */
       var cdiscount = /^f-\d+-/i.test(seg);
       if (cdiscount) seg = unglue(seg.replace(/^f-\d+-/i, ""));
       if (!seg || NOISE_SEGMENT.test(seg) || /^(?=.*\d)[A-Z0-9]{10}$/.test(seg)) return;
@@ -68,6 +73,15 @@
     return best;
   }
 
+  /* Mots de rayon ou d'état qui entourent le nom dans une adresse (« smartphone-google-pixel-10 »,
+     « …-15IRH10-Ordinateur », « …-debloque-tout-operateur ») : retirés en tête et en fin seulement. */
+  var EDGE_NOISE = /^(?:(?:smartphone|telephone|t[ée]l[ée]phone|mobile|ordinateur|portable|pc|laptop|notebook)[-_\s]+)+|(?:[-_\s]+(?:ordinateur|portable|pc|laptop|notebook|smartphone|reconditionn[ée]|d[ée]bloqu[ée]|tout|op[ée]rateur|grade|[ée]tat|neuf))+$/i;
+  function cleanHint(hint) {
+    var prev, h = String(hint || "");
+    do { prev = h; h = h.replace(EDGE_NOISE, ""); } while (h !== prev && h);
+    return h || String(hint || "");
+  }
+
   function identifyFromUrl(rawUrl) {
     var url = new URL(rawUrl);
     var host = url.hostname.toLowerCase();
@@ -75,7 +89,8 @@
     var merchant = merchantFromHost(host);
     var p = params(rawUrl);
     var asin = merchant === "amazon" && (url.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d|product|exec\/obidos\/ASIN)\/([A-Z0-9]{10})(?:[/?\s]|$)/i) || [])[1];
-    var ean = (path.match(/(?:ean|gtin)[=/:-]?(\d{8,14})/i) || [])[1] || p.ean || p.gtin;
+    var ean = (path.match(/(?:ean|gtin)[=/:-]?(\d{8,14})/i) || [])[1] || p.ean || p.gtin ||
+      (/^(?:leclerc|backmarket|other)$/.test(merchant) ? (path.match(/[-_](\d{13}|\d{8})(?:\.html?)?$/) || [])[1] : null);
     /* Le nom lisible dans l’adresse prime sur un paramètre de recherche (« …iphone_17_pro_max.html?q=coque »). */
     var titleHint = "";
     var shortLink = /^(?:www\.)?(?:amzn\.eu|amzn\.to|a\.co)$/i.test(host);
@@ -95,7 +110,7 @@
       fnacId: fnacId ? "a" + fnacId : null,
       asin: asin ? asin.toUpperCase() : null,
       ean: ean ? String(ean).replace(/\D/g, "") : null,
-      titleHint: titleHint.replace(/[-_]+/g, " ").replace(/\b(\d)\s+(5|4)\s+g\b/gi, "$1 $2g").replace(/\b(\d+\s*[km]?g|go)\b/gi, function (m) { return m.replace(/\s+/g, ""); }).trim()
+      titleHint: cleanHint(titleHint).replace(/[-_]+/g, " ").replace(/\b(\d)\s+(5|4)\s+g\b/gi, "$1 $2g").replace(/\b(\d+\s*[km]?g|go)\b/gi, function (m) { return m.replace(/\s+/g, ""); }).trim()
     };
   }
 
@@ -114,7 +129,11 @@
     if (path === "/") return page("une page d’accueil", true);
     /* Cdiscount : /r-<mots>.html est une page de recherche, pas une fiche (les fiches sont /f-<id>-<code>.html). */
     if (merchant === "cdiscount" && /\/r-[^/]+\.html?$/i.test(path)) return page("une page de résultats de recherche", true);
-    var isProductPath = /\/(?:dp|gp\/product|gp\/aw\/d)\/[A-Z0-9]{10}/i.test(path) || /\/a\d{5,}(?:\/|$)/.test(path) || /\/ref\/\d+(?:\/|$)/i.test(path) || /\/f-\d+-[^/]+\.html$/i.test(path) || /\/mfp\//i.test(path);
+    var isProductPath = /\/(?:dp|gp\/product|gp\/aw\/d)\/[A-Z0-9]{10}/i.test(path) || /\/a\d{5,}(?:\/|$)/.test(path) || /\/ref\/\d+(?:\/|$)/i.test(path) || /\/f-\d+-[^/]+\.html$/i.test(path) || /\/mfp\//i.test(path)
+      || /\/offer\/buy\/\d+\//i.test(path) /* Rakuten */ || /__[A-Z0-9_]+\.html?$/i.test(path) /* Darty */
+      || /\/fp\/[^/]+/i.test(path) /* E.Leclerc */ || /\/fiche\/PB\d+/i.test(path) /* LDLC */
+      || (merchant === "backmarket" && /\/p\/[^/]+\/[0-9a-f-]{6,}$/i.test(path))
+      || (merchant === "manufacturer" && /\/buy$/i.test(path));
     if (isProductPath) return { kind: "product", label: null, strong: false };
     var hasSearch = false;
     u.searchParams.forEach(function (v, k) { if (SEARCH_KEYS.indexOf(k.toLowerCase()) >= 0 && v) hasSearch = true; });
